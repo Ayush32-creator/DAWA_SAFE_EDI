@@ -22,3 +22,20 @@ Issues found in the source data. Raw files are never modified; each entry says h
 | 9 | Page 9 prints "PHYSostigmine → pyRIDostigmine**e**" (extra "e"); page 10 has the reverse pair spelled correctly. | Corrected via `KNOWN_TYPOS` in `src/dawasafe/data/ismp_confused.py`; the `raw_*` column keeps the printed text. |
 | 10 | 11 pairs share the same name once bracketed notes are removed (e.g. Dramamine (dimenhydrinate) vs Dramamine (meclizine), Afrin, Fastin, Viramune, Zavesca). These are same-brand-different-product cases, not spelling look-alikes. | Kept and flagged `same_name_after_clean = True`. Phase 4 must decide whether to exclude them from similarity training (they would be trivial positives). |
 | 11 | Some entries are drug classes or generic descriptions, not single names (e.g. "proton pump inhibitors", "HMG-CoA reductase inhibitors", long combination generics). | Kept; flag for review when building training positives in Phase 4. |
+
+## Kaggle composition format
+
+| # | Issue | Handling |
+|---|---|---|
+| 12 | A-Z has only two composition columns (`short_composition1/2`), so products with 3+ ingredients are truncated (e.g. Zerodol-SP is listed as aceclofenac + paracetamol, without serratiopeptidase). | Composition agreement treats a subset as `partial`. Phase 2 should take full compositions from mohneesh7 `salt_composition` where names overlap, and report the limitation. |
+
+## Ground-truth workbook vs Kaggle (Phase 1 matching)
+
+Found by `scripts/phase1_match_ground_truth.py`. The published values are unchanged; see `composition_conflict_a/b` and `kaggle_composition_a/b` in `data/ground_truth/ground_truth_matched.csv`.
+
+| # | Pair | Issue |
+|---|---|---|
+| 13 | 19 brand mentions | The brand name is found in A-Z but the A-Z product contains a different drug from the published generic (`composition_conflict = True`). Causes: the brand name is reused by another company (e.g. Dan = nandrolone in A-Z vs diclofenac published; Loram = lorazepam vs losartan+ramipril; Gamet = clomiphene vs gabapentin+mecobalamin; Fegem = febuxostat vs iron+folic acid; Acifix = rabeprazole vs antacid), known source errors (Perinorm, Misoprost), or the intended same-name cases (Medzol, Flucor, Linamac, Oceph). A person must decide per pair whether the published or the Kaggle composition applies. |
+| 14 | M29 Clomine/Clozine | The sheet notes "both are clomipramine", but A-Z lists Clozine as **chlorpromazine**. If A-Z is right, the pair is a different-drug pair (`different_drug` would change from No to Yes). Needs review. |
+| 15 | H60 Brozedez SF | Source typo for Bro-Zedex SF (closest A-Z match score 90). Left as `needs_review` because the generic is "(verify)". |
+| 16 | 81 brand mentions | `needs_review`: no exact name match and no confident fuzzy match. Most are old brands (2010/2016 sources) that are probably discontinued; the closest fuzzy candidates are often the brand's own LASA partner or an unrelated brand, so they were deliberately **not** accepted automatically. |
