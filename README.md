@@ -30,6 +30,20 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 
 | Phase | Command |
 |---|---|
-| 1. Data preparation | `python scripts/phase1_run_all.py` |
+| 1. Data preparation | `python scripts/phase1_run_all.py` (about 2 min on CPU) |
+
+Phase 1 runs these steps in order (each can also be run on its own):
+
+| Script | Output |
+|---|---|
+| `phase1_profile_data.py` | `results/phase1_data_profile.md` |
+| `phase1_parse_ismp_confused.py` | `data/ground_truth/ismp_confused_pairs.csv` |
+| `phase1_parse_ismp_high_alert.py` | `data/ground_truth/ismp_high_alert.csv` |
+| `phase1_match_ground_truth.py` | `data/ground_truth/ground_truth_matched.csv` |
+| `phase1_build_test_sets.py` | `indian_test_pairs.csv`, `strength_pairs.csv`, `same_name_pairs.csv`, `excluded_pairs.csv`, `results/phase1_ground_truth_report.md` |
+
+Data-quality issues are logged in `results/data_issues.md`.
+
+On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
 
 Tests: `pytest`

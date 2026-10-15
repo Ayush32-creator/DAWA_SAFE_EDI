@@ -1,0 +1,35 @@
+"""Tests for the ground-truth test-set split."""
+import pandas as pd
+
+from dawasafe.data.test_sets import build_test_sets, identical_name
+
+
+def _row(pid, a, b, use_for="", us="", sa="exact", sb="exact"):
+    return {"pair_id": pid, "brand_a": a, "brand_b": b, "use_for": use_for, "likely_us_brand": us,
+            "in_kaggle_a": sa, "in_kaggle_b": sb,
+            "composition_conflict_a": False, "composition_conflict_b": False}
+
+
+def test_identical_name():
+    assert identical_name("Medzol", "Medzol")
+    assert identical_name("Ac2", "Ac-2")
+    assert not identical_name("Olvance", "Oleanz")
+    assert not identical_name("Pan", "Pan-D")
+
+
+def test_split_rules():
+    df = pd.DataFrame([
+        _row("A", "Olvance", "Oleanz"),
+        _row("B", "Allegra", "Viagra", us="Yes"),
+        _row("C", "Avil 25mg", "Lasix 40mg", use_for="Packaging only"),
+        _row("D", "Volix 0.3mg", "Volix 0.2mg", use_for="Strength confusion"),
+        _row("E", "Medzol", "Medzol"),
+        _row("F", "Telmikind 40mg", "Telmikind H", use_for="Brand extension", sb="needs_review"),
+    ])
+    s = build_test_sets(df)
+    assert list(s["indian_test"]["pair_id"]) == ["A", "F"]
+    assert list(s["strength"]["pair_id"]) == ["D"]
+    assert list(s["same_name"]["pair_id"]) == ["E"]   # strength pair D is not a same-name case
+    assert set(s["excluded"]["pair_id"]) == {"B", "C", "D", "E"}
+    f = s["indian_test"].set_index("pair_id").loc["F"]
+    assert f["any_needs_review"] and not f["both_found_in_kaggle"]
