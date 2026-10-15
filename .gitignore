@@ -1,6 +1,6 @@
 # Data and models never enter Git (licensing: ISMP, Kaggle; size)
-data/
-models/
+/data/
+/models/
 *.pdf
 *.xlsx
 
