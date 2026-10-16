@@ -113,6 +113,9 @@ def parse_name(name: str) -> dict:
     raw = re.sub(r"\s+", " ", str(name)).strip()
     low = re.sub(r"\bsugar[\s-]*free\b", " SF ", raw, flags=re.I)
     tokens = []
+    # 'Eye/Ear' -> 'Eye Ear': a slash between words (no digits) separates words
+    low = " ".join(t.replace("/", " ") if "/" in t and not _HAS_DIGIT.search(t) else t
+                   for t in low.split(" "))
     for t in low.split(" "):
         c = _clean(t)
         if not c:

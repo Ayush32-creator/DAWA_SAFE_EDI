@@ -89,7 +89,7 @@ The brand name exists in A-Z but its product contains a different drug from the 
 | H01       | Gemcal    | Calcitriol+Calcium (likely)           | calcitonin               | possible brand-name reuse (unconfirmed)            |
 | M05       | Dan       | Diclofenac                            | nandrolone decanoate     | possible brand-name reuse (unconfirmed)            |
 | M17       | Alergin   | Ephedrine+Theophylline                | cetirizine               | possible brand-name reuse (unconfirmed)            |
-| M24       | Piplar    | Pipenzolate                           | phenobarbitone           | possible brand-name reuse (unconfirmed)            |
+| M24       | Piplar    | Pipenzolate                           | phenobarbital            | possible brand-name reuse (unconfirmed)            |
 | M29       | Clozine   | Chlomipramine                         | chlorpromazine           | possible brand-name reuse (unconfirmed)            |
 | M30       | Bioclox   | Clarithromycin                        | cloxacillin              | possible brand-name reuse (unconfirmed)            |
 | M36       | Acnesol   | Erythromycin                          | clindamycin              | possible brand-name reuse (unconfirmed)            |

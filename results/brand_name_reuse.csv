@@ -2,7 +2,7 @@ pair_id,sheet,side,brand,published_generic,az_current_composition,az_example_pro
 H01,Hospital_List,a,Gemcal,Calcitriol+Calcium (likely),calcitonin,Gemcal Nasal Spray,calcitonin,Cipcal,possible brand-name reuse (unconfirmed),Both calcium supplements.
 M05,Medindia_2016,a,Dan,Diclofenac,nandrolone decanoate,Dan 50mg Injection,nandrolone decanoate,Dax,possible brand-name reuse (unconfirmed),
 M17,Medindia_2016,b,Alergin,Ephedrine+Theophylline,cetirizine,Alergin 10mg Tablet,cetirizine,Allerzine,possible brand-name reuse (unconfirmed),
-M24,Medindia_2016,a,Piplar,Pipenzolate,phenobarbitone,Piplar Drop,phenobarbitone,Ciplar,possible brand-name reuse (unconfirmed),
+M24,Medindia_2016,a,Piplar,Pipenzolate,phenobarbital,Piplar Drop,phenobarbital,Ciplar,possible brand-name reuse (unconfirmed),
 M29,Medindia_2016,b,Clozine,Chlomipramine,chlorpromazine,Clozine 50mg Tablet,chlorpromazine,Clomine,possible brand-name reuse (unconfirmed),"Source spells second generic 'Chlomipramine': both are clomipramine, so same drug."
 M30,Medindia_2016,a,Bioclox,Clarithromycin,cloxacillin,Bioclox 500mg Capsule,cloxacillin,Biodoxi,possible brand-name reuse (unconfirmed),
 M36,Medindia_2016,a,Acnesol,Erythromycin,clindamycin,Acnesol Gel,clindamycin,Acnesol-T,possible brand-name reuse (unconfirmed),

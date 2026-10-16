@@ -1,0 +1,62 @@
+{
+  "test_pairs": 161,
+  "evaluable_pairs": 98,
+  "not_evaluable": {
+    "brand not found in A-Z": 59,
+    "both brands map to the same stem and variant": 2,
+    "matched only as a generic name": 2
+  },
+  "recall": 0.8673,
+  "recall_without_same_drug_pairs": 0.8587,
+  "recall_by_kind": {
+    "cross_stem": {
+      "recalled": 74,
+      "pairs": 87
+    },
+    "extension": {
+      "recalled": 11,
+      "pairs": 11
+    }
+  },
+  "share_found_by_each_blocker": {
+    "tfidf": 0.4082,
+    "lev": 0.6224,
+    "jw": 0.6224,
+    "jw_rev": 0.5102,
+    "phonetic": 0.102,
+    "prefix": 0.3469
+  },
+  "target_recall": 0.9,
+  "candidate_pairs": {
+    "cross_stem": 9475818,
+    "extension": 108217,
+    "total": 9584035
+  },
+  "cross_stem_by_blocker": {
+    "tfidf": 2139896,
+    "lev": 4390981,
+    "jw": 4176157,
+    "jw_rev": 4186881,
+    "phonetic": 539437,
+    "prefix": 754145
+  },
+  "n_stems": 123279,
+  "all_stem_pairs": 7598794281,
+  "parameters": {
+    "tfidf_k": 25,
+    "tfidf_ngrams": [
+      2,
+      3
+    ],
+    "knn_k": 50,
+    "knn_scorers": [
+      "lev",
+      "jw",
+      "jw_rev"
+    ],
+    "prefix_len": 3,
+    "prefix_top_m": 10,
+    "phonetic": "Metaphone (jellyfish), all pairs within a code"
+  },
+  "runtime_s": 1323
+}

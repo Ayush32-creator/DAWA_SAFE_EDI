@@ -22,6 +22,8 @@ from dawasafe.data.brand_parser import parse_name
     ("Ofloren 0.3% Eye Drop", "ofloren", "", "0.3%", "eye drop"),
     ("And 25mg Injection", "and", "", "25mg", "injection"),
     ("Medzole-DSR Capsule", "medzole", "dsr", "", "capsule"),
+    ("Oflox Eye/Ear Drop", "oflox", "", "", "eye ear drop"),
+    ("Ac2 100mg/500mg Tablet", "ac2", "", "100mg/500mg", "tablet"),
 ])
 def test_parse_name(name, stem, variant, strength, form):
     r = parse_name(name)

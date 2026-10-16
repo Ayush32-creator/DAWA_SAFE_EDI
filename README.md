@@ -31,6 +31,7 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | Phase | Command |
 |---|---|
 | 1. Data preparation | `python scripts/phase1_run_all.py` (about 2 min on CPU) |
+| 2. Cleaning and candidate pairs | `python scripts/phase2_run_all.py` (about 15 min on CPU, < 1 GB RAM) |
 
 Phase 1 runs these steps in order (each can also be run on its own):
 
@@ -49,6 +50,14 @@ python scripts/phase1_merge_review.py   # validates the sheets, writes review_de
 ```
 
 Data-quality issues are logged in `results/data_issues.md`; brand-name reuse findings are in `results/brand_name_reuse.csv`.
+
+Phase 2 steps:
+
+| Script | Output |
+|---|---|
+| `phase2_clean.py` | `data/processed/brands_clean.parquet`, `data/processed/stems.parquet`, `results/phase2_cleaning_summary.md` |
+| `phase2_blocking.py` | `data/processed/candidate_pairs.parquet`, `results/phase2_blocking_report.md`, `results/phase2_blocking_recall.json`, `results/phase2_blocking_recall_pairs.csv` |
+| `phase2_run_eda.py` | executes `notebooks/01_eda_brands.ipynb`; figures in `results/figures/` |
 
 On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
 
