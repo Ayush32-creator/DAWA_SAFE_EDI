@@ -74,9 +74,10 @@ def identical_name(brand_a: str, brand_b: str) -> bool:
 def apply_review(matched: pd.DataFrame, decisions: pd.DataFrame | None) -> pd.DataFrame:
     """Apply completed review decisions (from scripts/phase1_merge_review.py).
 
-    ``decisions`` has one row per reviewed brand with columns: pair_id, side,
-    decision_match ('suggested_correct' | 'candidate_N' | 'other_name' |
-    'not_found'), resolved_kaggle_name, resolved_kaggle_composition,
+    ``decisions`` has one row per decided brand (from review.read_quick_confirm)
+    with columns: pair_id, side, decision_match ('suggested_correct' |
+    'not_found' | ''), resolved_kaggle_name, resolved_kaggle_composition,
+    resolved_source ('A-Z' | 'mohneesh7'),
     decision_composition_source ('published' | 'kaggle' | 'other' | ''),
     decision_composition_text, reviewer. Undecided rows are skipped.
     The automated match columns are kept in ``auto_in_kaggle_a/b``.
@@ -84,6 +85,8 @@ def apply_review(matched: pd.DataFrame, decisions: pd.DataFrame | None) -> pd.Da
     df = matched.copy()
     for s in "ab":
         df[f"auto_in_kaggle_{s}"] = df[f"in_kaggle_{s}"]
+        # which table the match is in: A-Z (default) or mohneesh7 (confirmed via quick_confirm)
+        df[f"kaggle_source_{s}"] = ["A-Z" if st in FOUND else "" for st in df[f"in_kaggle_{s}"]]
         df[f"review_composition_source_{s}"] = ""
         df[f"review_composition_text_{s}"] = ""
         df[f"reviewer_{s}"] = ""
@@ -97,13 +100,15 @@ def apply_review(matched: pd.DataFrame, decisions: pd.DataFrame | None) -> pd.Da
         row = df.index[i]
         if d.decision_match == "not_found":
             df.loc[row, f"in_kaggle_{s}"] = "reviewed_not_found"
-            df.loc[row, [f"kaggle_name_{s}", f"kaggle_composition_{s}"]] = ["", ""]
+            df.loc[row, [f"kaggle_name_{s}", f"kaggle_composition_{s}", f"kaggle_source_{s}"]] = ["", "", ""]
             df.loc[row, f"composition_conflict_{s}"] = False
         else:
             df.loc[row, f"in_kaggle_{s}"] = "reviewed_match"
             if not _blank(d.resolved_kaggle_name):
                 df.loc[row, f"kaggle_name_{s}"] = d.resolved_kaggle_name
                 df.loc[row, f"kaggle_composition_{s}"] = d.resolved_kaggle_composition
+                src = getattr(d, "resolved_source", "")
+                df.loc[row, f"kaggle_source_{s}"] = src if not _blank(src) else "A-Z"
         if not _blank(d.decision_composition_source):
             df.loc[row, f"review_composition_source_{s}"] = d.decision_composition_source
             df.loc[row, f"review_composition_text_{s}"] = "" if _blank(d.decision_composition_text) \

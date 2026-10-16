@@ -58,5 +58,5 @@
     "prefix_top_m": 10,
     "phonetic": "Metaphone (jellyfish), all pairs within a code"
   },
-  "runtime_s": 1323
+  "blocking_runtime_s": 1323
 }

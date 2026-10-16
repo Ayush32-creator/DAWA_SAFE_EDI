@@ -57,3 +57,10 @@ Found by `scripts/phase1_match_ground_truth.py`. The published values are unchan
 | 22 | Product-name parsing limitation: numeric brand suffixes are read as strength ("Doxy-1" → stem doxy, strength 1; "Liv 52" → stem liv, strength 52). | Accepted; affects few brands. Listed as a known limitation in `brand_parser.py`. |
 | 23 | A short first word is shared by unrelated brand families (e.g. stem `met`: 74 products, 19 ingredient sets, several manufacturers). | Kept as one stem (the name a pharmacist sees is the same); `n_compositions` and `n_manufacturers` per stem show the mix. |
 | 24 | 418 product names map to more than one ingredient set. | Flagged `name_multi_composition`; input for the same-name table (Phase 4). |
+
+## Ground-truth review scope (team decision, 2026-10-16)
+
+| # | Decision | Effect |
+|---|---|---|
+| 25 | The full manual review (4 review sheets) is **not** done. | All **161** Indian test pairs are used for the RQ2/RQ3 name tests (`use_name_test`), including brands not found in Kaggle. Only pairs with **both brands confidently matched** (status exact, fuzzy, generic_name, or confirmed `reviewed_match`) are used for danger scoring and blocking recall (`use_kaggle_tasks`; currently 102 pairs, of which 98 have A-Z stems for blocking recall). Brands still `needs_review` count as not found for these two tasks. |
+| 26 | Instead, a quick confirmation sheet (`data/ground_truth/review/quick_confirm.xlsx`, 71 brands + 1 correction row) gives one pre-filled best guess per needs_review brand with a one-line reason (22 product guesses, 49 "not found"). | When the team ticks Yes/No, `scripts/phase1_merge_review.py` uses Yes rows, treats No rows as not found, rebuilds the test sets and recomputes blocking recall from the saved candidates. Until then, the numbers above are based on the automated matches only. 7 guesses are marked CAUTION (similar name and same drug, but a different first letter, so possibly another brand). |

@@ -43,10 +43,10 @@ Phase 1 runs these steps in order (each can also be run on its own):
 | `phase1_match_ground_truth.py` | `data/ground_truth/ground_truth_matched.csv` |
 | `phase1_build_test_sets.py` | `indian_test_pairs.csv`, `strength_pairs.csv`, `same_name_pairs.csv`, `excluded_pairs.csv`, `results/phase1_ground_truth_report.md` |
 
-`phase1_make_review_sheets.py` writes the manual review sheets `data/ground_truth/review/review_part{1..4}.xlsx` (it never overwrites sheets that already contain decisions). The team fills the yellow columns, then runs:
+`phase1_make_quick_confirm.py` writes `data/ground_truth/review/quick_confirm.xlsx`: one best guess per unconfirmed ground-truth brand, with a Yes/No column (it never overwrites a ticked sheet). After ticking, run:
 
 ```bash
-python scripts/phase1_merge_review.py   # validates the sheets, writes review_decisions.csv, rebuilds the test sets
+python scripts/phase1_merge_review.py   # applies Yes/No, rebuilds the test sets, recomputes blocking recall
 ```
 
 Data-quality issues are logged in `results/data_issues.md`; brand-name reuse findings are in `results/brand_name_reuse.csv`.
@@ -56,6 +56,7 @@ Phase 2 steps:
 | Script | Output |
 |---|---|
 | `phase2_clean.py` | `data/processed/brands_clean.parquet`, `data/processed/stems.parquet`, `results/phase2_cleaning_summary.md` |
+| `phase2_blocking_recall.py` | recomputes blocking recall from the saved candidates (< 1 min) |
 | `phase2_blocking.py` | `data/processed/candidate_pairs.parquet`, `results/phase2_blocking_report.md`, `results/phase2_blocking_recall.json`, `results/phase2_blocking_recall_pairs.csv` |
 | `phase2_run_eda.py` | executes `notebooks/01_eda_brands.ipynb`; figures in `results/figures/` |
 

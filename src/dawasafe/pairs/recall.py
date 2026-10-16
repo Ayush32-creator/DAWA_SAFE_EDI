@@ -29,6 +29,8 @@ def ground_truth_units(test: pd.DataFrame) -> pd.DataFrame:
             reason = "brand not found in A-Z"
         elif "generic_name" in (r["in_kaggle_a"], r["in_kaggle_b"]):
             reason = "matched only as a generic name"
+        elif "mohneesh7" in (r.get("kaggle_source_a"), r.get("kaggle_source_b")):
+            reason = "found only in mohneesh7 (no A-Z stem)"
         for s in "ab":
             p = parse_name(r[f"kaggle_name_{s}"]) if isinstance(r[f"kaggle_name_{s}"], str) else {}
             rec[f"stem_{s}"] = p.get("stem", "")

@@ -12,7 +12,7 @@ STEPS = [
     "phase1_parse_ismp_high_alert.py",  # step 4: ISMP high-alert -> CSV
     "phase1_match_ground_truth.py",   # step 5: fill in_kaggle
     "phase1_build_test_sets.py",      # steps 6-7: test sets + report (applies review decisions if merged)
-    "phase1_make_review_sheets.py",   # review sheets (never overwrites filled sheets)
+    "phase1_make_quick_confirm.py",   # quick confirmation sheet (never overwrites a ticked sheet)
 ]
 
 if __name__ == "__main__":

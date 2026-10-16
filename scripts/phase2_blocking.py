@@ -12,7 +12,8 @@ Output: data/processed/candidate_pairs.parquet
         results/phase2_blocking_recall.json, results/phase2_blocking_recall_pairs.csv,
         results/phase2_blocking_report.md
 
-Run:  python scripts/phase2_blocking.py   (about 30 min on an 8-core CPU, < 1.5 GB RAM)
+Run:  python scripts/phase2_blocking.py          (about 22 min on an 8-core CPU, < 1.5 GB RAM)
+      python scripts/phase2_blocking_recall.py   (recall only, from the saved candidates, < 1 min)
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from dawasafe.pairs.recall import blocking_recall, ground_truth_units
 from dawasafe.utils import paths
 
 TARGET_RECALL = 0.90
+RECALL_JSON = paths.RESULTS / "phase2_blocking_recall.json"
 
 SCHEMA = pa.schema([
     ("pair_type", pa.dictionary(pa.int8(), pa.string())),
@@ -52,7 +54,7 @@ def _const_dict(n: int, value: str, idx_type=pa.int32()) -> pa.DictionaryArray:
 
 
 def write_candidates(path, stems: np.ndarray, cross: dict, ext: pd.DataFrame, stem_index: dict) -> None:
-    """Write cross-stem and extension pairs as two row groups with a shared schema."""
+    """Write cross-stem and extension pairs with a shared schema (cross-stem rows first, sorted by key)."""
     a, b = blocking.from_keys(cross["keys"], cross["n"])
     m = len(a)
     cross_tbl = pa.Table.from_arrays([
@@ -76,16 +78,14 @@ def write_candidates(path, stems: np.ndarray, cross: dict, ext: pd.DataFrame, st
         w.write_table(ext_tbl)
 
 
-def main() -> None:
-    t0 = time.time()
-    log = lambda msg: print(f"[{time.time() - t0:5.0f}s] {msg}", flush=True)
+def build_candidates(log) -> tuple[np.ndarray, dict, pd.DataFrame]:
+    """Run all blockers and write candidate_pairs.parquet. Returns (stems, cross, ext)."""
     stems_s = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str)
     stems = stems_s.to_numpy()
     stem_index = {s: i for i, s in enumerate(stems)}
     log(f"stems: {len(stems):,}")
     cross = blocking.cross_stem_candidates(stems_s, log=log)
     log(f"cross-stem candidates: {len(cross['keys']):,}")
-
     brands = pd.read_parquet(paths.PROCESSED / "brands_clean.parquet",
                              columns=["stem", "variant", "is_junk", "is_exact_duplicate"])
     units = brands.loc[~brands["is_junk"] & ~brands["is_exact_duplicate"], ["stem", "variant"]]
@@ -94,8 +94,32 @@ def main() -> None:
     log(f"extension candidates: {len(ext):,}")
     write_candidates(paths.PROCESSED / "candidate_pairs.parquet", stems, cross, ext, stem_index)
     log("wrote candidate_pairs.parquet")
+    return stems, cross, ext
 
-    # ---------------- recall
+
+def load_candidates() -> tuple[np.ndarray, dict, pd.DataFrame]:
+    """Read stems and candidate_pairs.parquet back into (stems, cross, ext) without re-blocking."""
+    stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).to_numpy()
+    n = len(stems)
+    t = pq.read_table(paths.PROCESSED / "candidate_pairs.parquet",
+                      columns=["pair_type", "stem_id_a", "stem_id_b", "variant_a", "variant_b",
+                               *[f"by_{b}" for b in blocking.BLOCKERS]])
+    is_cross = (t.column("pair_type").to_pandas().astype(str) == "cross_stem").to_numpy()
+    a = t.column("stem_id_a").to_numpy()[is_cross].astype(np.int64)
+    b = t.column("stem_id_b").to_numpy()[is_cross].astype(np.int64)
+    keys = a * n + b
+    order = np.argsort(keys, kind="stable")
+    flags = {bl: t.column(f"by_{bl}").to_numpy(zero_copy_only=False)[is_cross][order] for bl in blocking.BLOCKERS}
+    ext_ids = t.column("stem_id_a").to_numpy()[~is_cross]
+    ext = pd.DataFrame({"stem": stems[ext_ids],
+                        "variant_a": t.column("variant_a").to_pandas().astype(str).to_numpy()[~is_cross],
+                        "variant_b": t.column("variant_b").to_pandas().astype(str).to_numpy()[~is_cross]})
+    return stems, {"keys": keys[order], "n": n, "flags": flags}, ext
+
+
+def evaluate_recall(stems: np.ndarray, cross: dict, ext: pd.DataFrame, blocking_runtime_s) -> dict:
+    """Blocking recall on the Indian test pairs (confidently matched pairs only); writes the reports."""
+    stem_index = {s: i for i, s in enumerate(stems)}
     test = pd.read_csv(paths.GROUND_TRUTH / "indian_test_pairs.csv")
     rec = blocking_recall(ground_truth_units(test), stem_index, cross["keys"], cross["flags"], ext)
     rec.to_csv(paths.RESULTS / "phase2_blocking_recall_pairs.csv", index=False)
@@ -121,22 +145,25 @@ def main() -> None:
                        "knn_k": blocking.KNN_K, "knn_scorers": list(blocking.KNN_SCORERS),
                        "prefix_len": blocking.PREFIX_LEN, "prefix_top_m": blocking.PREFIX_TOP_M,
                        "phonetic": "Metaphone (jellyfish), all pairs within a code"},
-        "runtime_s": round(time.time() - t0),
+        "blocking_runtime_s": blocking_runtime_s,
     }
-    (paths.RESULTS / "phase2_blocking_recall.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    RECALL_JSON.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     missed = ev[~ev["recalled"].astype(bool)][["pair_id", "brand_a", "brand_b", "stem_a", "variant_a",
                                                 "stem_b", "variant_b", "pair_kind"]]
     lines = [
         "# Phase 2: Candidate pairs and blocking recall", "",
-        "Generated by `scripts/phase2_blocking.py`.", "",
+        "Generated by `scripts/phase2_blocking.py` (recall also by `scripts/phase2_blocking_recall.py`).", "",
         f"- Stems: {len(stems):,} (all pairs would be {summary['all_stem_pairs']:,})",
-        f"- Cross-stem candidates: **{n_cross:,}** ({len(stems) and n_cross / summary['all_stem_pairs']:.4%} of all pairs)",
+        f"- Cross-stem candidates: **{n_cross:,}** ({n_cross / summary['all_stem_pairs']:.4%} of all pairs)",
         "  - per blocker (overlapping): " + ", ".join(f"{b} {v:,}" for b, v in summary["cross_stem_by_blocker"].items()),
         f"- Extension candidates (same stem, different variant): **{len(ext):,}**",
-        f"- Total candidate pairs: **{n_cross + len(ext):,}**", "",
+        f"- Total candidate pairs: **{n_cross + len(ext):,}**",
+        f"- Blocking runtime: {blocking_runtime_s} s", "",
         "## Blocking recall on the Indian ground truth", "",
-        f"- Test pairs: {len(rec)}; evaluable (both brands in A-Z): **{len(ev)}**",
+        "Only pairs with both brands confidently matched to A-Z are evaluated (team decision, see "
+        "`results/data_issues.md`).", "",
+        f"- Test pairs: {len(rec)}; evaluable: **{len(ev)}**",
         f"- Not evaluable: {summary['not_evaluable']}",
         f"- **Recall: {recall:.1%}** (target {TARGET_RECALL:.0%}); "
         f"without same-drug pairs: {summary['recall_without_same_drug_pairs']:.1%}",
@@ -144,12 +171,25 @@ def main() -> None:
         "- Share of evaluable pairs each blocker finds: "
         + ", ".join(f"{b} {v:.1%}" for b, v in alone.items()), "",
         f"Parameters: {summary['parameters']}", "",
-        f"Runtime: {summary['runtime_s']} s", "",
         "### Missed pairs", "",
         missed.to_markdown(index=False) if len(missed) else "(none)", "",
     ]
     (paths.RESULTS / "phase2_blocking_report.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
+    return summary
+
+
+def main(recall_only: bool = False) -> None:
+    t0 = time.time()
+    log = lambda msg: print(f"[{time.time() - t0:5.0f}s] {msg}", flush=True)
+    if recall_only:
+        stems, cross, ext = load_candidates()
+        prev = json.loads(RECALL_JSON.read_text()) if RECALL_JSON.exists() else {}
+        runtime = prev.get("blocking_runtime_s", prev.get("runtime_s"))
+    else:
+        stems, cross, ext = build_candidates(log)
+        runtime = round(time.time() - t0)
+    evaluate_recall(stems, cross, ext, runtime)
 
 
 if __name__ == "__main__":
