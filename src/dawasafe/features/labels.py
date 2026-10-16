@@ -48,12 +48,6 @@ def product_high_alert(brands: pd.DataFrame, matcher: HighAlertMatcher | None = 
     return keys.merge(uniq, on=cols, how="left")["ha"].fillna("").set_axis(brands.index)
 
 
-def _mode(s: pd.Series) -> str:
-    s = s.dropna().astype(str)
-    s = s[(s != "") & (s != "nan")]
-    return s.value_counts().index[0] if len(s) else ""
-
-
 def build_profiles(brands: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     """Profile per group (by=['stem'] or ['stem', 'variant']); see module docstring."""
     b = brands.loc[~brands["is_junk"] & ~brands["is_exact_duplicate"],
@@ -64,24 +58,38 @@ def build_profiles(brands: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     has_live = (~b["is_discontinued"]).groupby([b[c] for c in by]).transform("any")
     use = b[~b["is_discontinued"] | ~has_live]
     use = use.assign(base_ingredients=use["base_ingredients"].astype(str))
-    # primary ingredient set per group: most frequent (ties broken alphabetically)
-    cnt = use.groupby(by + ["base_ingredients"]).size().rename("n").reset_index()
-    cnt = cnt.sort_values(by + ["n", "base_ingredients"], ascending=[True] * len(by) + [False, True])
-    prim = cnt.drop_duplicates(by).set_index(by)["base_ingredients"].rename("primary_ingredients")
+    prim = _group_mode(use, by, "base_ingredients").rename("primary_ingredients")
     use = use.join(prim, on=by)
     p = use[use["base_ingredients"] == use["primary_ingredients"]]
-    g = p.groupby(by)
     prof = pd.DataFrame({
         "primary_ingredients": prim,
-        "primary_doses": g["doses"].agg(_mode),
-        "primary_class": g["therapeutic_class"].agg(_mode),
-        "primary_action": g["action_class"].agg(_mode),
-        "high_alert": g["high_alert"].agg(lambda s: next((x for x in s if x), "")),
+        "primary_doses": _group_mode(p, by, "doses"),
+        "primary_class": _group_mode(p, by, "therapeutic_class"),
+        "primary_action": _group_mode(p, by, "action_class"),
+        "high_alert": _group_mode(p, by, "high_alert"),
     })
-    allg = b.groupby(by)
-    prof["any_high_alert"] = allg["high_alert"].agg(lambda s: bool((s != "").any()))
-    prof["n_compositions"] = allg["base_ingredients"].nunique()
-    return prof.fillna("").reset_index()
+    keys = [b[c] for c in by]
+    prof["any_high_alert"] = (b["high_alert"].astype(str) != "").groupby(keys).any()
+    prof["n_compositions"] = b["base_ingredients"].astype(str).groupby(keys).nunique()
+    prof = prof.fillna({c: "" for c in ("primary_ingredients", "primary_doses", "primary_class",
+                                        "primary_action", "high_alert")})
+    prof["any_high_alert"] = prof["any_high_alert"].fillna(False).astype(bool)
+    prof["n_compositions"] = prof["n_compositions"].fillna(0).astype(int)
+    return prof.reset_index()
+
+
+def _group_mode(df: pd.DataFrame, by: list[str], col: str) -> pd.Series:
+    """Most frequent non-empty value of ``col`` per group (ties broken alphabetically).
+
+    Vectorised (count, sort, keep first) because a per-group Python function is
+    far too slow for ~120k stems and ~185k stem+variant units.
+    """
+    v = df[by + [col]].copy()
+    v[col] = v[col].astype(str)
+    v = v[(v[col] != "") & (v[col] != "nan")]
+    cnt = v.groupby(by + [col]).size().rename("n").reset_index()
+    cnt = cnt.sort_values(by + ["n", col], ascending=[True] * len(by) + [False, True])
+    return cnt.drop_duplicates(by).set_index(by)[col]
 
 
 def relation(ing_a: str, ing_b: str, dose_a: str, dose_b: str, cls_a: str, cls_b: str) -> str:

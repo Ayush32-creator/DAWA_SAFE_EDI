@@ -31,7 +31,8 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | Phase | Command |
 |---|---|
 | 1. Data preparation | `python scripts/phase1_run_all.py` (about 2 min on CPU) |
-| 2. Cleaning and candidate pairs | `python scripts/phase2_run_all.py` (about 15 min on CPU, < 1 GB RAM) |
+| 2. Cleaning and candidate pairs | `python scripts/phase2_run_all.py` (about 35 min on CPU, < 1.5 GB RAM) |
+| 3. Similarity features | `python scripts/phase3_run_all.py` (about 5 min on CPU) |
 
 Phase 1 runs these steps in order (each can also be run on its own):
 
@@ -59,6 +60,15 @@ Phase 2 steps:
 | `phase2_blocking_recall.py` | recomputes blocking recall from the saved candidates (< 1 min) |
 | `phase2_blocking.py` | `data/processed/candidate_pairs.parquet`, `results/phase2_blocking_report.md`, `results/phase2_blocking_recall.json`, `results/phase2_blocking_recall_pairs.csv` |
 | `phase2_run_eda.py` | executes `notebooks/01_eda_brands.ipynb`; figures in `results/figures/` |
+
+Phase 3 steps:
+
+| Script | Output |
+|---|---|
+| `phase3_features.py` | `data/processed/pair_features.parquet` (9.59M pairs × 32 features + `label_*` columns), `stem_profiles.parquet`, `unit_profiles.parquet`, `product_high_alert.parquet`, `results/phase3_features_summary.md` |
+| `run_notebook.py notebooks/02_feature_distributions.ipynb` | feature distributions of known LASA pairs vs random pairs; `results/figures/phase3_feature_distributions.png` |
+
+`label_*` columns describe what is inside the two names (for danger scoring and evaluation) and are **not** model inputs.
 
 On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
 

@@ -17,6 +17,7 @@ Run:  python scripts/phase3_features.py
 """
 from __future__ import annotations
 
+import gc
 import time
 
 import numpy as np
@@ -44,6 +45,11 @@ def main() -> None:
     brands["high_alert"] = product_high_alert(brands)
     brands[["id", "high_alert"]].to_parquet(paths.PROCESSED / "product_high_alert.parquet", index=False)
     log(f"high-alert products: {(brands['high_alert'] != '').sum():,}")
+    # keep only what the profiles need, as categories (this laptop has ~6 GB RAM)
+    brands = brands.drop(columns=["id", "ingredients", "chemical_class", "form"])
+    for c in ("stem", "variant", "base_ingredients", "doses", "therapeutic_class", "action_class", "high_alert"):
+        brands[c] = brands[c].astype(str).astype("category")
+    gc.collect()
 
     stem_prof = build_profiles(brands, ["stem"]).set_index("stem").reindex(stems).fillna(
         {"primary_ingredients": "", "primary_doses": "", "primary_class": "", "primary_action": "",
@@ -54,6 +60,7 @@ def main() -> None:
     unit_prof = unit_prof.set_index(["stem", "variant"])
     stem_prof = stem_prof.reset_index(drop=True)          # row i = stem id i
     del brands
+    gc.collect()
     log(f"profiles: {len(stem_prof):,} stems, {len(unit_prof):,} units")
 
     fb = FeatureBuilder(stems)
