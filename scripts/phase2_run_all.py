@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 STEPS = [
     "phase2_clean.py",           # brands_clean.parquet, stems.parquet
     "phase2_blocking.py",        # candidate_pairs.parquet, blocking recall
+    "phase2_stem_audit.py",      # 30-sample parser audit
     "phase2_run_eda.py",         # executes notebooks/01_eda_brands.ipynb
 ]
 

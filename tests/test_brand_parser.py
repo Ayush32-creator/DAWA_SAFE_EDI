@@ -23,6 +23,19 @@ from dawasafe.data.brand_parser import parse_name
     ("And 25mg Injection", "and", "", "25mg", "injection"),
     ("Medzole-DSR Capsule", "medzole", "dsr", "", "capsule"),
     ("Oflox Eye/Ear Drop", "oflox", "", "", "eye ear drop"),
+    # stem audit fixes: unit words only after a number; '3d' is not a strength
+    ("Esosam L 75mg/40mg Capsule", "esosam", "l", "75mg/40mg", "capsule"),
+    ("Cob-L 2500 Injection", "cob", "l", "2500", "injection"),
+    ("Met XL 3D 25/12.5", "met", "xl 3d", "25/12.5", ""),
+    ("Aceclan 200SR Tablet", "aceclan", "sr", "200", "tablet"),
+    ("Airise 60K Capsule", "airise", "", "60k", "capsule"),
+    ("Argipress 20 Units Injection", "argipress", "", "20units", "injection"),
+    ("Aciset 7D Tablet", "aciset", "7d", "", "tablet"),
+    ("Aciset-7D Tablet", "aciset", "7d", "", "tablet"),
+    ("Telgo-80H Tablet", "telgo", "h", "80", "tablet"),
+    ("Airz Smartules (each)", "airzsmartules", "", "", "each"),
+    ("Teldil R 40 mg/2.5 mg Tablet", "teldil", "r", "40mg/2.5mg", "tablet"),
+    ("Clotrimazole 1% w/v Lotion", "clotrimazole", "", "1%w/v", "lotion"),
     ("Ac2 100mg/500mg Tablet", "ac2", "", "100mg/500mg", "tablet"),
 ])
 def test_parse_name(name, stem, variant, strength, form):

@@ -6,11 +6,11 @@
     "both brands map to the same stem and variant": 2,
     "matched only as a generic name": 2
   },
-  "recall": 0.8673,
-  "recall_without_same_drug_pairs": 0.8587,
+  "recall": 0.8571,
+  "recall_without_same_drug_pairs": 0.8478,
   "recall_by_kind": {
     "cross_stem": {
-      "recalled": 74,
+      "recalled": 73,
       "pairs": 87
     },
     "extension": {
@@ -28,20 +28,20 @@
   },
   "target_recall": 0.9,
   "candidate_pairs": {
-    "cross_stem": 9475818,
-    "extension": 108217,
-    "total": 9584035
+    "cross_stem": 9474332,
+    "extension": 111613,
+    "total": 9585945
   },
   "cross_stem_by_blocker": {
-    "tfidf": 2139896,
-    "lev": 4390981,
-    "jw": 4176157,
-    "jw_rev": 4186881,
-    "phonetic": 539437,
-    "prefix": 754145
+    "tfidf": 2139736,
+    "lev": 4391372,
+    "jw": 4175866,
+    "jw_rev": 4186126,
+    "phonetic": 539438,
+    "prefix": 754086
   },
-  "n_stems": 123279,
-  "all_stem_pairs": 7598794281,
+  "n_stems": 123272,
+  "all_stem_pairs": 7597931356,
   "parameters": {
     "tfidf_k": 25,
     "tfidf_ngrams": [
@@ -58,5 +58,5 @@
     "prefix_top_m": 10,
     "phonetic": "Metaphone (jellyfish), all pairs within a code"
   },
-  "blocking_runtime_s": 1323
+  "blocking_runtime_s": 1765
 }

@@ -57,7 +57,7 @@ FORM_WORDS = {
     "softgel", "softgels", "lozenges", "lozenge", "emulsion", "paste", "elixir", "linctus",
     "vial", "pfs", "prefilled", "syringe", "pen", "cartridge", "penfill", "mouthwash",
     "dusting", "toothpaste", "jelly", "serum", "foam", "film", "pessary", "enema", "oil",
-    "concentrate", "redicap", "redicaps", "insta", "cool", "pack",
+    "concentrate", "redicap", "redicaps", "insta", "cool", "pack", "each", "unitdose", "dose",
     # route / form qualifiers
     "oral", "eye", "ear", "nasal", "mouth", "vaginal", "ophthalmic", "topical", "dry", "soft",
     "gelatin", "chewable", "dispersible", "effervescent", "for", "and", "with", "in", "of",
@@ -71,16 +71,45 @@ FORM_WORDS = {
 UNIT_WORDS = {"mg", "mcg", "g", "gm", "ml", "iu", "%", "w/v", "w/w", "v/v", "kg", "l",
               "lac", "million", "mu", "units", "unit", "each", "u"}
 
-_NUMBERISH = re.compile(r"^\(?[\d.,]+(?:[a-zµ%]+)?(?:/[\d.]*[a-zµ%]*)*\)?$")
+# a number with an optional unit suffix, possibly a ratio: 500mg, 40iu/ml, 0.3%, 1%w/v, 25/12.5.
+# The letters after the number must be a unit, so codes such as '3d' are not strength.
+_UNIT = r"(?:mg|mcg|µg|gm|g|ml|iu|kg|l|%|u|mu|au|k|lac|million|units?|w/v|w/w|v/v)"
+_NUMBERISH = re.compile(rf"^\(?[\d.,]+{_UNIT}{{0,2}}(?:/[\d.]*{_UNIT}{{0,2}})*\)?$")
 _HAS_DIGIT = re.compile(r"\d")
+_NUM_CODE = re.compile(r"^([\d.,]+)([a-z]+)$")      # '200sr', '3d', '8t'
+
+
+def _split_number_code(tok: str) -> list[str]:
+    """A digit-led token that is not a strength is never part of the stem.
+
+    '200sr' -> ['200', 'sr'] (strength + release code); a single digit plus
+    letters ('3d', '7d', '8t') is kept whole as a variant code.
+    """
+    m = _NUM_CODE.match(tok)
+    if not m or _NUMBERISH.match(tok):
+        return [tok]
+    num, code = m.groups()
+    return [tok] if len(num) == 1 else [num, code]
+
+
+def _join_strength(parts: list[str]) -> str:
+    """'40','mg/2.5','mg' -> '40mg/2.5mg'; separate numbers keep a space ('3 25/12.5')."""
+    out = ""
+    for p in parts:
+        glue = (not out or out.endswith("/") or p.startswith("/") or p in UNIT_WORDS
+                or (not p[0].isdigit() and p[0] != "("))
+        out += p if glue else " " + p
+    return out
 
 
 def _clean(tok: str) -> str:
     return tok.strip().strip("(),;:").lower()
 
 
-def _is_strength(t: str) -> bool:
-    return bool(_NUMBERISH.match(t)) or t in UNIT_WORDS or (
+def _is_strength(t: str, after_number: bool = False) -> bool:
+    """Strength token. A bare unit word ('mg', 'l', 'g') counts only right after a number,
+    so 'Esosam L' and 'Cob-L' keep 'l' as a variant code."""
+    return bool(_NUMBERISH.match(t)) or (t in UNIT_WORDS and after_number) or (
         bool(_HAS_DIGIT.search(t)) and ("/" in t or t.endswith(("mg", "mcg", "ml", "iu", "%", "gm"))))
 
 
@@ -101,8 +130,8 @@ def _split_hyphens(tok: str) -> list[str]:
         prev = out[-1]
         if len(prev) <= 2 and prev.isalpha() and len(out) == 1:
             out[-1] = prev + p                       # 'ab'+'can', 'r'+'cin'
-        elif _is_strength(p) or _is_variant_code(p):
-            out.append(p)                            # 'pan','d'  /  'soliten','5'
+        elif p[:1].isdigit() or _is_strength(p) or _is_variant_code(p):
+            out.append(p)                            # 'pan','d'  /  'soliten','5'  /  'aciset','7d'
         else:
             out[-1] = prev + p                       # 'bro'+'zedex'
     return out
@@ -114,27 +143,36 @@ def parse_name(name: str) -> dict:
     low = re.sub(r"\bsugar[\s-]*free\b", " SF ", raw, flags=re.I)
     tokens = []
     # 'Eye/Ear' -> 'Eye Ear': a slash between words (no digits) separates words
-    low = " ".join(t.replace("/", " ") if "/" in t and not _HAS_DIGIT.search(t) else t
+    low = " ".join(t.replace("/", " ") if "/" in t and not _HAS_DIGIT.search(t)
+                   and t.lower() not in UNIT_WORDS else t
                    for t in low.split(" "))
     for t in low.split(" "):
         c = _clean(t)
         if not c:
             continue
-        tokens.extend(_split_hyphens(c) if "-" in c and not _NUMBERISH.match(c) else [c])
+        parts = _split_hyphens(c) if "-" in c and not _NUMBERISH.match(c) else [c]
+        for p in parts:
+            tokens.extend(_split_number_code(p) if p[:1].isdigit() else [p])
 
     brand, variant, strength, form = [], [], [], []
     in_brand = True
+    prev_strength = False
     for k, t in enumerate(tokens):
+        is_str = k > 0 and _is_strength(t, after_number=prev_strength)
+        prev_strength = is_str
         if k == 0 and not _NUMBERISH.match(t):
             brand.append(t)                          # the first token always starts the brand ('And', 'Pen')
-        elif _is_strength(t):
+        elif is_str or (k == 0 and _NUMBERISH.match(t)):
             strength.append(t)
             in_brand = False
         elif t in FORM_WORDS:
             form.append(t)
             in_brand = False
-        elif in_brand:
+        elif in_brand and not t[:1].isdigit():
             brand.append(t)
+        elif in_brand:
+            variant.append(t)                        # digit-led code such as '3d': never part of the stem
+            in_brand = False
         elif _is_variant_code(t):
             variant.append(t)                        # e.g. release suffix after the form word
         else:
@@ -156,6 +194,6 @@ def parse_name(name: str) -> dict:
         "stem": stem,
         "stem_display": " ".join(stem_tokens),
         "variant": " ".join(brand_variants + variant),
-        "strength": "".join(strength),
+        "strength": _join_strength(strength),
         "form": " ".join(form),
     }

@@ -1,0 +1,31 @@
+id,name,stem,variant,strength,form,expected_stem,stem_ok,all_ok,note
+221369,Tocef 500mg Capsule,tocef,,500mg,capsule,tocef,True,True,
+126614,Licenil 5% Lotion,licenil,,5%,lotion,licenil,True,True,
+185340,Roma-Q Tablet,roma,q,,tablet,roma,True,True,
+169059,Ondarom Syrup,ondarom,,,syrup,ondarom,True,True,
+85608,Forpan 40 Tablet,forpan,,40,tablet,forpan,True,True,
+80180,Esosam L 75mg/40mg Capsule,esosam,l,75mg/40mg,capsule,esosam,True,True,first parse: 'L' read as litres (strength); fixed
+139506,Meco-J 1500mcg Injection,meco,j,1500mcg,injection,meco,True,True,
+87431,Feni 100mg Tablet,feni,,100mg,tablet,feni,True,True,
+53062,Clavtic 500mg Capsule,clavtic,,500mg,capsule,clavtic,True,True,
+134427,Met XL 3D 25/12.5,met,xl 3d,25/12.5,,met,True,True,first parse: '3D' read as strength; fixed
+108551,Itratuf SB Capsule,itratuf,sb,,capsule,itratuf,True,True,
+157346,Nimee 100mg Tablet,nimee,,100mg,tablet,nimee,True,True,
+169989,Ofpil Kid 100mg Tablet DT,ofpil,kid dt,100mg,tablet,ofpil,True,True,
+69841,Deefix AZ Dry Syrup,deefix,az,,dry syrup,deefix,True,True,
+34446,Clinsol Anti Acne Soap,clinsolantiacne,,,soap,clinsol,False,False,"descriptive words ('anti acne') absorbed into the stem; known limitation, not fixed"
+247569,Zerofen-SP Tablet,zerofen,sp,,tablet,zerofen,True,True,
+116142,Kuffcare-DX Syrup,kuffcare,dx,,syrup,kuffcare,True,True,
+217304,Thrilpil Tablet,thrilpil,,,tablet,thrilpil,True,True,
+69121,Dipcid-D Capsule,dipcid,d,,capsule,dipcid,True,True,
+132306,Laura-CL Tablet,laura,cl,,tablet,laura,True,True,
+145453,Mobikuff D Syrup,mobikuff,d,,syrup,mobikuff,True,True,
+125708,Levomit 500mg Tablet,levomit,,500mg,tablet,levomit,True,True,
+13067,Amiscape 10mg Tablet,amiscape,,10mg,tablet,amiscape,True,True,
+244963,Xappy-DR 80mg/250mg Tablet,xappy,dr,80mg/250mg,tablet,xappy,True,True,
+103643,Gzlcon HT Cream,gzlcon,ht,,cream,gzlcon,True,True,
+124123,Lazart A 40mg/5mg Tablet,lazart,a,40mg/5mg,tablet,lazart,True,True,
+96375,Gertac 150mg Tablet,gertac,,150mg,tablet,gertac,True,True,
+78412,Esopav 40mg Tablet,esopav,,40mg,tablet,esopav,True,True,
+41171,Cob-L 2500 Injection,cob,l,2500,injection,cob,True,True,first parse: 'L' read as litres (strength); fixed
+244525,XTPara Drop,xtpara,,,drop,xtpara,True,True,

@@ -12,7 +12,7 @@ M10,Medindia_2016,Ena,Enam,True,ena,,enam,,True,,cross_stem,True,True,True,True,
 M11,Medindia_2016,Diclofen,Diklofen,True,diclofen,,dilofen,,True,,cross_stem,True,True,True,True,True,False,False
 M12,Medindia_2016,Taxim-O,Axim-O,True,taxim,o,axim,o,True,,cross_stem,True,True,True,True,True,False,False
 M13,Medindia_2016,Oflex,Oflox,True,oflex,,oflox,,True,,cross_stem,True,False,True,True,False,True,False
-M14,Medindia_2016,Edegra,Allergra,False,edegra,,allegra,,True,,cross_stem,True,False,True,False,True,False,False
+M14,Medindia_2016,Edegra,Allergra,False,edegra,,allegra,,True,,cross_stem,True,False,False,False,True,False,False
 M15,Medindia_2016,Hemsi,Hemsyl,False,heksi,,hemsyl,,False,brand not found in A-Z,,,,,,,,
 M16,Medindia_2016,Maladine,Mala-D,False,maladin,,maladex,,False,brand not found in A-Z,,,,,,,,
 M17,Medindia_2016,Allerzine,Alergin,False,allerzine,,alergin,,True,,cross_stem,True,False,True,False,False,False,False
@@ -47,7 +47,7 @@ W10,Wal_2010,Lexcid,Lexcin,False,lexcid,,lexacin,,False,brand not found in A-Z,,
 W11,Wal_2010,Antidep,Antilep,False,antidep,,antilep,,True,,cross_stem,True,True,True,True,True,False,True
 W13,Wal_2010,Arasid,Arabid,False,arasid,,arbid,,True,,cross_stem,True,False,True,True,False,False,False
 W14,Wal_2010,Mircolac,Micronac,False,marolac,,micronac,sr,False,brand not found in A-Z,,,,,,,,
-W15,Wal_2010,Astin,Asthalin,False,astin,,asthalin,,True,,cross_stem,True,False,False,True,False,False,True
+W15,Wal_2010,Astin,Asthalin,False,astin,,asthalin,,True,,cross_stem,True,False,True,True,False,False,True
 W16,Wal_2010,Metolar,Metopar,False,metolar,,metopar,,True,,cross_stem,True,True,True,True,True,False,True
 W17,Wal_2010,Ballanz,Balanse,False,alanz,,balanse,,False,brand not found in A-Z,,,,,,,,
 W19,Wal_2010,Blastofem,Blastolem,False,blastofen,,blastolem,,True,,cross_stem,True,True,True,True,True,False,True
@@ -58,7 +58,7 @@ W25,Wal_2010,Dilocor,Pilocar,False,dilocor,,pilocar,,True,,cross_stem,True,False
 W26,Wal_2010,Sesil,Setil,False,esdil,,esmetil,,False,brand not found in A-Z,,,,,,,,
 W27,Wal_2010,Dioval,Diovan,False,diovaal,,diovan,,False,brand not found in A-Z,,,,,,,,
 W28,Wal_2010,Trima,Trimo,False,trima,,trimol,,False,brand not found in A-Z,,,,,,,,
-W29,Wal_2010,Endocin,Inocin,False,endocin,,inocin,,True,,cross_stem,True,False,False,False,True,False,False
+W29,Wal_2010,Endocin,Inocin,False,endocin,,inocin,,True,,cross_stem,True,False,True,False,True,False,False
 W30,Wal_2010,Valance,Balanse,False,valance,,balanse,,True,,cross_stem,True,False,True,True,True,False,False
 W31,Wal_2010,Enapril,Inpril,False,enapril,,inopril,,False,brand not found in A-Z,,,,,,,,
 W32,Wal_2010,Voranin,Wormin,False,voranin,,wormin,,True,,cross_stem,False,False,False,False,False,False,False
@@ -87,7 +87,7 @@ P19,Paramathma_2015,Diamox,Dicimax,False,diamox,,dicimax,,True,,cross_stem,False
 P20,Paramathma_2015,Digene,Difenic,False,tigene,,difenic,,False,brand not found in A-Z,,,,,,,,
 P21,Paramathma_2015,Droxyl,Doxy-1,False,droxyl,,doxy,,True,,cross_stem,True,False,False,True,True,False,False
 P22,Paramathma_2015,E-Prin,Epril,False,eprin,,epril,,True,,cross_stem,True,True,True,True,False,False,True
-P23,Paramathma_2015,Fegan,Fegem,False,fegan,,fegem,,True,,cross_stem,True,True,True,False,False,False,True
+P23,Paramathma_2015,Fegan,Fegem,False,fegan,,fegem,,True,,cross_stem,True,True,False,False,False,False,True
 P24,Paramathma_2015,Gamet 800,Gametop,False,gamet,,gametop,,True,,cross_stem,True,True,True,True,True,False,True
 P25,Paramathma_2015,Hifen,Hipen,False,hifen,,hipen,a,True,,cross_stem,True,False,True,True,True,False,False
 P26,Paramathma_2015,Ideben,Idibend,False,ideben,,diabend,,False,brand not found in A-Z,,,,,,,,
@@ -121,16 +121,16 @@ P53,Paramathma_2015,Yesmox,Yesrox,False,esmox,,yesrox,,False,brand not found in 
 P54,Paramathma_2015,Zimig,Ziminic,False,zimig,,zimnic,,True,,cross_stem,True,False,True,True,True,False,True
 P55,Paramathma_2015,Zopic,Zopid,False,zopic,,zopid,,True,,cross_stem,True,True,True,True,True,False,True
 H01,Hospital_List,Gemcal,Cipcal,False,gemcal,,cipcal,xt,False,brand not found in A-Z,,,,,,,,
-H02,Hospital_List,Alnacob OD,Aldonil OD,False,alnacob,,aldonil,,False,brand not found in A-Z,,,,,,,,
+H02,Hospital_List,Alnacob OD,Aldonil OD,False,alnacob,g,aldonil,,False,brand not found in A-Z,,,,,,,,
 H03,Hospital_List,Abphyllin,Deriphyllin,False,abphylline,,deriphyllin,,True,,cross_stem,False,False,False,False,False,False,False
 H04,Hospital_List,Trajenta,Admenta,False,trajenta,,admenta,,True,,cross_stem,True,False,False,False,True,False,False
 H05,Hospital_List,Amtas AT,Amtas HT,False,amtas,at,amtas,ht,True,,extension,True,False,False,False,False,False,False
-H06,Hospital_List,Epidosin,Epsolin,False,epidosin,,epsolin,,True,,cross_stem,True,False,False,True,False,False,False
+H06,Hospital_List,Epidosin,Epsolin,False,epidosin,,epsolin,,True,,cross_stem,True,False,True,True,False,False,False
 H07,Hospital_List,Amdepin 5mg,Depin 5mg,False,amdepin,,depin,,True,,cross_stem,True,True,True,True,True,False,False
 H08,Hospital_List,Ciplar 10mg,Cilacar 10mg,False,ciplar,,cilacar,,True,,cross_stem,True,False,False,True,True,False,False
 H09,Hospital_List,Dopamine,Dobutamine,False,dopamine,,butim,,False,matched only as a generic name,,,,,,,,
 H10,Hospital_List,Levolin,Duolin,False,levolin,,duolin,,True,,cross_stem,False,False,False,False,False,False,False
-H11,Hospital_List,Lopez,Lobet,False,lopez,,lobet,,True,,cross_stem,True,False,True,False,False,False,False
+H11,Hospital_List,Lopez,Lobet,False,lopez,,lobet,,True,,cross_stem,False,False,False,False,False,False,False
 H12,Hospital_List,Tigeced,Tecoced,False,tigemed,,tecocef,,False,brand not found in A-Z,,,,,,,,
 H13,Hospital_List,Hermin,Termin,False,thermwin,,termin,,False,brand not found in A-Z,,,,,,,,
 H14,Hospital_List,Doriced,Voriced,False,donice,,vorimed,,False,brand not found in A-Z,,,,,,,,
