@@ -27,6 +27,8 @@ IDX = _index([
 
 def test_ingredient_same():
     assert ingredient_same("amoxicillin", "amoxycillin")
+    assert ingredient_same("cephalexin", "cefalexin")
+    assert ingredient_same("ferrous sulphate", "ferrous sulfate")
     assert ingredient_same("olmesartan", "olmesartan medoxomil")
     assert ingredient_same("amphotericin b", "liposomal amphotericin b")
     assert not ingredient_same("quinidine", "quinine")

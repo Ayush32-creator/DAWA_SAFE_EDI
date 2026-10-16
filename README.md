@@ -42,7 +42,13 @@ Phase 1 runs these steps in order (each can also be run on its own):
 | `phase1_match_ground_truth.py` | `data/ground_truth/ground_truth_matched.csv` |
 | `phase1_build_test_sets.py` | `indian_test_pairs.csv`, `strength_pairs.csv`, `same_name_pairs.csv`, `excluded_pairs.csv`, `results/phase1_ground_truth_report.md` |
 
-Data-quality issues are logged in `results/data_issues.md`.
+`phase1_make_review_sheets.py` writes the manual review sheets `data/ground_truth/review/review_part{1..4}.xlsx` (it never overwrites sheets that already contain decisions). The team fills the yellow columns, then runs:
+
+```bash
+python scripts/phase1_merge_review.py   # validates the sheets, writes review_decisions.csv, rebuilds the test sets
+```
+
+Data-quality issues are logged in `results/data_issues.md`; brand-name reuse findings are in `results/brand_name_reuse.csv`.
 
 On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
 

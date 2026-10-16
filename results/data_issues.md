@@ -35,7 +35,15 @@ Found by `scripts/phase1_match_ground_truth.py`. The published values are unchan
 
 | # | Pair | Issue |
 |---|---|---|
-| 13 | 19 brand mentions | The brand name is found in A-Z but the A-Z product contains a different drug from the published generic (`composition_conflict = True`). Causes: the brand name is reused by another company (e.g. Dan = nandrolone in A-Z vs diclofenac published; Loram = lorazepam vs losartan+ramipril; Gamet = clomiphene vs gabapentin+mecobalamin; Fegem = febuxostat vs iron+folic acid; Acifix = rabeprazole vs antacid), known source errors (Perinorm, Misoprost), or the intended same-name cases (Medzol, Flucor, Linamac, Oceph). A person must decide per pair whether the published or the Kaggle composition applies. |
+| 13 | 18 brand mentions (14 in the Indian test set) | The brand name is found in A-Z but the A-Z product contains a different drug from the published generic (`composition_conflict = True`). Causes: the brand name is reused by another company (e.g. Dan = nandrolone in A-Z vs diclofenac published; Loram = lorazepam vs losartan+ramipril; Gamet = clomiphene vs gabapentin+mecobalamin; Fegem = febuxostat vs iron+folic acid; Acifix = rabeprazole vs antacid), known source errors (Perinorm, Misoprost), or the intended same-name cases (Medzol, Flucor, Linamac, Oceph). A person must decide per pair whether the published or the Kaggle composition applies. |
 | 14 | M29 Clomine/Clozine | The sheet notes "both are clomipramine", but A-Z lists Clozine as **chlorpromazine**. If A-Z is right, the pair is a different-drug pair (`different_drug` would change from No to Yes). Needs review. |
 | 15 | H60 Brozedez SF | Source typo for Bro-Zedex SF (closest A-Z match score 90). Left as `needs_review` because the generic is "(verify)". |
 | 16 | 81 brand mentions | `needs_review`: no exact name match and no confident fuzzy match. Most are old brands (2010/2016 sources) that are probably discontinued; the closest fuzzy candidates are often the brand's own LASA partner or an unrelated brand, so they were deliberately **not** accepted automatically. |
+
+## Phase 1 review fixes (2026-10-16)
+
+| # | Issue | Handling |
+|---|---|---|
+| 17 | M20 Ocef was reported as a composition conflict (cephalexin published vs cefuroxime), but one of Ocef's A-Z compositions is **cefalexin**: the "conflict" was British vs American spelling (cephalexin/cefalexin scored 84, below the 90 ingredient threshold). | Ingredient comparison now normalises spelling first (ph→f, y→i, oe/ae→e) on both sides. Conflicts went from 19 to 18 overall and from 15 to **14** in the test set. |
+| 18 | M29 Clozine: published clomipramine vs A-Z chlorpromazine. | Team decision: published value kept; `generic_corrected_b = chlorpromazine` with status `pending_review`; flagged in the review sheet. |
+| 19 | Brand-name reuse | 14 test-set brands, listed in `results/brand_name_reuse.csv`. The A-Z composition is used for danger scoring (`generic_current_*`); none is confirmed until the review. Perinorm and Misoprost are labelled as source errors because the workbook notes say so for that brand. |

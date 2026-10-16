@@ -10,6 +10,17 @@ Rules, applied to every pair:
 
 Everything else is the Indian name test set. A pair can have several
 exclusion reasons; all are recorded in ``exclusion_reasons``.
+
+Team decisions (review of Phase 1, 2026-10-16) are recorded in the constants
+below so they stay visible and reproducible:
+- P03 (Ac2 / Ac-2) is forced into the name test set.
+- Same-drug pairs (different_drug == No) stay in the test set, tagged
+  ``same_drug_pair``; Phase 4 reports RQ2 with and without them.
+- Name-only pairs (a brand not found in Kaggle) are still used for the
+  RQ2/RQ3 name tests (``use_name_test``); only danger scoring and blocking
+  recall need both brands in Kaggle (``use_kaggle_tasks``).
+- When A-Z has a different drug under the same brand name, both values are
+  kept and the current A-Z one is used for danger scoring (``generic_current``).
 """
 from __future__ import annotations
 
@@ -17,11 +28,40 @@ import pandas as pd
 
 from dawasafe.data.normalize import key_alnum
 
-FOUND = {"exact", "fuzzy", "generic_name"}
+# match statuses that count as "found in Kaggle"
+FOUND = {"exact", "fuzzy", "generic_name", "reviewed_match"}
+NOT_FOUND = {"needs_review", "not_found", "reviewed_not_found"}
+
+# pair_id -> reason. These pairs go to the name test set even if a rule would exclude them.
+FORCE_NAME_TEST = {
+    "P03": "team decision 2026-10-16: Ac2 vs Ac-2 differ only by a hyphen and contain different drugs",
+}
+
+# (pair_id, side) -> (corrected generic, note). Published values are never overwritten;
+# the correction sits in generic_corrected_* with status 'pending_review' until the
+# team confirms it through the review sheet.
+PENDING_CORRECTIONS = {
+    ("M29", "b"): ("chlorpromazine",
+                   "A-Z lists Clozine as chlorpromazine; the sheet assumes clomipramine. "
+                   "Published value kept; awaiting team confirmation."),
+}
+
+
+# (pair_id, side) whose published generic the workbook notes itself flag as wrong.
+# Listed explicitly: the notes are per pair, not per brand, so keyword matching
+# on them mislabels brands (e.g. W06's note is about Loran-D's class, not Loram).
+NOTED_SOURCE_ERRORS = {
+    ("W20", "b"): "Perinorm: note says the source generic looks wrong (metoclopramide in India)",
+    ("P32", "b"): "Misoprost: note says it is usually misoprostol",
+}
 
 
 def _is_yes(s: pd.Series) -> pd.Series:
     return s.fillna("").astype(str).str.strip().str.lower().eq("yes")
+
+
+def _blank(v) -> bool:
+    return v is None or (isinstance(v, float) and pd.isna(v)) or (isinstance(v, str) and not v.strip())
 
 
 def identical_name(brand_a: str, brand_b: str) -> bool:
@@ -29,12 +69,114 @@ def identical_name(brand_a: str, brand_b: str) -> bool:
     return key_alnum(brand_a) == key_alnum(brand_b)
 
 
-def build_test_sets(matched: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Return {'indian_test', 'strength', 'same_name', 'excluded', 'all'} tables."""
+# ---------------------------------------------------------------- review decisions
+
+def apply_review(matched: pd.DataFrame, decisions: pd.DataFrame | None) -> pd.DataFrame:
+    """Apply completed review decisions (from scripts/phase1_merge_review.py).
+
+    ``decisions`` has one row per reviewed brand with columns: pair_id, side,
+    decision_match ('suggested_correct' | 'candidate_N' | 'other_name' |
+    'not_found'), resolved_kaggle_name, resolved_kaggle_composition,
+    decision_composition_source ('published' | 'kaggle' | 'other' | ''),
+    decision_composition_text, reviewer. Undecided rows are skipped.
+    The automated match columns are kept in ``auto_in_kaggle_a/b``.
+    """
     df = matched.copy()
+    for s in "ab":
+        df[f"auto_in_kaggle_{s}"] = df[f"in_kaggle_{s}"]
+        df[f"review_composition_source_{s}"] = ""
+        df[f"review_composition_text_{s}"] = ""
+        df[f"reviewer_{s}"] = ""
+    if decisions is None or decisions.empty:
+        return df
+    pos = {pid: i for i, pid in enumerate(df["pair_id"])}
+    for d in decisions.itertuples(index=False):
+        if d.pair_id not in pos or _blank(d.decision_match):
+            continue
+        i, s = pos[d.pair_id], d.side
+        row = df.index[i]
+        if d.decision_match == "not_found":
+            df.loc[row, f"in_kaggle_{s}"] = "reviewed_not_found"
+            df.loc[row, [f"kaggle_name_{s}", f"kaggle_composition_{s}"]] = ["", ""]
+            df.loc[row, f"composition_conflict_{s}"] = False
+        else:
+            df.loc[row, f"in_kaggle_{s}"] = "reviewed_match"
+            if not _blank(d.resolved_kaggle_name):
+                df.loc[row, f"kaggle_name_{s}"] = d.resolved_kaggle_name
+                df.loc[row, f"kaggle_composition_{s}"] = d.resolved_kaggle_composition
+        if not _blank(d.decision_composition_source):
+            df.loc[row, f"review_composition_source_{s}"] = d.decision_composition_source
+            df.loc[row, f"review_composition_text_{s}"] = "" if _blank(d.decision_composition_text) \
+                else d.decision_composition_text
+            # the team has decided which composition applies: no longer an open conflict
+            df.loc[row, f"composition_conflict_{s}"] = False
+        df.loc[row, f"reviewer_{s}"] = d.reviewer
+    return df
+
+
+# ---------------------------------------------------------------- derived columns
+
+def add_decision_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Add corrected/current generic columns and usage tags (see module docstring).
+
+    generic_corrected_{a,b}         team correction (published value untouched)
+    generic_corrected_status_{a,b}  pending_review | confirmed | rejected | ''
+    generic_current_{a,b}           composition to use for danger scoring
+    generic_current_source_{a,b}    review_published | review_kaggle | review_other |
+                                    az_current (brand-name reuse / conflict) |
+                                    verified_from_kaggle | published
+    """
+    df = df.copy()
+    for s in "ab":
+        corr, corr_status, cur, cur_src = [], [], [], []
+        for r in df.itertuples(index=False):
+            rd = r._asdict()
+            pending = PENDING_CORRECTIONS.get((rd["pair_id"], s))
+            rev_src = rd.get(f"review_composition_source_{s}", "") or ""
+            rev_txt = rd.get(f"review_composition_text_{s}", "") or ""
+            # team correction
+            c, cs = "", ""
+            if pending:
+                c, cs = pending[0], "pending_review"
+                if rev_src == "kaggle":
+                    cs = "confirmed"
+                elif rev_src == "published":
+                    cs = "rejected"
+                elif rev_src == "other" and not _blank(rev_txt):
+                    c, cs = rev_txt, "confirmed"
+            elif rev_src == "other" and not _blank(rev_txt):
+                c, cs = rev_txt, "confirmed"
+            corr.append(c)
+            corr_status.append(cs)
+            # composition used for danger scoring
+            kg = rd.get(f"kaggle_composition_{s}")
+            if rev_src == "published":
+                cur.append(rd[f"generic_{s}"]); cur_src.append("review_published")
+            elif rev_src == "kaggle" and not _blank(kg):
+                cur.append(kg); cur_src.append("review_kaggle")
+            elif rev_src == "other" and not _blank(rev_txt):
+                cur.append(rev_txt); cur_src.append("review_other")
+            elif bool(rd[f"composition_conflict_{s}"]) and not _blank(kg):
+                cur.append(kg); cur_src.append("az_current")
+            elif not _blank(rd.get(f"generic_verified_{s}")):
+                cur.append(rd[f"generic_verified_{s}"]); cur_src.append("verified_from_kaggle")
+            else:
+                cur.append(rd[f"generic_{s}"]); cur_src.append("published")
+        df[f"generic_corrected_{s}"] = corr
+        df[f"generic_corrected_status_{s}"] = corr_status
+        df[f"generic_current_{s}"] = cur
+        df[f"generic_current_source_{s}"] = cur_src
+    df["same_drug_pair"] = df["different_drug"].fillna("").astype(str).str.strip().eq("No")
+    return df
+
+
+def build_test_sets(matched: pd.DataFrame, decisions: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
+    """Return {'indian_test', 'strength', 'same_name', 'excluded', 'all'} tables."""
+    df = add_decision_columns(apply_review(matched, decisions))
     use_for = df["use_for"].fillna("").str.strip()
     df["is_same_name"] = [identical_name(a, b) for a, b in zip(df.brand_a, df.brand_b)]
     df["is_strength"] = use_for.eq("Strength confusion")
+    forced = df["pair_id"].isin(FORCE_NAME_TEST)
     flags = {
         "likely_us_brand": _is_yes(df["likely_us_brand"]),
         "packaging_only": use_for.eq("Packaging only"),
@@ -42,17 +184,52 @@ def build_test_sets(matched: pd.DataFrame) -> dict[str, pd.DataFrame]:
         "identical_name": df["is_same_name"] & ~df["is_strength"],
     }
     df["exclusion_reasons"] = [
-        "; ".join(name for name, f in flags.items() if f.iloc[i]) for i in range(len(df))
+        "" if forced.iloc[i] else "; ".join(name for name, f in flags.items() if f.iloc[i])
+        for i in range(len(df))
     ]
+    df["inclusion_override"] = df["pair_id"].map(FORCE_NAME_TEST).fillna("")
     df["both_found_in_kaggle"] = df["in_kaggle_a"].isin(FOUND) & df["in_kaggle_b"].isin(FOUND)
     df["any_needs_review"] = (df["in_kaggle_a"].isin({"needs_review", "not_found"})
                               | df["in_kaggle_b"].isin({"needs_review", "not_found"})
                               | df["composition_conflict_a"].astype(bool)
-                              | df["composition_conflict_b"].astype(bool))
+                              | df["composition_conflict_b"].astype(bool)
+                              | df["generic_corrected_status_a"].eq("pending_review")
+                              | df["generic_corrected_status_b"].eq("pending_review"))
+    included = df["exclusion_reasons"] == ""
+    df["use_name_test"] = included                                # RQ2/RQ3: all included pairs
+    df["use_kaggle_tasks"] = included & df["both_found_in_kaggle"]  # danger scoring, blocking recall
+    same_name = flags["identical_name"] & ~forced
     return {
         "all": df,
-        "indian_test": df[df["exclusion_reasons"] == ""].reset_index(drop=True),
+        "indian_test": df[included].reset_index(drop=True),
         "strength": df[df["is_strength"]].reset_index(drop=True),
-        "same_name": df[flags["identical_name"]].reset_index(drop=True),
-        "excluded": df[df["exclusion_reasons"] != ""].reset_index(drop=True),
+        "same_name": df[same_name].reset_index(drop=True),
+        "excluded": df[~included].reset_index(drop=True),
     }
+
+
+def brand_name_reuse(test: pd.DataFrame) -> pd.DataFrame:
+    """One row per test-set brand whose A-Z product has a different drug from the published one.
+
+    ``interpretation`` separates cases the workbook already notes as a source
+    error from possible brand-name reuse; neither is confirmed until reviewed.
+    """
+    rows = []
+    for s in "ab":
+        t = test[test[f"generic_current_source_{s}"].isin(["az_current", "review_kaggle"])]
+        for r in t.itertuples(index=False):
+            rd = r._asdict()
+            note = "" if _blank(rd["notes"]) else str(rd["notes"])
+            source_error = (rd["pair_id"], s) in NOTED_SOURCE_ERRORS
+            rows.append({
+                "pair_id": rd["pair_id"], "sheet": rd["sheet"], "side": s, "brand": rd[f"brand_{s}"],
+                "published_generic": rd[f"generic_{s}"],
+                "az_current_composition": rd[f"kaggle_composition_{s}"],
+                "az_example_product": rd[f"kaggle_name_{s}"],
+                "az_all_compositions": rd[f"kaggle_all_compositions_{s}"],
+                "partner_brand": rd["brand_b" if s == "a" else "brand_a"],
+                "interpretation": ("published generic likely wrong (noted in workbook)" if source_error
+                                   else "possible brand-name reuse (unconfirmed)"),
+                "workbook_note": note,
+            })
+    return pd.DataFrame(rows).sort_values("pair_id").reset_index(drop=True)

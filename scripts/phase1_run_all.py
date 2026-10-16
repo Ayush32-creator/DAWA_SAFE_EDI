@@ -11,7 +11,8 @@ STEPS = [
     "phase1_parse_ismp_confused.py",  # step 3: ISMP confused names -> CSV
     "phase1_parse_ismp_high_alert.py",  # step 4: ISMP high-alert -> CSV
     "phase1_match_ground_truth.py",   # step 5: fill in_kaggle
-    "phase1_build_test_sets.py",      # steps 6-7: test sets + report
+    "phase1_build_test_sets.py",      # steps 6-7: test sets + report (applies review decisions if merged)
+    "phase1_make_review_sheets.py",   # review sheets (never overwrites filled sheets)
 ]
 
 if __name__ == "__main__":

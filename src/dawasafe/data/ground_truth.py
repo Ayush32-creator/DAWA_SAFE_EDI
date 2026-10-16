@@ -80,17 +80,31 @@ def load_ground_truth(xlsx_path=paths.GT_XLSX) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- composition agreement
 
+def canon_spelling(name: str) -> str:
+    """Map British/Indian vs American drug spellings to one form, for comparison only.
+
+    ph->f (cephalexin/cefalexin, sulphate/sulfate), y->i (amoxycillin),
+    oe/ae->e (oestradiol/estradiol, haem/hem). Applied to both sides, so it
+    never makes two genuinely different names equal unless they differ only
+    in these spellings.
+    """
+    s = name.replace("ph", "f").replace("oe", "e").replace("ae", "e")
+    return s.replace("y", "i")
+
+
 def ingredient_same(a: str, b: str) -> bool:
     """Two ingredient names refer to the same substance (spelling-tolerant).
 
     True if fuzz.ratio >= INGREDIENT_MATCH, or every word of one name occurs
     in the other (salt/form words: 'olmesartan' vs 'olmesartan medoxomil',
     'amphotericin b' vs 'liposomal amphotericin b'). 'vitamin c' vs
-    'vitamin d3' is False.
+    'vitamin d3' is False. Both names are first put in a common spelling
+    (see :func:`canon_spelling`), so 'cephalexin' == 'cefalexin'.
     """
     if not a or not b:
         return False
-    if fuzz.ratio(a, b) >= INGREDIENT_MATCH:
+    a, b = canon_spelling(a), canon_spelling(b)
+    if a == b or fuzz.ratio(a, b) >= INGREDIENT_MATCH:
         return True
     ta, tb = set(a.split()), set(b.split())
     return ta <= tb or tb <= ta
