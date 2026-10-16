@@ -47,3 +47,13 @@ Found by `scripts/phase1_match_ground_truth.py`. The published values are unchan
 | 17 | M20 Ocef was reported as a composition conflict (cephalexin published vs cefuroxime), but one of Ocef's A-Z compositions is **cefalexin**: the "conflict" was British vs American spelling (cephalexin/cefalexin scored 84, below the 90 ingredient threshold). | Ingredient comparison now normalises spelling first (ph→f, y→i, oe/ae→e) on both sides. Conflicts went from 19 to 18 overall and from 15 to **14** in the test set. |
 | 18 | M29 Clozine: published clomipramine vs A-Z chlorpromazine. | Team decision: published value kept; `generic_corrected_b = chlorpromazine` with status `pending_review`; flagged in the review sheet. |
 | 19 | Brand-name reuse | 14 test-set brands, listed in `results/brand_name_reuse.csv`. The A-Z composition is used for danger scoring (`generic_current_*`); none is confirmed until the review. Perinorm and Misoprost are labelled as source errors because the workbook notes say so for that brand. |
+
+## Phase 2 cleaning
+
+| # | Issue | Handling |
+|---|---|---|
+| 20 | Every near-duplicate ingredient pair in A-Z (fuzzy ratio ≥ 92, neither name contained in the other) is two **different** drugs: arteether/artemether, vitamin b12/b2, interferon alpha 2a/2b, potassium citrate/nitrate, calcium acetate/lactate, triamcinolone acetonide/hexacetonide, … | No automatic fuzzy merging of ingredients inside the catalogue. Only a curated INN spelling map (`INGREDIENT_SYNONYMS` in `normalize.py`) and `sulph→sulf`. Fuzzy matching is used only for cross-source lookups (ground truth, ISMP) with composition checks. |
+| 21 | A-Z spells some ingredients in old/BAN forms or with typos (amoxycillin, tazobactum, adrenaline, phenobarbitone, thyroxine, flupenthixol, sulph-). | Mapped to INN names. |
+| 22 | Product-name parsing limitation: numeric brand suffixes are read as strength ("Doxy-1" → stem doxy, strength 1; "Liv 52" → stem liv, strength 52). | Accepted; affects few brands. Listed as a known limitation in `brand_parser.py`. |
+| 23 | A short first word is shared by unrelated brand families (e.g. stem `met`: 74 products, 19 ingredient sets, several manufacturers). | Kept as one stem (the name a pharmacist sees is the same); `n_compositions` and `n_manufacturers` per stem show the mix. |
+| 24 | 418 product names map to more than one ingredient set. | Flagged `name_multi_composition`; input for the same-name table (Phase 4). |

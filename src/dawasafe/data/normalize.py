@@ -58,33 +58,96 @@ def key_nonum(name: str) -> str:
 
 # ---------------------------------------------------------------- ingredients
 
-# Small spelling/synonym map (Indian vs international names). Applied after
-# lowercasing. Phase 2 extends this to the top ~100 ingredients.
+# Curated spelling/synonym map to one canonical name (the INN) per ingredient.
+# Built in Phase 2 from the A-Z ingredient vocabulary (1,710 names): entries are
+# the BAN/older Indian spellings and typos that occur in A-Z, plus US (USAN) names
+# used by ISMP and the ground-truth sources. Applied after lowercasing.
+# Deliberately NO automatic fuzzy merging: every near-duplicate pair in A-Z
+# (fuzzy ratio >= 92) is two different drugs, e.g. arteether/artemether,
+# vitamin b12/b2, interferon alpha 2a/2b, potassium citrate/nitrate.
 INGREDIENT_SYNONYMS = {
+    # spellings found in A-Z
     "amoxycillin": "amoxicillin",
+    "tazobactum": "tazobactam",            # A-Z typo
+    "adrenaline": "epinephrine",
+    "noradrenaline": "norepinephrine",
+    "phenobarbitone": "phenobarbital",
+    "thyroxine": "levothyroxine",
+    "flupenthixol": "flupentixol",
+    "vitamin d3": "cholecalciferol",
+    "vitamin c": "ascorbic acid",
     "clavulanate": "clavulanic acid",
+    # other BAN / Indian spellings
+    "frusemide": "furosemide",
+    "lignocaine": "lidocaine",
+    "ethinyloestradiol": "ethinylestradiol",
+    "ethinyl estradiol": "ethinylestradiol",
+    "oestradiol": "estradiol",
+    "pentoxiphylline": "pentoxifylline",
+    "amphotericin-b": "amphotericin b",
+    "dothiepin": "dosulepin",
+    "benzhexol": "trihexyphenidyl",
+    "mecobalamin": "methylcobalamin",
+    "n-acetylcysteine": "acetylcysteine",
+    "simeticone": "simethicone",
+    "oxethazaine": "oxetacaine",
+    "busulphan": "busulfan",
+    "cephalexin": "cefalexin",
+    # US names (USAN) -> INN
     "acetaminophen": "paracetamol",
     "albuterol": "salbutamol",
     "levalbuterol": "levosalbutamol",
-    "frusemide": "furosemide",
     "glyburide": "glibenclamide",
-    "thyroxine": "levothyroxine",
-    "ethinyloestradiol": "ethinyl estradiol",
-    "ethinylestradiol": "ethinyl estradiol",
-    "vitamin d3": "cholecalciferol",
-    "vitamin c": "ascorbic acid",
-    "pentoxiphylline": "pentoxifylline",
-    "amphotericin-b": "amphotericin b",
+    "meperidine": "pethidine",
+    "cyclosporine": "ciclosporin",
+    "rifampin": "rifampicin",
+    "norethindrone": "norethisterone",
+    "clomifene": "clomiphene",
+    "glyceryl trinitrate": "nitroglycerin",
 }
+
+# Salt / ester words removed for the base-drug key (metoprolol succinate ->
+# metoprolol), only when another word remains (potassium citrate stays).
+SALT_WORDS = {
+    "hydrochloride", "hcl", "hydrobromide", "sodium", "potassium", "calcium", "magnesium",
+    "succinate", "tartrate", "oxalate", "maleate", "fumarate", "mesylate", "mesilate",
+    "besylate", "besilate", "citrate", "acetate", "phosphate", "sulfate", "bromide",
+    "butylbromide", "medoxomil", "proxetil", "axetil", "dipropionate", "propionate",
+    "monohydrate", "dihydrate", "trihydrate", "decanoate", "valerate", "furoate",
+    "disodium", "dihydrochloride", "lactate", "gluconate", "carbonate", "chloride",
+    "nitrate", "hyclate", "stearate", "palmitate", "pamoate", "embonate", "tosylate",
+    "xinafoate", "trometamol", "tromethamine", "estolate", "ethylsuccinate", "acetonide",
+    "micronized", "micronised", "anhydrous", "dried", "base",
+}
+
+
+def normalize_ingredient(name: str) -> str:
+    """Canonical ingredient name: lowercase, no brackets, 'sulph'->'sulf', synonym map.
+
+    >>> normalize_ingredient("Amoxycillin  (500mg)")
+    'amoxicillin'
+    >>> normalize_ingredient("Magnesium Sulphate")
+    'magnesium sulfate'
+    """
+    s = re.sub(r"\([^)]*\)", " ", str(name)).lower()
+    s = re.sub(r"\s+", " ", s).strip(" ,;.")
+    s = s.replace("sulph", "sulf")
+    return INGREDIENT_SYNONYMS.get(s, s)
+
+
+def base_ingredient(name: str) -> str:
+    """Drop salt/ester words from a normalised ingredient: 'metoprolol succinate' -> 'metoprolol'."""
+    words = name.split()
+    kept = [w for w in words if w not in SALT_WORDS]
+    return " ".join(kept) if kept else name
+
 
 _QUALIFIER_RE = re.compile(r"\((?:verify|likely|as published|\+\?)\)", re.I)
 
 
 def parse_kaggle_ingredient(text: str) -> str:
     """'Olmesartan Medoxomil (20mg)' -> 'olmesartan medoxomil' (dose dropped)."""
-    s = re.sub(r"\([^)]*\)", " ", str(text)).lower()
-    s = re.sub(r"\s+", " ", s).strip()
-    return INGREDIENT_SYNONYMS.get(s, s)
+    return normalize_ingredient(text)
 
 
 def parse_gt_generic(text: str | float | None) -> list[str]:
@@ -102,7 +165,7 @@ def parse_gt_generic(text: str | float | None) -> list[str]:
         p = re.sub(r"[^a-z0-9\- ]+", " ", p)
         p = re.sub(r"\s+", " ", p).strip()
         if p:
-            out.append(INGREDIENT_SYNONYMS.get(p, p))
+            out.append(normalize_ingredient(p))
     return out
 
 
