@@ -30,12 +30,23 @@ LGBM_PARAMS = dict(n_estimators=400, learning_rate=0.03, num_leaves=15, min_chil
 LR_PARAMS = dict(C=1.0, max_iter=5000)
 
 
-def make_model(kind: str):
-    """A fresh, unfitted model ('lr' or 'lgbm')."""
+DECREASING = {"len_diff", "ind_len_diff"}
+UNCONSTRAINED = {"same_stem", "variant_differs", "suffix_extension"}
+
+
+def monotone_constraints(features: list[str]) -> list[int]:
+    """LightGBM monotone constraints (revision plan, experiment A): +1 for similarities,
+    -1 for length differences, 0 for the variant flags."""
+    return [-1 if f in DECREASING else 0 if f in UNCONSTRAINED else 1 for f in features]
+
+
+def make_model(kind: str, features: list[str] | None = None, monotone: bool = False):
+    """A fresh, unfitted model ('lr' or 'lgbm'); ``monotone`` needs the feature order."""
     if kind == "lr":
         return make_pipeline(StandardScaler(), LogisticRegression(**LR_PARAMS, random_state=SEED))
     if kind == "lgbm":
-        return lgb.LGBMClassifier(**LGBM_PARAMS)
+        extra = {"monotone_constraints": monotone_constraints(features)} if monotone else {}
+        return lgb.LGBMClassifier(**LGBM_PARAMS, **extra)
     raise ValueError(kind)
 
 
@@ -44,10 +55,10 @@ def folds(y: np.ndarray, groups: np.ndarray, n: int = N_FOLDS, seed: int = SEED)
     return list(StratifiedGroupKFold(n_splits=n, shuffle=True, random_state=seed).split(np.zeros(len(y)), y, groups))
 
 
-def oof_predict(kind: str, X: pd.DataFrame, y: np.ndarray, splits) -> np.ndarray:
+def oof_predict(kind: str, X: pd.DataFrame, y: np.ndarray, splits, monotone: bool = False) -> np.ndarray:
     """Out-of-fold scores for every training row."""
     out = np.zeros(len(y), dtype=np.float64)
     for tr, va in splits:
-        m = make_model(kind).fit(X.iloc[tr], y[tr])
+        m = make_model(kind, list(X.columns), monotone).fit(X.iloc[tr], y[tr])
         out[va] = m.predict_proba(X.iloc[va])[:, 1]
     return out
