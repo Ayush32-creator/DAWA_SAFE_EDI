@@ -89,3 +89,12 @@ Found by `scripts/phase1_match_ground_truth.py`. The published values are unchan
 | 37 | Vorth-P: the note names "Vorth P 40mg Injection" (parecoxib). A-Z has stem `vorth` only as Vorth TP (tapentadol). | Stem hits must match the variant (and the note's drug), so Vorth-P is `outside_kaggle` (parecoxib). Alnacob OD exists according to the note, but no composition is given and the published generic is "(verify)", so its composition stays unknown. |
 
 After the merge: 161 test pairs (unchanged); 10 pairs still need review (the 8 unconfirmed reuse brands plus the 2 workbook-noted source errors). Blocking recall: **90/107 = 84.1%** (before the merge: 84/98 = 85.7%). The 9 newly evaluable pairs include 6 recalled and 3 missed (Farizym/Fasigyn, Daonil/Diovol, Gemcal/Cipcal); the candidate set itself is unchanged.
+
+## Team decisions after the merge review (2026-10-18)
+
+| # | Issue | Handling |
+|---|---|---|
+| 38 | **Limitation:** 8 brands are possible brand-name reuse that nobody has confirmed (Gemcal, Alergin, Piplar, Bioclox, Acifix, Fegem, Gamet, Intax), and the source errors noted in the workbook (Perinorm, Misoprost) are not confirmed either. | Team decision: no further review. They stay "unconfirmed" in `brand_name_reuse.csv`; their current A-Z composition is used for danger scoring, and the paper lists them as a limitation. |
+| 39 | **Limitation:** blocking recall is 84.1% (90/107), below the 90% target. | Accepted by the team; reported as an audit limitation. RQ2 test pairs are scored directly, independent of blocking (Phase 4), so this affects only the market audit's coverage (RQ1). |
+| 40 | Brand-extension count (Phase 2 EDA: 29,998 stems, now 30,292 after the parser fixes) used a loose rule. | 30-sample audit (`results/phase2_extension_audit.md`): parse correct 30/30; 29/30 confirmed extensions with a different drug (Acuflu: the drug difference lies inside one variant). Stricter counts: 30,077 at variant level, **27,581 within one manufacturer**. Report the stricter figure for CDSCO. |
+| 41 | A-Z lists "Olkem H 40mg Tablet" (Alkem) as pantoprazole; the other Olkem-H products are olmesartan + hydrochlorothiazide. Probably an A-Z data error. | Kept as published in A-Z; noted here. |

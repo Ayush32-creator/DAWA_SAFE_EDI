@@ -1,0 +1,102 @@
+stem,variant,base_ingredients,manufacturer,n_products,example,parse_ok,one_family,variants_differ,confirmed,note
+levop,,levofloxacin,Pearl Medilife Pvt Ltd,1,Levop 500mg Tablet,True,False,True,True,"Levop (levofloxacin, 2 firms) vs Levop-A/-M (levocetirizine combos, Pax): cross-company"
+levop,,levofloxacin,Power Labs,1,Levop 500mg Tablet,True,False,True,True,"Levop (levofloxacin, 2 firms) vs Levop-A/-M (levocetirizine combos, Pax): cross-company"
+levop,a,ambroxol + levocetirizine,Pax Healthcare,1,Levop-A 5mg/60mg Tablet,True,False,True,True,"Levop (levofloxacin, 2 firms) vs Levop-A/-M (levocetirizine combos, Pax): cross-company"
+levop,m,levocetirizine + montelukast,Pax Healthcare,2,Levop-M 5mg/10mg Tablet,True,False,True,True,"Levop (levofloxacin, 2 firms) vs Levop-A/-M (levocetirizine combos, Pax): cross-company"
+levop,m kid,levocetirizine + montelukast,Pax Healthcare,1,Levop-M Kid Tablet,True,False,True,True,"Levop (levofloxacin, 2 firms) vs Levop-A/-M (levocetirizine combos, Pax): cross-company"
+mitypod,cv,cefpodoxime + clavulanic acid,Asiatic Pharmaceuticals,1,Mitypod CV 200mg/125mg Tablet,True,True,True,True,CV adds clavulanic acid
+mitypod,dt,cefpodoxime,Asiatic Pharmaceuticals,1,Mitypod 200 Tablet DT,True,True,True,True,CV adds clavulanic acid
+acekay,,aceclofenac,Khandelwal Laboratories Pvt Ltd,1,Acekay 100mg Tablet,True,True,True,True,MR/Plus add paracetamol
+acekay,mr,aceclofenac + paracetamol,Khandelwal Laboratories Pvt Ltd,1,Acekay Tablet MR,True,True,True,True,MR/Plus add paracetamol
+acekay,plus,aceclofenac + paracetamol,Khandelwal Laboratories Pvt Ltd,1,Acekay Plus 100 mg/500 mg Tablet,True,True,True,True,MR/Plus add paracetamol
+olkem,,olmesartan,Alkem Laboratories Ltd,2,Olkem  20 Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,am,amlodipine + olmesartan,Alkem Laboratories Ltd,2,Olkem 40 AM Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,beta,metoprolol + olmesartan,Alkem Laboratories Ltd,1,Olkem-Beta 25 Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,beta er,metoprolol + olmesartan,Alkem Laboratories Ltd,1,Olkem-Beta 50 Tablet ER,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,cl,cilnidipine + olmesartan,Alkem Laboratories Ltd,1,Olkem-CL Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,ct,chlorthalidone + olmesartan,Alkem Laboratories Ltd,2,Olkem 20 CT Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,h,hydrochlorothiazide + olmesartan,Alkem Laboratories Ltd,2,Olkem 40 H Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,h,pantoprazole,Alkem Laboratories Ltd,1,Olkem H 40mg Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+olkem,trio,chlorthalidone + cilnidipine + olmesartan,Alkem Laboratories Ltd,3,Olkem Trio 40 Tablet,True,True,True,True,"9 variants; A-Z lists 'Olkem H 40mg' as pantoprazole, probably a data error"
+cuflone,am,ambroxol + guaifenesin,Waylone Healthcare Pvt Ltd,1,Cuflone AM Syrup,True,True,True,True,AM/M expectorant vs DX cold combination (A-Z truncates DX at 2 ingredients)
+cuflone,dx,chlorpheniramine + phenylephrine,Waylone Healthcare Pvt Ltd,1,Cuflone DX Syrup,True,True,True,True,AM/M expectorant vs DX cold combination (A-Z truncates DX at 2 ingredients)
+cuflone,m,ambroxol + guaifenesin,Waylone Healthcare Pvt Ltd,1,Cuflone M Syrup,True,True,True,True,AM/M expectorant vs DX cold combination (A-Z truncates DX at 2 ingredients)
+dyspas,,drotaverine + mefenamic acid,Embiotic Laboratories Pvt Ltd,1,Dyspas 80mg/250mg Tablet,True,True,True,True,drotaverine + mefenamic acid vs dicyclomine + nimesulide
+dyspas,n,dicyclomine + nimesulide,Embiotic Laboratories Pvt Ltd,1,Dyspas N 20 mg/100 mg Tablet,True,True,True,True,drotaverine + mefenamic acid vs dicyclomine + nimesulide
+vognac,,diclofenac,Blubell Pharma,1,Vognac 25mg Injection,True,True,True,True,"D/DGM/SP: DGM is diacerein + glucosamine, no diclofenac"
+vognac,d,diclofenac + serratiopeptidase,Blubell Pharma,1,Vognac D 50mg/10mg Tablet,True,True,True,True,"D/DGM/SP: DGM is diacerein + glucosamine, no diclofenac"
+vognac,dgm,diacerein + glucosamine,Blubell Pharma,1,Vognac DGM 50mg/750mg/250mg Tablet,True,True,True,True,"D/DGM/SP: DGM is diacerein + glucosamine, no diclofenac"
+vognac,sp,diclofenac + paracetamol,Blubell Pharma,1,Vognac SP 50mg/325mg/10mg Tablet,True,True,True,True,"D/DGM/SP: DGM is diacerein + glucosamine, no diclofenac"
+polarid,,rabeprazole,Wellmark Lifesciences Private Limited,1,Polarid 20mg Tablet,True,True,True,True,"DXR adds domperidone, L adds levosulpiride"
+polarid,dxr,domperidone + rabeprazole,Wellmark Lifesciences Private Limited,1,Polarid-DXR Capsule,True,True,True,True,"DXR adds domperidone, L adds levosulpiride"
+polarid,l sr,levosulpiride + rabeprazole,Wellmark Lifesciences Private Limited,1,Polarid L 75mg/20mg Capsule SR,True,True,True,True,"DXR adds domperidone, L adds levosulpiride"
+bronkion,,ambroxol + levocetirizine,Onamoy Healthcare LLP,1,Bronkion Tablet,True,True,True,True,three different combinations
+bronkion,ace,acebrophylline + acetylcysteine,Onamoy Healthcare LLP,1,Bronkion-Ace Tablet,True,True,True,True,three different combinations
+bronkion,ls sf,ambroxol + levosalbutamol,Onamoy Healthcare LLP,1,Bronkion-LS Syrup Sugar Free,True,True,True,True,three different combinations
+rabinix,,rabeprazole,Phoenix Pharmaceuticals,1,Rabinix 20mg Tablet,True,False,True,True,Forte-D-SR by another firm adds domperidone; parse 'forte d sr' correct
+rabinix,,rabeprazole,Sonixa Lifecare,1,Rabinix 20mg Injection,True,False,True,True,Forte-D-SR by another firm adds domperidone; parse 'forte d sr' correct
+rabinix,forte d sr,domperidone + rabeprazole,Gentronix Lifecare Pvt Ltd,1,Rabinix Forte-D-SR Capsule,True,False,True,True,Forte-D-SR by another firm adds domperidone; parse 'forte d sr' correct
+oflomik,,ofloxacin,Rumik Lifescience Pvt Ltd,1,Oflomik 200mg Tablet,True,True,True,True,OZ adds ornidazole
+oflomik,oz,ofloxacin + ornidazole,Rumik Lifescience Pvt Ltd,1,Oflomik OZ 200mg/500mg Tablet,True,True,True,True,OZ adds ornidazole
+loxaquin,,levofloxacin,Univentis Medicare Ltd,2,Loxaquin 500mg Tablet,True,True,True,True,OZ adds ornidazole
+loxaquin,oz,levofloxacin + ornidazole,Univentis Medicare Ltd,1,Loxaquin OZ 250mg/500mg Tablet,True,True,True,True,OZ adds ornidazole
+rabtop,dsr,domperidone + rabeprazole,Soigner Medicament Pvt Ltd,1,Rabtop-DSR Capsule,True,True,True,True,DSR domperidone vs LS levosulpiride
+rabtop,ls sr,levosulpiride + rabeprazole,Soigner Medicament Pvt Ltd,1,Rabtop LS Capsule SR,True,True,True,True,DSR domperidone vs LS levosulpiride
+acuflu,,caffeine + chlorpheniramine,Acuition Pharmaceutical,1,Acuflu Tablet,True,True,False,False,the drug difference is inside the plain variant (tablet vs syrup); Plus matches the plain syrup; A-Z truncation: not a confirmed extension
+acuflu,,chlorpheniramine + paracetamol,Acuition Pharmaceutical,1,Acuflu Syrup,True,True,False,False,the drug difference is inside the plain variant (tablet vs syrup); Plus matches the plain syrup; A-Z truncation: not a confirmed extension
+acuflu,plus,chlorpheniramine + paracetamol,Acuition Pharmaceutical,1,Acuflu Plus Syrup,True,True,False,False,the drug difference is inside the plain variant (tablet vs syrup); Plus matches the plain syrup; A-Z truncation: not a confirmed extension
+moxinix,,moxifloxacin,Phoenix Pharmaceuticals,1,Moxinix Eye Ointment,True,True,True,True,LP adds loteprednol (steroid)
+moxinix,lp,loteprednol etabonate + moxifloxacin,Phoenix Pharmaceuticals,1,Moxinix LP Eye Drop,True,True,True,True,LP adds loteprednol (steroid)
+momerex,,mometasone,Dermarex HealthCare India Pvt. Ltd.,1,Momerex 0.1% Cream,True,True,True,True,"F adds fusidic acid, S adds salicylic acid"
+momerex,f,fusidic acid + mometasone,Dermarex HealthCare India Pvt. Ltd.,1,Momerex F Cream,True,True,True,True,"F adds fusidic acid, S adds salicylic acid"
+momerex,s,mometasone + salicylic acid,Dermarex HealthCare India Pvt. Ltd.,1,Momerex S Ointment,True,True,True,True,"F adds fusidic acid, S adds salicylic acid"
+livocet,,levocetirizine,Universal Micro Sciences,1,Livocet 5mg Tablet,True,True,True,True,AM adds ambroxol
+livocet,am,ambroxol + levocetirizine,Universal Micro Sciences,1,Livocet AM Syrup,True,True,True,True,AM adds ambroxol
+xeroc,ax,ambroxol + guaifenesin,P R G Pharma Pvt Ltd,1,Xeroc AX Syrup,True,True,True,True,AX/D/LS three different combinations
+xeroc,d,chlorpheniramine + phenylpropanolamine,P R G Pharma Pvt Ltd,1,Xeroc D Syrup,True,True,True,True,AX/D/LS three different combinations
+xeroc,ls,ambroxol + levosalbutamol,P R G Pharma Pvt Ltd,1,Xeroc LS Syrup,True,True,True,True,AX/D/LS three different combinations
+umipep,d sr,domperidone + rabeprazole,CGN Lifesciences Private Limited,1,Umipep D 30mg/20mg Capsule SR,True,True,True,True,D domperidone vs L levosulpiride
+umipep,l,levosulpiride + rabeprazole,CGN Lifesciences Private Limited,1,Umipep L 75mg/20mg Capsule,True,True,True,True,D domperidone vs L levosulpiride
+respifresh,a,ambroxol + guaifenesin,Smart Laboratories Pvt Ltd,1,Respifresh A Syrup,True,True,True,True,A/D/LS/TR four different combinations
+respifresh,d,chlorpheniramine + phenylephrine,Smart Laboratories Pvt Ltd,2,Respifresh D Syrup,True,True,True,True,A/D/LS/TR four different combinations
+respifresh,ls,ambroxol + levosalbutamol,Smart Laboratories Pvt Ltd,1,Respifresh LS Syrup,True,True,True,True,A/D/LS/TR four different combinations
+respifresh,tr,bromhexine + guaifenesin,Smart Laboratories Pvt Ltd,1,Respifresh TR Syrup,True,True,True,True,A/D/LS/TR four different combinations
+azilin,,azithromycin,Lincoln Pharmaceuticals Ltd,5,Azilin 500mg Tablet,True,True,True,True,Plus adds cefixime; DS/XL same drug
+azilin,ds,azithromycin,Lincoln Pharmaceuticals Ltd,1,Azilin DS 200mg Syrup,True,True,True,True,Plus adds cefixime; DS/XL same drug
+azilin,plus,azithromycin + cefixime,Lincoln Pharmaceuticals Ltd,2,Azilin Plus Tablet,True,True,True,True,Plus adds cefixime; DS/XL same drug
+azilin,xl,azithromycin,Lincoln Pharmaceuticals Ltd,2,Azilin XL 200mg Suspension,True,True,True,True,Plus adds cefixime; DS/XL same drug
+xmet,,metformin,Glenmark Pharmaceuticals Ltd,4,Xmet 500 Tablet,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,g pr,glimepiride + metformin,Glenmark Pharmaceuticals Ltd,2,Xmet-G 2/500 Tablet PR,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,g1 forte pr,glimepiride + metformin,Glenmark Pharmaceuticals Ltd,1,Xmet G1 Forte Tablet PR,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,g2 forte pr,glimepiride + metformin,Glenmark Pharmaceuticals Ltd,1,Xmet G2 Forte Tablet PR,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,p,metformin + pioglitazone,Glenmark Pharmaceuticals Ltd,2,X Met P 7.5mg/500mg Tablet,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,p er,metformin + pioglitazone,Glenmark Pharmaceuticals Ltd,2,X Met P 7.5 mg/500 mg Tablet ER,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,sr,metformin,Glenmark Pharmaceuticals Ltd,2,Xmet-SR Tablet,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,trio,glimepiride + metformin,Glenmark Pharmaceuticals Ltd,1,Xmet-Trio 2mg/500mg/0.3mg Tablet,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,trio er,glimepiride + metformin,Glenmark Pharmaceuticals Ltd,2,Xmet-Trio 500/0.2/2 Tablet ER,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+xmet,trio sr,glimepiride + metformin,Glenmark Pharmaceuticals Ltd,1,Xmet-Trio 500/0.3/1 Tablet SR,True,True,True,True,"G adds glimepiride, P adds pioglitazone; 'X Met P' joined to stem xmet correctly"
+gudbie,,pantoprazole,Akumentis Healthcare Ltd,1,Gudbie 40mg Tablet,True,True,True,True,DSR domperidone vs L levosulpiride
+gudbie,dsr,domperidone + pantoprazole,Akumentis Healthcare Ltd,1,Gudbie-DSR Capsule,True,True,True,True,DSR domperidone vs L levosulpiride
+gudbie,l sr,levosulpiride + pantoprazole,Akumentis Healthcare Ltd,1,Gudbie-L Tablet SR,True,True,True,True,DSR domperidone vs L levosulpiride
+itzcare,,itraconazole,Olycare Life Sciences,1,Itzcare 200mg Capsule,True,True,True,True,itraconazole capsule vs Itzcare L = luliconazole cream: a different drug
+itzcare,l,luliconazole,Olycare Life Sciences,1,Itzcare L 1% Cream,True,True,True,True,itraconazole capsule vs Itzcare L = luliconazole cream: a different drug
+tendonil,,aceclofenac + thiocolchicoside,10 Drug Mart,1,Tendonil 100mg/4mg Tablet,True,True,True,True,thiocolchicoside vs paracetamol partner
+tendonil,p,aceclofenac + paracetamol,10 Drug Mart,1,Tendonil P 100mg/325mg Tablet,True,True,True,True,thiocolchicoside vs paracetamol partner
+tarmis,,telmisartan,Superlative Healthcare,1,Tarmis Tablet,True,True,True,True,"A amlodipine, H hydrochlorothiazide"
+tarmis,a,amlodipine + telmisartan,Superlative Healthcare,1,Tarmis-A Tablet,True,True,True,True,"A amlodipine, H hydrochlorothiazide"
+tarmis,h,hydrochlorothiazide + telmisartan,Superlative Healthcare,1,Tarmis-H Tablet,True,True,True,True,"A amlodipine, H hydrochlorothiazide"
+reclimet,,gliclazide + metformin,Dr Reddy's Laboratories Ltd,1,Reclimet Tablet,True,True,True,True,PG replaces metformin with pioglitazone
+reclimet,mr,gliclazide + metformin,Dr Reddy's Laboratories Ltd,1,Reclimet MR Tablet,True,True,True,True,PG replaces metformin with pioglitazone
+reclimet,od,gliclazide + metformin,Dr Reddy's Laboratories Ltd,1,Reclimet OD 60 Tablet,True,True,True,True,PG replaces metformin with pioglitazone
+reclimet,od er,gliclazide + metformin,Dr Reddy's Laboratories Ltd,1,Reclimet OD 30 Tablet ER,True,True,True,True,PG replaces metformin with pioglitazone
+reclimet,pg sr,gliclazide + pioglitazone,Dr Reddy's Laboratories Ltd,2,Reclimet-PG 60 Tablet SR,True,True,True,True,PG replaces metformin with pioglitazone
+reclimet,xr,gliclazide + metformin,Dr Reddy's Laboratories Ltd,1,Reclimet-XR Tablet,True,True,True,True,PG replaces metformin with pioglitazone
+reclimet,xr forte,gliclazide + metformin,Dr Reddy's Laboratories Ltd,1,Reclimet-XR Forte Tablet,True,True,True,True,PG replaces metformin with pioglitazone
+qpano,,pantoprazole,Ablus Pharma,2,Qpano 40mg Injection,True,True,True,True,D adds domperidone
+qpano,d,domperidone + pantoprazole,Ablus Pharma,1,Qpano D 10mg/40mg Tablet,True,True,True,True,D adds domperidone
+qpano,d sr,domperidone + pantoprazole,Ablus Pharma,1,Qpano D 30mg/40mg Capsule SR,True,True,True,True,D adds domperidone
+vfex,,fexofenadine,Algen Remedies Pvt  Ltd,3,V-Fex Tablet,True,True,True,True,M adds montelukast; Algen Remedies / Algen Healthcare are one group
+vfex,m,fexofenadine + montelukast,Algen Healthcare Limited,1,Vfex M 10mg/120mg Tablet,True,True,True,True,M adds montelukast; Algen Remedies / Algen Healthcare are one group
+cymex,,ciprofloxacin,Scoshia Remedy Inc,1,Cymex 500mg Tablet,True,False,True,True,TZ adds tinidazole (same firm as Cymex cipro); the plain name is also used by another firm for cyproheptadine (same-name case)
+cymex,,cyproheptadine + tricholine,Pride Healthcare,1,Cymex Syrup,True,False,True,True,TZ adds tinidazole (same firm as Cymex cipro); the plain name is also used by another firm for cyproheptadine (same-name case)
+cymex,tz,ciprofloxacin + tinidazole,Scoshia Remedy Inc,1,Cymex-TZ 500mg/600mg Tablet,True,False,True,True,TZ adds tinidazole (same firm as Cymex cipro); the plain name is also used by another firm for cyproheptadine (same-name case)
