@@ -1,0 +1,162 @@
+pair_id,sheet,brand_a,brand_b,different_drug,same_drug_pair,indian_norm_changes,use_kaggle_tasks,score: Levenshtein,score: Jaro-Winkler,score: Soundex match,score: Metaphone match,score: Metaphone code similarity,score: FDA-style average,score: Logistic Regression,score: Logistic Regression (no Indian features),score: LightGBM,score: LightGBM (no Indian features),rank a->b (LightGBM),rank b->a (LightGBM),list_size_a->b
+M01,Medindia_2016,Tibitol,Tobitil,Yes,False,False,True,0.7143,0.8143,1.0,1.0,1.0,0.8659,0.1593,0.2165,0.678,0.6791,6.0,7.0,102
+M02,Medindia_2016,Pronim,Pronil,Yes,False,False,True,0.8333,0.9333,0.0,0.0,0.75,0.8236,0.5378,0.5577,0.2967,0.3124,16.0,27.0,102
+M03,Medindia_2016,Farizym,Fasizyn,Yes,False,True,True,0.7143,0.8476,0.0,0.0,0.5,0.6829,0.3333,0.2909,0.1591,0.1362,40.0,72.0,124
+M04,Medindia_2016,Celib,Celin,Yes,False,True,False,0.8,0.92,0.0,0.0,0.6667,0.7783,0.3669,0.3789,0.5532,0.5886,13.0,40.0,109
+M05,Medindia_2016,Dan,Dax,Yes,False,True,True,0.6667,0.8222,0.0,0.0,0.3333,0.5815,0.1386,0.1493,0.0956,0.1333,102.0,126.0,173
+M06,Medindia_2016,Eltocin,Eltroxin,Yes,False,True,True,0.75,0.9083,0.0,0.0,0.7143,0.7194,0.6676,0.6242,0.4984,0.3654,9.0,12.0,109
+M07,Medindia_2016,Azod A,Azox,Yes,False,True,True,0.75,0.8833,0.0,0.0,0.5,0.6958,0.2337,0.211,0.4273,0.3595,18.0,23.5,129
+M08,Medindia_2016,Acein,Acem,Yes,False,True,False,0.6,0.8483,1.0,0.0,0.6667,0.7533,0.5481,0.5537,0.542,0.5379,25.0,11.0,143
+M09,Medindia_2016,Ceftrion,Ceftron,No,True,True,True,0.875,0.975,1.0,1.0,1.0,0.9365,0.5957,0.6824,0.6561,0.6237,11.0,22.0,91
+M10,Medindia_2016,Ena,Enam,No,True,False,True,0.75,0.9417,0.0,0.0,0.6667,0.7069,0.071,0.0898,0.1373,0.1627,18.0,42.0,118
+M11,Medindia_2016,Diclofen,Diklofen,No,True,True,True,0.875,0.9333,1.0,1.0,1.0,0.9204,0.8484,0.5218,0.7605,0.6908,12.0,6.0,111
+M12,Medindia_2016,Taxim-O,Axim-O,No,True,True,True,0.8,0.9333,0.0,0.0,0.75,0.8192,0.1835,0.1769,0.2819,0.3895,44.0,23.5,118
+M13,Medindia_2016,Oflex,Oflox,No,True,True,True,0.8,0.9067,1.0,1.0,1.0,0.8678,0.5396,0.4466,0.7149,0.8664,10.5,3.0,105
+M14,Medindia_2016,Edegra,Allergra,Yes,False,True,True,0.5,0.6389,0.0,0.0,0.4,0.4704,0.0933,0.1023,0.0194,0.0365,96.0,111.0,99
+M15,Medindia_2016,Hemsi,Hemsyl,Yes,False,False,False,0.6667,0.8933,0.0,0.0,0.75,0.7253,0.4182,0.4575,0.175,0.2162,24.0,40.0,93
+M16,Medindia_2016,Maladine,Mala-D,Yes,False,False,True,0.5,0.9,0.0,0.0,0.5,0.5655,0.1985,0.2201,0.1682,0.1314,41.0,57.5,110
+M17,Medindia_2016,Allerzine,Alergin,Yes,False,True,True,0.6667,0.873,1.0,0.0,0.8,0.7661,0.3202,0.3073,0.1945,0.1249,64.0,47.0,111
+M18,Medindia_2016,Xental 400,Zentel 400,Yes,False,True,False,0.6667,0.7778,0.0,1.0,1.0,0.7657,0.1084,0.1429,0.1055,0.3086,69.0,79.0,138
+M19,Medindia_2016,Lyser-D,Nizer-D,Yes,False,True,True,0.4,0.6,0.0,0.0,0.6667,0.525,0.2381,0.2777,0.1709,0.4024,58.0,46.0,122
+M20,Medindia_2016,Oceoh,Ocef,Yes,False,True,False,0.6,0.8483,0.0,0.0,0.6667,0.6283,0.1601,0.1941,0.1293,0.1113,34.5,52.0,124
+M21,Medindia_2016,Enzide,N-Side,Yes,False,True,True,0.6667,0.8222,0.0,0.0,0.75,0.7097,0.2912,0.3478,0.1283,0.1768,50.0,81.0,127
+M22,Medindia_2016,Normace,Normax,Yes,False,True,True,0.7143,0.9095,1.0,0.0,0.8,0.8002,0.5635,0.5286,0.238,0.2066,38.0,51.0,103
+M23,Medindia_2016,Betante,Betanase,Yes,False,False,False,0.75,0.9214,0.0,0.0,0.75,0.7472,0.6526,0.6777,0.3432,0.3598,17.0,30.0,107
+M24,Medindia_2016,Piplar,Ciplar,Yes,False,True,True,0.8333,0.8222,0.0,0.0,0.75,0.8051,0.2346,0.2504,0.1614,0.1555,36.0,48.0,103
+M25,Medindia_2016,Adiflox,Adilox,Yes,False,True,True,0.8571,0.9667,0.0,0.0,0.8333,0.8478,0.6801,0.6898,0.6571,0.5299,8.0,4.0,90
+M26,Medindia_2016,Clomin,Clomine,Yes,False,True,True,0.8571,0.9714,1.0,1.0,1.0,0.9563,0.4048,0.5365,0.3155,0.2923,37.0,20.0,96
+M27,Medindia_2016,Vizol,Vizole,Yes,False,True,False,0.8333,0.9667,1.0,1.0,1.0,0.9481,0.2873,0.4113,0.2974,0.3354,40.0,43.0,127
+M28,Medindia_2016,PD-Mox,PD-Rox,Yes,False,True,False,0.8,0.8933,0.0,0.0,0.8,0.7656,0.4734,0.5751,0.7678,0.8192,1.0,5.0,91
+M29,Medindia_2016,Clomine,Clozine,No,True,True,True,0.8571,0.9333,0.0,0.0,0.75,0.8054,0.6606,0.6421,0.5632,0.7021,5.5,7.0,118
+M30,Medindia_2016,Bioclox,Biodoxi,Yes,False,True,True,0.5714,0.8667,0.0,0.0,0.6,0.6397,0.4003,0.5322,0.1174,0.2346,84.0,59.0,109
+M31,Medindia_2016,Zyrof,Zyrop,Yes,False,True,True,0.8,0.92,1.0,0.0,0.6667,0.7783,0.2288,0.2266,0.5628,0.5909,15.0,18.0,113
+M32,Medindia_2016,Vorth,Vorth-P,Yes,False,True,False,1.0,1.0,1.0,1.0,1.0,1.0,0.2025,0.3186,0.5278,0.4287,6.0,2.0,111
+M33,Medindia_2016,Taxim,Taxim-O,Yes,False,True,True,1.0,1.0,1.0,1.0,1.0,1.0,0.4472,0.3186,0.5793,0.4287,13.0,10.0,119
+M34,Medindia_2016,Acensol,Acnesol-CL,Yes,False,True,False,0.7143,0.9619,1.0,0.0,0.8,0.7413,0.1578,0.3564,0.1184,0.1569,52.0,55.0,104
+M36,Medindia_2016,Acnesol,Acnesol-T,Partial (combination),False,True,False,1.0,1.0,1.0,1.0,1.0,1.0,0.7897,0.7786,0.7808,0.7841,2.0,1.0,108
+M37,Medindia_2016,Novolid,Novolid-S,Partial (combination),False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.7897,0.7786,0.7808,0.7841,2.5,2.0,124
+M38,Medindia_2016,Aamin,Aamin-A,Partial (combination),False,True,True,1.0,1.0,1.0,1.0,1.0,1.0,0.2025,0.3186,0.5278,0.4287,18.5,18.0,124
+W01,Wal_2010,Lasix,Lenex,Yes,False,True,False,0.4,0.6,0.0,0.0,0.75,0.5542,0.7874,0.6419,0.9692,0.9455,1.0,1.0,131
+W02,Wal_2010,Intac,Intax,Yes,False,True,True,0.8,0.92,1.0,0.0,0.8,0.8117,0.4985,0.2823,0.5445,0.4995,12.0,9.0,109
+W05,Wal_2010,Amaryl,Reminyl,Yes,False,False,False,0.4286,0.6429,0.0,0.0,0.5,0.5124,0.3153,0.3095,0.1494,0.1784,43.0,57.0,105
+W06,Wal_2010,Loram,Loran-D,Yes,False,False,True,0.8,0.92,1.0,0.0,0.6667,0.8283,0.4391,0.4561,0.545,0.5841,18.0,21.0,95
+W07,Wal_2010,Ambisome,Ambiform,Yes,False,False,True,0.625,0.9,0.0,0.0,0.6667,0.6798,0.6552,0.6592,0.0595,0.1339,79.0,80.0,107
+W08,Wal_2010,Lomotil,Lomtin,Yes,False,False,True,0.7143,0.8944,0.0,0.0,0.75,0.7251,0.4035,0.4103,0.0295,0.0441,108.0,98.0,118
+W09,Wal_2010,Antibin,Antiban,Yes,False,False,True,0.8571,0.9429,1.0,1.0,1.0,0.9212,0.4739,0.5934,0.6509,0.6541,12.0,7.0,104
+W10,Wal_2010,Lexcid,Lexcin,Yes,False,True,False,0.8333,0.9333,0.0,0.0,0.8,0.8361,0.5781,0.5848,0.2952,0.3226,18.0,34.0,109
+W11,Wal_2010,Antidep,Antilep,Yes,False,False,True,0.8571,0.9429,0.0,0.0,0.8,0.8254,0.754,0.7417,0.7365,0.761,5.0,4.0,103
+W13,Wal_2010,Arasid,Arabid,Yes,False,False,True,0.8333,0.9222,0.0,0.0,0.75,0.7884,0.6488,0.6234,0.3951,0.4926,20.0,9.0,122
+W14,Wal_2010,Mircolac,Micronac,Yes,False,True,False,0.625,0.8952,0.0,0.0,0.4,0.5572,0.3411,0.3008,0.2281,0.2088,20.0,49.0,130
+W15,Wal_2010,Astin,Asthalin,Yes,False,True,True,0.625,0.9125,0.0,0.0,0.6,0.6757,0.5491,0.589,0.2982,0.4069,49.0,47.0,125
+W16,Wal_2010,Metolar,Metopar,Yes,False,False,True,0.8571,0.9429,0.0,0.0,0.75,0.8129,0.7398,0.72,0.7398,0.7714,14.0,4.0,120
+W17,Wal_2010,Ballanz,Balanse,Yes,False,True,False,0.5714,0.8667,1.0,1.0,1.0,0.8091,0.297,0.294,0.2162,0.3812,33.5,30.0,103
+W19,Wal_2010,Blastofem,Blastolem,Yes,False,False,True,0.8889,0.9556,1.0,0.0,0.8333,0.863,0.825,0.8066,0.8676,0.8276,6.0,6.0,126
+W20,Wal_2010,Pionorm,Perinorm,Yes,False,False,True,0.625,0.8321,0.0,0.0,0.8,0.7073,0.6005,0.617,0.3238,0.3982,45.0,42.0,112
+W23,Wal_2010,Dialox,Diamox,Yes,False,True,False,0.8333,0.9222,0.0,0.0,0.75,0.7801,0.5525,0.5884,0.6292,0.6801,19.0,18.0,129
+W24,Wal_2010,Spasmonice,Spasmonil,Yes,False,True,True,0.8,0.9378,1.0,0.0,0.8333,0.8574,0.8678,0.8629,0.7761,0.7727,8.0,30.0,96
+W25,Wal_2010,Dilocor,Pilocar,Yes,False,True,True,0.7143,0.8095,0.0,0.0,0.75,0.7391,0.1895,0.2062,0.6115,0.5692,4.5,5.0,121
+W26,Wal_2010,Sesil,Setil,Yes,False,False,False,0.8,0.8933,0.0,0.0,0.6667,0.7322,0.555,0.502,0.8604,0.8825,5.5,4.5,138
+W27,Wal_2010,Dioval,Diovan,Yes,False,False,False,0.8333,0.9333,0.0,0.0,0.6667,0.7944,0.4636,0.4753,0.5168,0.5848,21.5,28.5,137
+W28,Wal_2010,Trima,Trimo,Yes,False,False,False,0.8,0.92,1.0,1.0,1.0,0.9117,0.2852,0.4037,0.3965,0.4915,22.0,23.0,129
+W29,Wal_2010,Endocin,Inocin,Yes,False,True,True,0.7143,0.8492,0.0,0.0,0.6,0.6892,0.1958,0.1969,0.0585,0.0641,81.0,65.5,96
+W30,Wal_2010,Valance,Balanse,Yes,False,True,True,0.7143,0.8095,0.0,0.0,0.75,0.6915,0.152,0.0893,0.1898,0.1223,48.0,33.5,118
+W31,Wal_2010,Enapril,Inpril,Yes,False,False,False,0.7143,0.8492,0.0,0.0,0.8,0.7301,0.2507,0.2861,0.0469,0.078,65.0,85.0,88
+W32,Wal_2010,Voranin,Wormin,Yes,False,True,True,0.5714,0.6627,0.0,0.0,0.5,0.5699,0.9079,0.2015,0.6532,0.1017,10.0,2.0,134
+W33,Wal_2010,Indozid,Indocid,Yes,False,True,True,0.8571,0.9429,1.0,1.0,1.0,0.8754,0.3972,0.4071,0.6937,0.7171,3.0,6.0,110
+W34,Wal_2010,Venomase,Venomez,Yes,False,True,False,0.625,0.9214,1.0,1.0,1.0,0.7889,0.4794,0.4003,0.2858,0.113,24.0,31.0,127
+W35,Wal_2010,Indomal,Indobol,Yes,False,False,False,0.7143,0.8857,0.0,0.0,0.8,0.7643,0.7853,0.7923,0.806,0.7753,1.0,1.0,112
+P01,Paramathma_2015,Aban,Abana,Yes,False,False,False,0.8,0.96,1.0,1.0,1.0,0.9362,0.205,0.3108,0.3536,0.405,20.0,24.0,98
+P02,Paramathma_2015,Ab-Can,Ab-Cin,Yes,False,True,False,0.8,0.9067,1.0,0.0,0.75,0.8053,0.3722,0.5922,0.6554,0.8995,11.0,20.0,108
+P03,Paramathma_2015,Ac2,Ac-2,Yes,False,True,True,1.0,1.0,1.0,1.0,1.0,1.0,0.0593,0.0889,0.3865,0.3833,20.0,20.0,110
+P04,Paramathma_2015,Acer,Acera,Yes,False,True,True,0.8,0.96,1.0,1.0,1.0,0.9362,0.205,0.3108,0.3536,0.405,41.0,32.0,127
+P05,Paramathma_2015,Aceten,Acetec,Yes,False,True,True,0.8333,0.9333,0.0,0.0,0.75,0.8236,0.5378,0.5577,0.2967,0.3124,35.5,39.5,128
+P06,Paramathma_2015,Acilex,Acifix,Yes,False,True,True,0.6667,0.8444,0.0,0.0,0.8,0.7269,0.8207,0.6999,0.4985,0.4862,20.0,16.0,105
+P07,Paramathma_2015,Aldec,Aldic,Yes,False,True,True,0.8,0.9067,1.0,1.0,1.0,0.8678,0.3277,0.4466,0.7659,0.8664,8.5,7.5,86
+P08,Paramathma_2015,Aleva,Alevo,Yes,False,False,True,0.8,0.92,1.0,1.0,1.0,0.9117,0.2852,0.4037,0.3965,0.4915,12.0,24.0,125
+P09,Paramathma_2015,Alexa,Alexi,Yes,False,True,False,0.8,0.92,1.0,1.0,1.0,0.9117,0.2985,0.359,0.4039,0.4701,19.0,13.5,108
+P10,Paramathma_2015,Bacimox,Bacmax,Yes,False,True,False,0.7143,0.8944,1.0,0.0,0.8,0.743,0.5925,0.5807,0.2257,0.4503,43.0,36.0,108
+P11,Paramathma_2015,Buscopan,Busuphan,Yes,False,True,True,0.625,0.8833,1.0,0.0,0.6,0.6603,0.5737,0.5242,0.4764,0.4252,15.0,19.0,105
+P12,Paramathma_2015,Caluran,Calron,Yes,False,True,False,0.7143,0.8944,1.0,1.0,1.0,0.793,0.3267,0.408,0.3127,0.3562,44.0,15.0,143
+P13,Paramathma_2015,Carmax,Carmox,Yes,False,True,False,0.8333,0.9333,1.0,1.0,1.0,0.8944,0.6306,0.5512,0.7384,0.7517,4.0,3.0,114
+P14,Paramathma_2015,Cypan,Cypon,Yes,False,True,True,0.8,0.9067,1.0,1.0,1.0,0.8678,0.3785,0.4937,0.7656,0.8621,3.0,6.0,152
+P15,Paramathma_2015,Damol,Dimol,Yes,False,False,True,0.8,0.88,1.0,1.0,1.0,0.8633,0.2249,0.325,0.7857,0.875,7.5,11.0,110
+P16,Paramathma_2015,Daonil,Diovol,Yes,False,False,True,0.5,0.6667,0.0,0.0,0.6667,0.5611,0.5018,0.5393,0.9436,0.9358,1.0,1.0,116
+P17,Paramathma_2015,Daxid,Roxid,Yes,False,True,True,0.6,0.7333,0.0,0.0,0.75,0.6931,0.3727,0.3946,0.7653,0.8226,4.0,4.0,136
+P18,Paramathma_2015,Diamig,Diamin,Yes,False,False,True,0.8333,0.9333,0.0,0.0,0.6667,0.7944,0.4636,0.4753,0.5168,0.5848,12.0,21.0,123
+P19,Paramathma_2015,Diamox,Dicimax,Yes,False,True,True,0.5714,0.7968,0.0,0.0,0.8,0.6369,0.7476,0.6398,0.3415,0.41,41.0,39.0,125
+P20,Paramathma_2015,Digene,Difenic,Yes,False,True,False,0.5714,0.7968,0.0,0.0,0.5,0.5565,0.2309,0.2203,0.1158,0.2082,59.0,70.0,113
+P21,Paramathma_2015,Droxyl,Doxy-1,Yes,False,True,True,0.6667,0.9,0.0,0.0,0.6,0.6611,0.0705,0.1093,0.0571,0.0396,100.0,148.0,114
+P22,Paramathma_2015,E-Prin,Epril,Yes,False,False,True,0.8,0.92,0.0,0.0,0.75,0.7992,0.3964,0.423,0.4778,0.4916,7.0,8.0,103
+P23,Paramathma_2015,Fegan,Fegem,Yes,False,False,True,0.6,0.8133,1.0,0.0,0.3333,0.6522,0.4449,0.3986,0.802,0.6979,3.0,4.0,144
+P24,Paramathma_2015,Gamet 800,Gametop,Yes,False,False,True,0.7143,0.9429,0.0,0.0,0.75,0.7756,0.4868,0.5203,0.2395,0.2433,47.0,29.0,113
+P25,Paramathma_2015,Hifen,Hipen,Yes,False,False,True,0.8,0.8933,1.0,0.0,0.6667,0.7322,0.3896,0.3262,0.8533,0.8784,2.0,1.0,94
+P26,Paramathma_2015,Ideben,Idibend,Yes,False,False,False,0.7143,0.826,1.0,0.0,0.8,0.756,0.2532,0.2411,0.1334,0.1266,33.0,45.0,105
+P27,Paramathma_2015,Ika,Ikka,Yes,False,True,False,0.75,0.9333,1.0,1.0,1.0,0.9139,0.0435,0.4594,0.5852,0.6305,5.0,5.0,122
+P28,Paramathma_2015,Jucan,Jugam,Yes,False,True,True,0.6,0.7867,1.0,0.0,0.6667,0.6394,0.3353,0.3201,0.2881,0.3229,31.0,32.0,106
+P29,Paramathma_2015,Kardia,Kardin,Yes,False,False,False,0.8333,0.9333,0.0,0.0,0.75,0.7819,0.3297,0.3771,0.1599,0.2571,65.0,54.0,145
+P30,Paramathma_2015,L-Cit,L-Cot,Yes,False,True,True,0.75,0.8667,1.0,0.0,0.6667,0.7417,0.0802,0.5557,0.3089,0.6558,42.5,18.5,148
+P31,Paramathma_2015,Metacin,Methacin,Yes,False,True,False,0.875,0.9708,1.0,0.0,0.75,0.8733,0.8367,0.7016,0.6668,0.6709,16.0,14.0,127
+P32,Paramathma_2015,Microgest,Misoprost,Yes,False,True,True,0.4444,0.7778,0.0,0.0,0.5,0.5301,0.5317,0.4905,0.4249,0.5147,46.0,27.0,113
+P33,Paramathma_2015,Nepomox,Nepotox,Yes,False,True,True,0.8571,0.9429,0.0,0.0,0.8,0.8254,0.7366,0.7417,0.7859,0.761,1.0,3.0,105
+P34,Paramathma_2015,Nifdec,Nifedine,Yes,False,True,True,0.5,0.8269,0.0,0.0,0.75,0.6428,0.6679,0.6779,0.7364,0.5911,8.0,7.0,109
+P35,Paramathma_2015,Nipcare,Lpcare,Yes,False,True,False,0.7143,0.8492,0.0,0.0,0.75,0.736,0.2122,0.241,0.036,0.0297,97.0,83.0,108
+P36,Paramathma_2015,Ocuvit,Ocuwet,Yes,False,True,False,0.6667,0.8444,0.0,0.0,0.75,0.7144,0.9736,0.6762,0.6751,0.4977,7.0,8.0,101
+P37,Paramathma_2015,Pacid,Pacip,Yes,False,True,False,0.8,0.92,0.0,0.0,0.6667,0.7783,0.3669,0.3789,0.5532,0.5886,10.5,8.5,112
+P38,Paramathma_2015,Quinidine,Quinine,Yes,False,True,True,0.7778,0.9556,0.0,0.0,0.75,0.7938,0.7552,0.7529,0.5592,0.5851,20.0,18.0,133
+P39,Paramathma_2015,Robi-D,Rab-D,Yes,False,False,True,0.5,0.75,1.0,1.0,1.0,0.7083,0.3505,0.5009,0.5271,0.5223,21.0,28.0,142
+P40,Paramathma_2015,Sibolone,Sorbiline,Yes,False,False,True,0.5556,0.853,0.0,0.0,0.8,0.6757,0.7273,0.7385,0.7437,0.7682,6.0,5.0,125
+P41,Paramathma_2015,Trental,Tegrital,Yes,False,False,True,0.5,0.8321,0.0,0.0,0.6,0.5796,0.3538,0.3636,0.423,0.3343,17.0,21.0,127
+P42,Paramathma_2015,Tropan,Troparin,Yes,False,False,True,0.75,0.95,0.0,0.0,0.8,0.7819,0.6956,0.7169,0.5377,0.5787,5.0,10.0,119
+P43,Paramathma_2015,Ulcort,Ulcure,Yes,False,True,True,0.6667,0.8444,1.0,0.0,0.8,0.7185,0.3829,0.3979,0.3628,0.2938,8.0,8.0,90
+P44,Paramathma_2015,Ulotric,Ulorica,Yes,False,True,True,0.7143,0.9333,0.0,0.0,0.8,0.8,0.5865,0.5721,0.2197,0.3886,24.0,13.0,100
+P45,Paramathma_2015,Ulpan,Ulpane,Yes,False,False,True,0.8333,0.9667,1.0,1.0,1.0,0.9481,0.2873,0.4113,0.2974,0.3354,34.0,18.0,91
+P46,Paramathma_2015,Ultrcit,Ultrich,Yes,False,True,False,0.5714,0.9095,1.0,0.0,0.6667,0.6754,0.2538,0.3479,0.115,0.1653,58.0,56.0,116
+P47,Paramathma_2015,Uvex,Uzex,Yes,False,True,True,0.75,0.85,0.0,0.0,0.75,0.6972,0.2623,0.4033,0.2904,0.1403,13.0,15.5,90
+P48,Paramathma_2015,Val-Bcd,Val-Fcd,Yes,False,False,False,1.0,1.0,1.0,1.0,1.0,1.0,0.023,0.0312,0.3865,0.3833,34.5,34.5,168
+P49,Paramathma_2015,Value,Valium,Yes,False,False,True,0.6667,0.8756,0.0,0.0,0.6667,0.6478,0.2562,0.2875,0.0668,0.0759,62.0,75.5,129
+P50,Paramathma_2015,Wincip,Wincid,Yes,False,True,True,0.8333,0.9333,0.0,0.0,0.75,0.8236,0.5378,0.5577,0.2967,0.3124,35.5,35.0,98
+P51,Paramathma_2015,Xet,Xmet,Yes,False,True,True,0.75,0.925,0.0,0.0,0.6667,0.7,0.6522,0.3617,0.3816,0.3011,18.0,27.0,185
+P52,Paramathma_2015,Xone,Xoxe,Yes,False,True,True,0.75,0.8667,0.0,0.0,0.3333,0.575,0.1362,0.195,0.5325,0.2328,14.0,7.5,172
+P53,Paramathma_2015,Yesmox,Yesrox,Yes,False,True,False,0.8333,0.9222,0.0,0.0,0.8,0.8009,0.6126,0.649,0.4218,0.4887,9.0,12.0,106
+P54,Paramathma_2015,Zimig,Ziminic,Yes,False,True,True,0.5714,0.8743,0.0,0.0,0.75,0.6713,0.3617,0.4185,0.2039,0.1343,33.0,43.0,124
+P55,Paramathma_2015,Zopic,Zopid,Yes,False,True,True,0.8,0.92,0.0,0.0,0.6667,0.7783,0.3669,0.3789,0.5532,0.5886,15.0,20.0,115
+H01,Hospital_List,Gemcal,Cipcal,Partial,False,True,True,0.5,0.6667,0.0,0.0,0.5,0.5528,0.2052,0.21,0.2254,0.1494,29.0,31.0,102
+H02,Hospital_List,Alnacob OD,Aldonil OD,Unknown,False,True,False,0.2857,0.631,0.0,0.0,0.4,0.4234,0.4153,0.4033,0.9218,0.9553,1.0,1.0,107
+H03,Hospital_List,Abphyllin,Deriphyllin,Yes,False,True,True,0.6364,0.7095,0.0,0.0,0.6,0.6521,0.3019,0.3481,0.5458,0.5766,18.0,27.0,84
+H04,Hospital_List,Trajenta,Admenta,Yes,False,False,True,0.5,0.7798,0.0,0.0,0.4,0.4974,0.1011,0.107,0.096,0.1054,63.0,45.5,121
+H05,Hospital_List,Amtas AT,Amtas HT,Partial,False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.1633,0.1948,0.5187,0.4199,6.0,7.0,101
+H06,Hospital_List,Epidosin,Epsolin,Yes,False,False,True,0.625,0.8508,0.0,0.0,0.6,0.6035,0.4455,0.4393,0.1741,0.2163,45.0,35.0,110
+H07,Hospital_List,Amdepin 5mg,Depin 5mg,Yes,False,False,True,0.7143,0.9048,0.0,0.0,0.6,0.7317,0.1752,0.1798,0.0818,0.1049,85.0,99.5,112
+H08,Hospital_List,Ciplar 10mg,Cilacar 10mg,Yes,False,True,True,0.5714,0.8794,0.0,0.0,0.5,0.6006,0.4356,0.3714,0.4393,0.3145,16.0,27.0,115
+H09,Hospital_List,Dopamine,Dobutamine,Yes,False,False,True,0.7,0.8867,0.0,0.0,0.6,0.6853,0.5431,0.5242,0.8189,0.7809,1.0,8.0,109
+H10,Hospital_List,Levolin,Duolin,Partial,False,False,True,0.5714,0.746,0.0,0.0,0.5,0.5783,0.1426,0.1503,0.0746,0.0721,84.0,105.0,92
+H11,Hospital_List,Lopez,Lobet,Yes,False,True,True,0.6,0.7867,0.0,0.0,0.3333,0.4561,0.1249,0.0746,0.1679,0.1841,47.5,39.0,117
+H12,Hospital_List,Tigeced,Tecoced,Unknown,False,True,False,0.5714,0.8286,1.0,0.0,0.75,0.7185,0.4211,0.515,0.6839,0.5814,11.0,3.0,117
+H13,Hospital_List,Hermin,Termin,Unknown,False,False,False,0.8333,0.8889,0.0,0.0,0.75,0.8162,0.245,0.261,0.1481,0.197,37.0,57.0,115
+H14,Hospital_List,Doriced,Voriced,Yes,False,True,False,0.8571,0.9048,0.0,0.0,0.75,0.8343,0.3198,0.3313,0.3394,0.4494,35.0,33.0,176
+H15,Hospital_List,Platron,Straton,Unknown,False,False,False,0.4286,0.7429,0.0,0.0,0.4,0.4857,0.1031,0.0923,0.3072,0.3728,34.0,24.0,113
+H16,Hospital_List,R-Cin,R-Cinex,Partial,False,True,True,0.6667,0.9333,0.0,0.0,0.6,0.7083,0.3262,0.308,0.5102,0.3146,11.0,11.0,122
+H17,Hospital_List,Spinfree,Vasfree,Unknown,False,True,True,0.5,0.7798,0.0,0.0,0.4,0.5331,0.167,0.1835,0.0397,0.128,75.0,100.0,97
+H18,Hospital_List,Soliten-5,Roliten-1,Yes,False,False,True,0.8571,0.9048,0.0,0.0,0.75,0.8343,0.3198,0.3313,0.3394,0.4494,36.0,23.0,140
+H19,Hospital_List,Ivabred,Ivepred-16,Yes,False,False,True,0.7143,0.8476,1.0,0.0,0.8,0.7579,0.5748,0.5452,0.4031,0.2905,16.0,14.0,110
+H20,Hospital_List,Nefrosave,Nefrosave Forte,Partial,False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.9688,0.9636,0.8737,0.874,2.0,2.0,106
+H21,Hospital_List,Ciplox TZ,Norflox-TZ,Partial,False,True,True,0.4286,0.6429,0.0,0.0,0.5,0.507,0.1665,0.1854,0.2114,0.4252,53.0,73.0,110
+H22,Hospital_List,Nucoxia,Nucoxia-P,Partial,False,True,True,1.0,1.0,1.0,1.0,1.0,1.0,0.8701,0.7786,0.8019,0.7841,3.0,1.0,104
+H23,Hospital_List,Abflo,Abflo-N,Partial,False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.3119,0.3186,0.5278,0.4287,1.5,1.0,100
+H24,Hospital_List,Dolonex-DT,Solonex-DT,Unknown,False,True,True,0.8571,0.9048,0.0,0.0,0.8,0.8468,0.3607,0.3562,0.346,0.4736,38.5,34.5,121
+H25,Hospital_List,Amentral,Canditral-100,Unknown,False,True,False,0.5556,0.8056,0.0,0.0,0.5,0.5852,0.299,0.2902,0.0511,0.0411,82.0,90.5,110
+H26,Hospital_List,Metrogyl-200,Satrogyl-O,Yes,False,False,True,0.75,0.8333,0.0,0.0,0.8,0.8017,0.486,0.5032,0.487,0.5114,23.0,26.0,118
+H27,Hospital_List,Cetadom,Naxdom-250,Unknown,False,True,True,0.4286,0.746,0.0,0.0,0.4,0.4992,0.1828,0.1968,0.1895,0.1866,32.0,31.0,117
+H28,Hospital_List,Natrise,Uprise-D3,Unknown,False,False,True,0.5714,0.746,0.0,0.0,0.5,0.5605,0.0893,0.1014,0.0696,0.0806,74.0,45.5,115
+H29,Hospital_List,Zinconia,Zincovit,Unknown,False,True,False,0.75,0.9,0.0,0.0,0.6,0.6765,0.399,0.4276,0.1329,0.2989,53.0,51.0,125
+H30,Hospital_List,Endace,Repace-50,Yes,False,True,True,0.5,0.7778,0.0,0.0,0.25,0.4421,0.0639,0.062,0.0639,0.0432,61.0,86.0,104
+H39,Hospital_List,Amtas AT,Amtas 2.5mg,Partial,False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.3119,0.3186,0.5278,0.4287,3.0,6.5,101
+H40,Hospital_List,Ciplactin 4mg,Ciplar 40mg,Yes,False,True,True,0.5556,0.8778,0.0,0.0,0.5,0.6053,0.4053,0.4169,0.4803,0.29,33.0,8.5,104
+H51,Hospital_List,Telmikind 40mg,Telmikind H,Partial,False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.9688,0.9636,0.8737,0.874,7.5,5.0,124
+H56,Hospital_List,Cardace-5,Cardace-H-5,Partial,False,True,True,1.0,1.0,1.0,1.0,1.0,1.0,0.7897,0.7786,0.7808,0.7841,3.5,3.0,130
+H58,Hospital_List,Telma-AM,Telma-H,Partial,False,False,True,1.0,1.0,1.0,1.0,1.0,1.0,0.1633,0.1948,0.5187,0.4199,21.5,21.5,116
+H59,Hospital_List,Zedex,Zedex SF,No,True,True,False,1.0,1.0,1.0,1.0,1.0,1.0,0.4472,0.3186,0.5793,0.4287,31.5,28.0,131
+H60,Hospital_List,Brozedex,Brozedez SF,No,True,True,True,0.875,0.95,1.0,0.0,0.8333,0.8429,0.7322,0.5771,0.6424,0.4004,17.0,12.0,102
+H61,Hospital_List,Alex,Alex SF,No,True,True,False,1.0,1.0,1.0,1.0,1.0,1.0,0.2194,0.1457,0.5089,0.4157,18.0,14.0,114
+H63,Hospital_List,Zerodol P,Zerodol SP,Partial,False,True,True,1.0,1.0,1.0,1.0,1.0,1.0,0.6178,0.6454,0.7744,0.778,6.5,6.5,121
+L01,Lancet_2024,Olvance,Oleanz,Yes,False,True,True,0.5714,0.7968,0.0,0.0,0.8,0.6553,0.3438,0.4214,0.0751,0.1203,56.0,65.0,98
