@@ -33,6 +33,7 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | 1. Data preparation | `python scripts/phase1_run_all.py` (about 2 min on CPU) |
 | 2. Cleaning and candidate pairs | `python scripts/phase2_run_all.py` (about 35 min on CPU, < 1.5 GB RAM) |
 | 3. Similarity features | `python scripts/phase3_run_all.py` (about 5 min on CPU) |
+| 4. Model, danger scoring and market audit | `python scripts/phase4_run_all.py` |
 
 Phase 1 runs these steps in order (each can also be run on its own):
 
@@ -69,6 +70,18 @@ Phase 3 steps:
 | `run_notebook.py notebooks/02_feature_distributions.ipynb` | feature distributions of known LASA pairs vs random pairs; `results/figures/phase3_feature_distributions.png` |
 
 `label_*` columns describe what is inside the two names (for danger scoring and evaluation) and are **not** model inputs.
+
+Phase 4 steps:
+
+| Script | Output |
+|---|---|
+| `phase4_training_data.py` | `data/processed/phase4_train_pairs.parquet`, `results/phase4_training_data.md` |
+| `phase4_train.py` | `models/phase4_*.joblib`, `results/phase4_cv_report.md` (grouped CV, shortcut checks) |
+| `phase4_evaluate.py` | original run on the 161 Indian test pairs: `results/rq2_report.md`, `rq2_*.csv`, SHAP |
+| `phase4_revision.py` | pre-declared experiments A and B (`results/rq2_revision_plan.md`): `results/rq2_revision_report.md`; audit scorer `models/phase4_audit_scorers.json` |
+| `phase4_audit.py` | market audit and same-name table: `results/audit_report.md`, `rq1_*.csv`, `rq4_*.csv` |
+
+Danger weights and risk tiers are in `config/danger.json`.
 
 On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
 

@@ -1,0 +1,6 @@
+relation,not confusable,confusable
+diff_ingredients_class_unknown,804542,627087
+diff_ingredients_same_class,721561,858212
+different_class,3032088,2316666
+same_composition,207524,438257
+same_ingredients_diff_dose,203162,376846
