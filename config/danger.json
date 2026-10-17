@@ -1,0 +1,28 @@
+{
+  "_doc": "Danger weights and risk tiers (Phase 4). Fixed in results/rq2_revision_plan.md before the market audit was run. risk = confusability x danger. See src/dawasafe/risk/danger.py.",
+  "danger": {
+    "same_composition": 0.1,
+    "same_ingredients_diff_dose": 0.4,
+    "diff_ingredients_same_class": 0.6,
+    "diff_ingredients_class_unknown": 0.7,
+    "different_class": 0.8
+  },
+  "high_alert_danger": 1.0,
+  "high_alert_rule": "either side's primary composition is on the ISMP acute-care high-alert list and the two compositions differ",
+  "level_labels": {
+    "same_composition": "low",
+    "same_ingredients_diff_dose": "medium",
+    "diff_ingredients_same_class": "medium-high",
+    "diff_ingredients_class_unknown": "class unknown (between medium-high and high)",
+    "different_class": "high",
+    "high_alert": "highest"
+  },
+  "tiers": [
+    {"tier": "Critical", "symbol": "🔴", "min_danger": 1.0},
+    {"tier": "High", "symbol": "🟠", "min_danger": 0.7},
+    {"tier": "Moderate", "symbol": "🟡", "min_danger": 0.35},
+    {"tier": "Low", "symbol": "🟢", "min_danger": 0.0}
+  ],
+  "tier_rule": "a pair is confusable if its calibrated confusability >= the scorer's threshold; confusable pairs get the tier of their danger level, non-confusable pairs are Low",
+  "class_unknown_sensitivity": {"medium": 0.4, "high": 0.8}
+}
