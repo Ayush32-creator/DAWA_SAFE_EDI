@@ -1,15 +1,20 @@
-pair_id,sheet,side,brand,published_generic,az_current_composition,az_example_product,az_all_compositions,partner_brand,interpretation,workbook_note
-H01,Hospital_List,a,Gemcal,Calcitriol+Calcium (likely),calcitonin,Gemcal Nasal Spray,calcitonin,Cipcal,possible brand-name reuse (unconfirmed),Both calcium supplements.
-M05,Medindia_2016,a,Dan,Diclofenac,nandrolone decanoate,Dan 50mg Injection,nandrolone decanoate,Dax,possible brand-name reuse (unconfirmed),
-M17,Medindia_2016,b,Alergin,Ephedrine+Theophylline,cetirizine,Alergin 10mg Tablet,cetirizine,Allerzine,possible brand-name reuse (unconfirmed),
-M24,Medindia_2016,a,Piplar,Pipenzolate,phenobarbital,Piplar Drop,phenobarbital,Ciplar,possible brand-name reuse (unconfirmed),
-M29,Medindia_2016,b,Clozine,Chlomipramine,chlorpromazine,Clozine 50mg Tablet,chlorpromazine,Clomine,possible brand-name reuse (unconfirmed),"Source spells second generic 'Chlomipramine': both are clomipramine, so same drug."
-M30,Medindia_2016,a,Bioclox,Clarithromycin,cloxacillin,Bioclox 500mg Capsule,cloxacillin,Biodoxi,possible brand-name reuse (unconfirmed),
-M36,Medindia_2016,a,Acnesol,Erythromycin,clindamycin,Acnesol Gel,clindamycin,Acnesol-T,possible brand-name reuse (unconfirmed),
-P06,Paramathma_2015,b,Acifix,Mg hydroxide+Al hydroxide+Simethicone,rabeprazole,ACIFIX 20MG TABLET,rabeprazole; aluminium hydroxide + magnesium,Acilex,possible brand-name reuse (unconfirmed),
-P23,Paramathma_2015,b,Fegem,Iron polymaltose+Folic acid,febuxostat,Fegem 80mg Tablet,febuxostat,Fegan,possible brand-name reuse (unconfirmed),
-P24,Paramathma_2015,a,Gamet 800,Gabapentin+Mecobalamin,clomiphene,Gamet 50mg Tablet,clomiphene,Gametop,possible brand-name reuse (unconfirmed),
-P32,Paramathma_2015,b,Misoprost,Mifepristone (as published),misoprostol,Misoprost 100mg Tablet,misoprostol,Microgest,published generic likely wrong (noted in workbook),Misoprost is usually misoprostol; check. Pregnancy support vs abortifacient: critical pair.
-W02,Wal_2010,b,Intax,cefotaxime,ceftriaxone,Intax 1000mg Injection,ceftriaxone,Intac,possible brand-name reuse (unconfirmed),
-W06,Wal_2010,a,Loram,losartan+ramipril,lorazepam,Loram 2mg Tablet,lorazepam; desloratadine + montelukast,Loran-D,possible brand-name reuse (unconfirmed),Class as published is wrong: loratadine is an H1 antihistamine.
-W20,Wal_2010,b,Perinorm,metronidazole,metoclopramide,Perinorm Tablet,metoclopramide,Pionorm,published generic likely wrong (noted in workbook),Perinorm in India is metoclopramide (antiemetic); source generic looks wrong.
+pair_id,sheet,side,brand,published_generic,current_composition,current_source,az_example_product,az_all_compositions,partner_brand,in_name_test,interpretation,team_evidence,workbook_note
+H01,Hospital_List,a,Gemcal,Calcitriol+Calcium (likely),calcitonin,az_current,Gemcal Nasal Spray,calcitonin,Cipcal,True,possible brand-name reuse (unconfirmed),,Both calcium supplements.
+M05,Medindia_2016,a,Dan,Diclofenac,nandrolone decanoate,az_current,Dan 50mg Injection,nandrolone decanoate,Dax,True,brand-name reuse (team-confirmed),Dan: published diclofenac; A-Z 'Dan 50mg Injection' is nandrolone decanoate,
+M17,Medindia_2016,b,Alergin,Ephedrine+Theophylline,cetirizine,az_current,Alergin 10mg Tablet,cetirizine,Allerzine,True,possible brand-name reuse (unconfirmed),,
+M20,Medindia_2016,a,Oceoh,Cefixime,,published,,,Ocef,True,brand-name reuse (team-confirmed),"Oceoh, probably a typo for Oceph: published cefixime; current Oceph 500 contains cefalexin (team note; the typo is not confirmed, so Oceoh stays not found)",'Oceoh' may be a transcription error for 'Oceph'; check.
+M24,Medindia_2016,a,Piplar,Pipenzolate,phenobarbital,az_current,Piplar Drop,phenobarbital,Ciplar,True,possible brand-name reuse (unconfirmed),,
+M29,Medindia_2016,b,Clozine,Chlomipramine,chlorpromazine,review_kaggle,Clozine 50mg Tablet,chlorpromazine,Clomine,True,published generic outdated or wrong (team-confirmed),Clozine: team confirmed chlorpromazine (pharmacy listings); published clomipramine,"Source spells second generic 'Chlomipramine': both are clomipramine, so same drug."
+M30,Medindia_2016,a,Bioclox,Clarithromycin,cloxacillin,az_current,Bioclox 500mg Capsule,cloxacillin,Biodoxi,True,possible brand-name reuse (unconfirmed),,
+M34,Medindia_2016,a,Acensol,Erythromycin,,published,,,Acnesol-CL,True,brand-name reuse (team-confirmed),"Acensol, probably a typo for Acnesol: published erythromycin; current Acnesol is clindamycin (team note; Acensol stays not found)",
+M35,Medindia_2016,a,Oceph,Cefdinir,Cefdinir,published,Oceph Syrup,cefalexin; cefdinir,Oceph,False,brand-name reuse (team-confirmed),"Oceph: one name, three drugs: published cefdinir and cefixime (M35); A-Z has Oceph syrup = cefdinir and Oceph 500 capsule = cefalexin",
+M35,Medindia_2016,b,Oceph,Cefixime,cefalexin,az_current,Oceph 500mg Capsule,cefalexin; cefdinir,Oceph,False,brand-name reuse (team-confirmed),Oceph: published cefixime; A-Z 'Oceph 500mg Capsule' is cefalexin,
+M36,Medindia_2016,a,Acnesol,Erythromycin,clindamycin,az_current,Acnesol Gel,clindamycin,Acnesol-T,True,brand-name reuse (team-confirmed),Acnesol: published erythromycin; current Acnesol gel is clindamycin 1%,
+M36,Medindia_2016,b,Acnesol-T,Erythromycin+Tretinoin,,published,,,Acnesol,True,brand-name reuse (team-confirmed),"Acnesol-T: published erythromycin + tretinoin; no such product found, the current Acnesol range is clindamycin-based (team note)",
+P06,Paramathma_2015,b,Acifix,Mg hydroxide+Al hydroxide+Simethicone,rabeprazole,az_current,ACIFIX 20MG TABLET,rabeprazole; aluminium hydroxide + magnesium,Acilex,True,possible brand-name reuse (unconfirmed),,
+P23,Paramathma_2015,b,Fegem,Iron polymaltose+Folic acid,febuxostat,az_current,Fegem 80mg Tablet,febuxostat,Fegan,True,possible brand-name reuse (unconfirmed),,
+P24,Paramathma_2015,a,Gamet 800,Gabapentin+Mecobalamin,clomiphene,az_current,Gamet 50mg Tablet,clomiphene,Gametop,True,possible brand-name reuse (unconfirmed),,
+P32,Paramathma_2015,b,Misoprost,Mifepristone (as published),misoprostol,az_current,Misoprost 100mg Tablet,misoprostol,Microgest,True,published generic likely wrong (noted in workbook),,Misoprost is usually misoprostol; check. Pregnancy support vs abortifacient: critical pair.
+W02,Wal_2010,b,Intax,cefotaxime,ceftriaxone,az_current,Intax 1000mg Injection,ceftriaxone,Intac,True,possible brand-name reuse (unconfirmed),,
+W06,Wal_2010,a,Loram,losartan+ramipril,lorazepam,az_current,Loram 2mg Tablet,lorazepam; desloratadine + montelukast,Loran-D,True,brand-name reuse (team-confirmed),Loram: published losartan + ramipril; A-Z 'Loram 2mg Tablet' is lorazepam (another Loram product is desloratadine + montelukast),Class as published is wrong: loratadine is an H1 antihistamine.
+W20,Wal_2010,b,Perinorm,metronidazole,metoclopramide,az_current,Perinorm Tablet,metoclopramide,Pionorm,True,published generic likely wrong (noted in workbook),,Perinorm in India is metoclopramide (antiemetic); source generic looks wrong.

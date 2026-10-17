@@ -21,6 +21,18 @@ Merge rules (scripts/phase1_merge_review.py):
 - "not found" row, Yes or No -> not found
 - correction row, Yes -> use the corrected composition; No -> keep the published one
 - blank            -> unchanged (stays needs_review)
+
+Team notes on "No" rows (team decision 2026-10-17)
+-------------------------------------------------
+When the team ticked No, the ``notes`` column often names the real product
+("Exists: Acein 10mg (enalapril), PharmEasy"). :func:`parse_note_product`
+reads the product name and composition from such a note, and
+:func:`resolve_note_product` looks the product up in A-Z and mohneesh7:
+- found in Kaggle  -> reviewed_match with that Kaggle product and composition
+- not in Kaggle    -> outside_kaggle, with the composition from the note
+Notes that do not say the product exists ("Different brand; only the drug
+matches") leave the row as not found. Every parsed note is written to an
+audit table so the team can check the reading.
 """
 from __future__ import annotations
 
@@ -34,7 +46,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from dawasafe.data.brand_parser import parse_name
 from dawasafe.data.ground_truth import _AGREE_RANK, KaggleIndex, _best_group, composition_agreement
-from dawasafe.data.normalize import key_nonum, parse_gt_generic
+from dawasafe.data.normalize import key_alnum, key_nonum, parse_gt_generic
 from dawasafe.data.test_sets import PENDING_CORRECTIONS
 
 GUESS_MIN_SCORE = 75     # fuzzy score needed when the drug also agrees
@@ -45,7 +57,22 @@ SHEET_COLS = ["confirm_id", "kind", "pair_id", "side", "brand", "published_gener
               "best_guess", "guess_composition", "guess_source", "reason", "confirm", "notes"]
 DECISION_COLS = ["pair_id", "side", "decision_match", "resolved_kaggle_name", "resolved_kaggle_composition",
                  "resolved_source", "decision_composition_source", "decision_composition_text",
-                 "reviewer", "confirm_id", "confirm"]
+                 "reviewer", "confirm_id", "confirm", "note_product", "note_composition", "note_lookup"]
+
+# Notes the regexes cannot read cleanly: confirm_id -> (product name, composition).
+# An empty composition means the note confirms the product but does not state its drug.
+NOTE_OVERRIDES = {
+    "P16-b": ("Diovol", ""),                        # "Diovol antacid range (tablets, suspensions)"
+    "P20-a": ("Digene Antacid Antigas Gel", ""),    # "(Abbott)" is the company
+    "P35-a": ("Nipcare Modified Lanolin Cream", "lanolin"),
+    "H02-a": ("Alnacob OD Softgel", ""),            # "(truemeds.in, 1mg)" are sources; "composition not checked"
+}
+_QUOTE = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
+_NOTE_PATTERNS = [
+    re.compile(r"Match\s*=\s*(?P<name>[^(\"]+?)\s*\((?P<comp>[^)]*)\)"),
+    re.compile(r"(?:Exists|Real brand is)(?: exactly)?(?: as)?\s*:?\s*'(?P<name>[^']+)'[^(.]*(?:\((?P<comp>[^)]*)\))?", re.I),
+    re.compile(r"Exists(?: exactly)?\s*:\s*(?P<name>[^(.]+?)\s*(?:\((?P<comp>[^)]*)\)|\.|$)", re.I),
+]
 
 
 class ReviewError(ValueError):
@@ -183,18 +210,112 @@ def write_quick_confirm(df: pd.DataFrame, path: Path) -> None:
     wb.save(path)
 
 
+def clean_note_composition(comp: str) -> str:
+    """Turn a note's bracketed composition into 'a + b + c'.
+
+    Drops a leading label ('amino acids: ...', 'Ayurvedic: ...'), trailing
+    company/category text after a comma in a '+' list ('cefadroxil +
+    probenecid, DWD'), and '...'. A comma list without '+' is read as
+    ingredients.
+    """
+    comp = (comp or "").replace("...", "").strip()
+    if ":" in comp:
+        comp = comp.split(":", 1)[1]
+    if "+" in comp:
+        comp = comp.split(",")[0]
+    else:
+        comp = " + ".join(p.strip() for p in comp.split(",") if p.strip())
+    return " + ".join(p.strip() for p in comp.split("+") if p.strip())
+
+
+def parse_note_product(note: str, confirm_id: str = "") -> tuple[str, str] | None:
+    """(product name, composition) named by a team note, or None if the note names no product.
+
+    Only notes that say the product exists are read ('Exists: ...', "Exists as
+    '...'", "Real brand is '...'", 'Match = ...'); notes on the
+    :data:`NOTE_OVERRIDES` list are taken from there.
+    """
+    if confirm_id in NOTE_OVERRIDES:
+        return NOTE_OVERRIDES[confirm_id]
+    text = (note or "").translate(_QUOTE).replace('"', "")
+    for pat in _NOTE_PATTERNS:
+        m = pat.search(text)
+        if m:
+            return m.group("name").strip(" '"), clean_note_composition(m.group("comp") or "")
+    return None
+
+
+def _stem_rows(name: str, az: KaggleIndex) -> pd.DataFrame:
+    """A-Z products with the same brand stem and variant as ``name``.
+
+    A name without a variant ('Diovol', a product range) accepts any variant;
+    'Val Fcd' does not accept 'Val XR', and 'Alnacob OD' does not accept
+    'Alnacob Forte'.
+    """
+    parsed = parse_name(name)
+    stem, variant = parsed["stem"], parsed["variant"]
+    key = stem.replace(" ", "").replace("-", "")
+    if not key:
+        return az.products.iloc[[]]
+    idx = [i for k, ii in az.by_nonum.items() if k.startswith(key) for i in ii]
+    rows = az.rows_for(idx)
+    keep = [(q := parse_name(n))["stem"] == stem and (not variant or q["variant"] == variant)
+            for n in rows["name"]]
+    return rows[keep]
+
+
+def resolve_note_product(name: str, composition: str, published_generic, az: KaggleIndex,
+                         imd: KaggleIndex) -> dict:
+    """Look up a product named in a team note.
+
+    Order: exact name in A-Z, same brand stem in A-Z, exact name in mohneesh7.
+    A Kaggle hit is only used when its drug agrees with the note's composition
+    (or the note gives none). Returns decision fields for :data:`DECISION_COLS`.
+    """
+    ings = parse_gt_generic(composition) or parse_gt_generic(published_generic)
+    found = []
+    for label, index, how in (("A-Z", az, "exact name"), ("A-Z", az, "same brand stem"),
+                              ("mohneesh7", imd, "exact name")):
+        if how == "same brand stem":
+            rows = _stem_rows(name, az)
+        else:
+            hit = next((t[k] for k, t in ((key_alnum(name), index.by_alnum), (key_nonum(name), index.by_nonum))
+                        if k and k in t), None)
+            rows = index.rows_for(hit) if hit is not None else index.products.iloc[[]]
+        if len(rows):
+            info = _best_group(rows, ings)
+            found.append(f"{label} {how}: {info['kaggle_name']} ({info['kaggle_composition']})")
+            if not ings or info["composition_agreement"] != "none":
+                return {"decision_match": "suggested_correct", "resolved_kaggle_name": info["kaggle_name"],
+                        "resolved_kaggle_composition": info["kaggle_composition"], "resolved_source": label,
+                        "note_lookup": f"found: {label} {how}"}
+    if composition:
+        comp, why = composition, "composition from the note"
+    elif parse_gt_generic(published_generic):
+        comp, why = " + ".join(parse_gt_generic(published_generic)), \
+            "note gives no composition; published generic used"
+    else:
+        comp, why = "", "no composition known"
+    rejected = ("; Kaggle name hit with a different drug: " + "; ".join(found)) if found else ""
+    return {"decision_match": "outside_kaggle", "resolved_kaggle_name": name,
+            "resolved_kaggle_composition": comp, "resolved_source": "team_note",
+            "note_lookup": f"not in A-Z or mohneesh7 ({why}){rejected}"}
+
+
 def has_ticks(path: Path) -> bool:
     """True if any row of an existing sheet has been ticked."""
     df = pd.read_excel(path, sheet_name="confirm", dtype=str).fillna("")
     return bool((df["confirm"].str.strip() != "").any())
 
 
-def read_quick_confirm(path: Path) -> pd.DataFrame:
+def read_quick_confirm(path: Path, az: KaggleIndex | None = None, imd: KaggleIndex | None = None) -> pd.DataFrame:
     """Read a ticked sheet and convert it to the decision format used by test_sets.apply_review.
 
     Returns one row per ticked row (columns DECISION_COLS); decision_match is
-    'suggested_correct' | 'not_found' | '' and decision_composition_source is
-    'kaggle' | 'published' | ''.
+    'suggested_correct' | 'outside_kaggle' | 'not_found' | '' and
+    decision_composition_source is 'kaggle' | 'published' | ''. With ``az``
+    and ``imd`` given, No rows whose note names the real product are resolved
+    through :func:`resolve_note_product`; without them they stay not found.
     """
     df = pd.read_excel(path, sheet_name="confirm", dtype=str).fillna("")
     df["confirm"] = df["confirm"].str.strip().str.capitalize()
@@ -213,6 +334,9 @@ def read_quick_confirm(path: Path) -> pd.DataFrame:
         elif r["confirm"] == "Yes" and r["best_guess"] != NOT_FOUND:
             rec.update(decision_match="suggested_correct", resolved_kaggle_name=r["best_guess"],
                        resolved_kaggle_composition=r["guess_composition"], resolved_source=r["guess_source"])
+        elif r["confirm"] == "No" and az is not None and (p := parse_note_product(r["notes"], r["confirm_id"])):
+            rec.update(note_product=p[0], note_composition=p[1], reviewer="quick_confirm (team note)",
+                       **resolve_note_product(p[0], p[1], r["published_generic"], az, imd))
         else:
             rec["decision_match"] = "not_found"
         recs.append(rec)

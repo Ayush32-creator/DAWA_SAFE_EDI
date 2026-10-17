@@ -1,7 +1,7 @@
 """Tests for ground-truth matching helpers, using a tiny in-memory index."""
 import pandas as pd
 
-from dawasafe.data.ground_truth import (KaggleIndex, composition_agreement, ingredient_same,
+from dawasafe.data.ground_truth import (KaggleIndex, composition_agreement, ingredient_same, uncheckable_generic,
                                         match_brand, verify_generic)
 from dawasafe.data.normalize import key_alnum, key_nonum
 
@@ -76,3 +76,16 @@ def test_verify_generic():
     m = match_brand("Olvance", "Olmesartan (likely)", IDX)
     assert verify_generic("Olmesartan (likely)", m) == ("olmesartan medoxomil", "confirmed")
     assert verify_generic("Olmesartan", m) == ("", "")
+
+
+def test_general_categories_match_their_members():
+    assert ingredient_same("enzymes", "pancreatin")
+    assert ingredient_same("pancreatin", "enzymes")
+    assert ingredient_same("antacid", "aluminium hydroxide")
+    assert ingredient_same("multivitamin", "zinc") and ingredient_same("multivitamine", "cyanocobalamin")
+    assert ingredient_same("vitamins a d e", "cholecalciferol")
+    assert not ingredient_same("enzymes", "paracetamol")
+    assert not ingredient_same("antacid", "rabeprazole")
+    assert composition_agreement(["enzymes"], ["pancreatin"]) == "full"
+    assert composition_agreement(["multivitamin", "zinc"], ["zinc", "nicotinamide"]) == "full"
+    assert uncheckable_generic(["ayurvedic medicine"]) and not uncheckable_generic(["enzymes"])

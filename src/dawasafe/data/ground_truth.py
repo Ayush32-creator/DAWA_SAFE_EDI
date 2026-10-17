@@ -28,6 +28,7 @@ they do not decide which pairs enter the test set.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -100,14 +101,70 @@ def ingredient_same(a: str, b: str) -> bool:
     'amphotericin b' vs 'liposomal amphotericin b'). 'vitamin c' vs
     'vitamin d3' is False. Both names are first put in a common spelling
     (see :func:`canon_spelling`), so 'cephalexin' == 'cefalexin'.
+
+    Also True when one side is a general category the sources publish
+    ('Enzymes', 'Multivitamin', 'Antacid', 'Vitamins') and the other is a
+    specific ingredient of that category (team decision 2026-10-17; see
+    :data:`CATEGORY_MEMBERS`).
     """
     if not a or not b:
         return False
+    if category_member(a, b) or category_member(b, a):
+        return True
     a, b = canon_spelling(a), canon_spelling(b)
     if a == b or fuzz.ratio(a, b) >= INGREDIENT_MATCH:
         return True
     ta, tb = set(a.split()), set(b.split())
     return ta <= tb or tb <= ta
+
+
+# General categories that the published sources use instead of ingredients, and
+# regexes for the specific ingredients each one covers. A multivitamin product
+# usually also carries minerals, so 'multivitamin' covers both.
+_VITAMIN = (r"vitamin|\bvit\b|cobalamin|folic|folinic|niacin|nicotinamide|riboflavin|thiamin|"
+            r"benfotiamine|pyridox|ascorb|calciferol|calcitriol|tocopher|retinol|carotene|biotin|"
+            r"pantothen|phytonadione|menadione|inositol")
+_MINERAL = (r"zinc|iron|ferrous|ferric|calcium|magnesium|selenium|chromium|copper|cupric|manganese|"
+            r"iodine|iodide|phosph|molybdenum|boron|minerals?")
+CATEGORY_MEMBERS = {
+    "enzymes": r"enzyme|pancreatin|papain|pepsin|diastase|amylase|lipase|protease|bromelain|lactase|"
+               r"trypsin|cellulase|serratiopeptidase|nattokinase",
+    "antacid": r"antacid|alumin|\bal\b|magnesium (hydroxide|carbonate|trisilicate|oxide)|\bmg\b|"
+               r"magaldrate|calcium carbonate|sodium bicarbonate|simethicone|dimethicone|hydrotalcite",
+    "vitamins": _VITAMIN,
+    "multivitamin": _VITAMIN + "|" + _MINERAL,
+    "supplement": r"supplement|protein|amino acid|omega|" + _VITAMIN + "|" + _MINERAL,
+}
+# Categories whose members cannot be listed (any herb): never counted as a match
+# or as a conflict; see :func:`uncheckable_generic`.
+UNCHECKABLE_CATEGORIES = r"\b(ayurvedic|herbal|homoeopathic|homeopathic|unani)\b"
+_CATEGORY_PATTERNS = {
+    "enzymes": r"^(multi ?|digestive )?enzymes?$",
+    "antacid": r"^antacids?$",
+    "multivitamin": r"\bmulti ?vitamin(e|es|s)?\b",
+    # plural 'vitamins ...' or 'vit ... complex': a vitamin group, not one vitamin
+    "vitamins": r"^vitamins\b|^vit\b.*\bcomplex$|^vitamin b complex$",
+    "supplement": r"\b(nutritional|protein|vitamin|dietary|food) supplement\b",
+}
+
+
+def ingredient_category(name: str) -> str:
+    """The general category a published ingredient name stands for ('' if it is specific)."""
+    for cat, pat in _CATEGORY_PATTERNS.items():
+        if re.search(pat, name):
+            return cat
+    return ""
+
+
+def uncheckable_generic(gt_ings: list[str]) -> bool:
+    """True if the published generic is a category that cannot be checked ('Ayurvedic medicine')."""
+    return any(re.search(UNCHECKABLE_CATEGORIES, g) for g in gt_ings)
+
+
+def category_member(general: str, specific: str) -> bool:
+    """True if ``general`` is a category (e.g. 'enzymes') and ``specific`` belongs to it."""
+    cat = ingredient_category(general)
+    return bool(cat) and re.search(CATEGORY_MEMBERS[cat], specific) is not None
 
 
 def composition_agreement(gt_ings: list[str], kg_ings: list[str]) -> str:

@@ -1,7 +1,7 @@
 """Tests for the ground-truth test-set split."""
 import pandas as pd
 
-from dawasafe.data.test_sets import build_test_sets, identical_name
+from dawasafe.data.test_sets import brand_name_reuse, build_test_sets, identical_name
 
 
 def _row(pid, a, b, use_for="", us="", sa="exact", sb="exact", dd="Yes", conflict_b=False):
@@ -54,3 +54,21 @@ def test_team_decisions():
     assert t.loc["M29", "generic_current_b"] == "kb"               # current A-Z drug for danger
     assert t.loc["M29", "generic_current_source_b"] == "az_current"
     assert t.loc["X", "use_name_test"] and not t.loc["X", "use_kaggle_tasks"]
+
+
+def test_team_brand_reuse_listed_and_not_open():
+    df = pd.DataFrame([
+        _row("M05", "Dan", "Dax"),                                    # team-confirmed reuse
+        _row("M35", "Oceph", "Oceph"),                                # same-name pair, still listed
+        _row("W02", "Intac", "Intax", conflict_b=True),               # automatic, unconfirmed
+    ])
+    df.loc[0, "composition_conflict_a"] = True
+    df["notes"], df["sheet"] = "", "S"
+    df["kaggle_all_compositions_a"] = df["kaggle_all_compositions_b"] = ""
+    s = build_test_sets(df)
+    assert not s["all"].set_index("pair_id").loc["M05", "any_needs_review"]
+    assert s["all"].set_index("pair_id").loc["W02", "any_needs_review"]
+    r = brand_name_reuse(s["all"]).set_index(["pair_id", "side"])
+    assert r.loc[("M05", "a"), "interpretation"] == "brand-name reuse (team-confirmed)"
+    assert not r.loc[("M35", "a"), "in_name_test"]
+    assert r.loc[("W02", "b"), "interpretation"] == "possible brand-name reuse (unconfirmed)"

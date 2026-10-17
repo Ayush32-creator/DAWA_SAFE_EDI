@@ -26,7 +26,11 @@ def ground_truth_units(test: pd.DataFrame) -> pd.DataFrame:
                "same_drug_pair": bool(r.get("same_drug_pair", False))}
         reason = ""
         if not r.get("use_kaggle_tasks", False):
-            reason = "brand not found in A-Z"
+            outside = "outside_kaggle" in (r["in_kaggle_a"], r["in_kaggle_b"])
+            missing = any(r[f"in_kaggle_{s}"] not in ("outside_kaggle", "exact", "fuzzy", "generic_name",
+                                                      "reviewed_match") for s in "ab")
+            reason = ("brand not found in A-Z" if missing or not outside
+                      else "brand exists only outside Kaggle (team note)")
         elif "generic_name" in (r["in_kaggle_a"], r["in_kaggle_b"]):
             reason = "matched only as a generic name"
         elif "mohneesh7" in (r.get("kaggle_source_a"), r.get("kaggle_source_b")):

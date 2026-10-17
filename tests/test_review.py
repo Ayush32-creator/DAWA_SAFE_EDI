@@ -5,7 +5,8 @@ from openpyxl import load_workbook
 
 from dawasafe.data.normalize import key_alnum, key_nonum
 from dawasafe.data.ground_truth import KaggleIndex
-from dawasafe.data.review import (NOT_FOUND, ReviewError, best_guess, read_quick_confirm,
+from dawasafe.data.review import (NOT_FOUND, ReviewError, best_guess, parse_note_product, read_quick_confirm,
+                                  resolve_note_product,
                                   write_quick_confirm, SHEET_COLS)
 from dawasafe.data.test_sets import add_decision_columns, apply_review
 
@@ -102,3 +103,63 @@ def test_invalid_tick(tmp_path):
     _tick(f, {2: "maybe"})
     with pytest.raises(ReviewError):
         read_quick_confirm(f)
+
+
+# ---------------------------------------------------------------- team notes on "No" rows
+
+def test_parse_note_product():
+    assert parse_note_product("Exists: Acein 10mg (enalapril), PharmEasy, made by Tachyon.") == \
+        ("Acein 10mg", "enalapril")
+    assert parse_note_product("“Not Dfax. Brand exists as ‘Dax LA’ (cefadroxil + probenecid, DWD); "
+                              "search A-Z.”") == ("Dax LA", "cefadroxil + probenecid")
+    assert parse_note_product("“Match = Farizyme Tablet (pancreatin)”.") == ("Farizyme Tablet", "pancreatin")
+    assert parse_note_product("Exists: Hermin Infusion (amino acids: lysine, threonine), Alembic.") == \
+        ("Hermin Infusion", "lysine + threonine")
+    assert parse_note_product("[Claude web check] Different brand; only the drug matches.") is None
+    assert parse_note_product("No Ika (cetirizine + pseudoephedrine) found online.") is None
+    assert parse_note_product("anything", "P16-b") == ("Diovol", "")      # explicit override
+
+
+def test_resolve_note_product_in_kaggle_and_outside():
+    az = _index([("Dax LA 500 mg/500 mg Tablet", ["cefadroxil", "probenecid"]),
+                 ("Vorth TP 50mg Tablet", ["tapentadol"]), ("Diovol Forte Suspension", ["aluminium hydroxide"])])
+    imd = _index([("Other", ["x"])])
+    hit = resolve_note_product("Dax LA", "cefadroxil + probenecid", "Cefadroxil", az, imd)
+    assert hit["decision_match"] == "suggested_correct" and hit["resolved_source"] == "A-Z"
+    # same stem 'vorth' but a different variant and drug: not accepted
+    out = resolve_note_product("Vorth P 40mg Injection", "parecoxib", "Parecoxib", az, imd)
+    assert out["decision_match"] == "outside_kaggle" and out["resolved_kaggle_composition"] == "parecoxib"
+    # a product range without a variant accepts any variant of the stem
+    rng = resolve_note_product("Diovol", "", "antacid", az, imd)
+    assert rng["resolved_kaggle_name"] == "Diovol Forte Suspension"
+    # no composition in the note: the published generic is used
+    pub = resolve_note_product("Digene Gel", "", "Simethicone", az, imd)
+    assert pub["decision_match"] == "outside_kaggle" and pub["resolved_kaggle_composition"] == "simethicone"
+
+
+def test_no_row_with_note_becomes_outside_kaggle(tmp_path):
+    rows = _sheet_rows()
+    rows.loc[1, "notes"] = "Exists: Acein 10mg (enalapril), PharmEasy."
+    f = tmp_path / "quick_confirm.xlsx"
+    write_quick_confirm(rows, f)
+    _tick(f, {3: "No", 4: "Yes"})
+    d = read_quick_confirm(f, AZ, _index([("Other", ["x"])])).set_index("confirm_id")
+    assert d.loc["P1-b", "decision_match"] == "outside_kaggle"
+    assert read_quick_confirm(f).set_index("confirm_id").loc["P1-b", "decision_match"] == "not_found"
+
+    matched = pd.DataFrame([{
+        "pair_id": pid, "brand_a": "A", "brand_b": b, "generic_a": "ga", "generic_b": g,
+        "different_drug": "Yes", "in_kaggle_a": "exact", "in_kaggle_b": st, "kaggle_name_a": "A Tab",
+        "kaggle_name_b": "x", "kaggle_composition_a": "ga", "kaggle_composition_b": kc,
+        "kaggle_all_compositions_a": "ga", "kaggle_all_compositions_b": kc,
+        "composition_conflict_a": False, "composition_conflict_b": cf,
+        "generic_verified_a": "", "generic_verified_b": ""}
+        for pid, b, g, st, kc, cf in (("P1", "Acein", "Enalapril", "needs_review", "lisinopril", False),
+                                      ("P2", "Clozine", "Chlomipramine", "exact", "chlorpromazine", True))])
+    out = add_decision_columns(apply_review(matched, d.reset_index())).set_index("pair_id")
+    assert out.loc["P1", "in_kaggle_b"] == "outside_kaggle" and out.loc["P1", "kaggle_name_b"] == ""
+    assert out.loc["P1", "generic_current_b"] == "enalapril"
+    assert out.loc["P1", "generic_current_source_b"] == "team_note"
+    # a correction row alone (no match decision) is applied
+    assert out.loc["P2", "review_composition_source_b"] == "kaggle"
+    assert out.loc["P2", "generic_current_source_b"] == "review_kaggle"

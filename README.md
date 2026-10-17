@@ -47,7 +47,7 @@ Phase 1 runs these steps in order (each can also be run on its own):
 `phase1_make_quick_confirm.py` writes `data/ground_truth/review/quick_confirm.xlsx`: one best guess per unconfirmed ground-truth brand, with a Yes/No column (it never overwrites a ticked sheet). After ticking, run:
 
 ```bash
-python scripts/phase1_merge_review.py   # applies Yes/No, rebuilds the test sets, recomputes blocking recall
+python scripts/phase1_merge_review.py --rematch   # re-matches, applies Yes/No and team notes, rebuilds the test sets, recomputes blocking recall
 ```
 
 Data-quality issues are logged in `results/data_issues.md`; brand-name reuse findings are in `results/brand_name_reuse.csv`.
