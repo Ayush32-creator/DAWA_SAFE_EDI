@@ -49,3 +49,11 @@ def test_query_candidates_find_close_names():
     idx = CandidateIndex(["olvance", "oleanz", "zincovit", "paracip", "olmezest"])
     c = idx.candidates(["olvanse"])[0]
     assert 0 in c                                                    # olvance
+
+
+def test_generic_named_stems():
+    from dawasafe.risk.audit_filters import generic_named
+    assert generic_named("davaindia gliclazide+metformin", "gliclazide + metformin")
+    assert generic_named("tramadol hydrochloride", "tramadol")
+    assert not generic_named("pantocid", "pantoprazole")
+    assert not generic_named("olvance", "olmesartan")

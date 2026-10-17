@@ -25,6 +25,8 @@ Run:  python scripts/phase2_extension_audit.py
 """
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 
 from dawasafe.utils import paths
@@ -133,6 +135,10 @@ def main() -> None:
               f"{'yes' if r.variants_differ else 'no'} | {r.note} |" for r in per.itertuples()]
     text = "\n".join(lines) + "\n"
     (paths.RESULTS / "phase2_extension_audit.md").write_text(text, encoding="utf-8")
+    (paths.RESULTS / "phase2_extension_audit.json").write_text(json.dumps({
+        "loose_rule_stems": int(len(pop)), "variant_level_stems": int(variant_level.sum()),
+        "same_manufacturer_stems": int(same_mf.sum()), "sample_size": N,
+        "sample_confirmed": n_conf, "sample_parse_ok": int(per.parse_ok.sum())}, indent=2), encoding="utf-8")
     print(text)
 
 

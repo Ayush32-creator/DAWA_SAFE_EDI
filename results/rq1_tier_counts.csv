@@ -1,5 +1,5 @@
-,main (class unknown 0.7),class unknown as medium (0.4),class unknown as high (0.8),runner-up scorer (FDA-style average)
-Critical,288473,288473,288473,511035
-High,2711219,2117191,2711219,4781512
-Moderate,1179119,1773147,1179119,1854324
-Low,5407134,5407134,5407134,2439074
+,main (class unknown 0.7),class unknown as medium (0.4),class unknown as high (0.8),runner-up scorer (FDA-style average),strict cut-off 0.9
+Critical,284512,284512,284512,506341,7760
+High,2683432,2095516,2683432,4754233,67791
+Moderate,1171564,1759480,1171564,1847016,62844
+Low,5357099,5357099,5357099,2389017,9358212

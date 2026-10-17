@@ -42,8 +42,12 @@ The main RQ2 result is how well each scorer ranks the true partner of each of th
 
 ## Market audit (RQ1, RQ4)
 
-Full results are in `results/audit_report.md`.
-- At the declared threshold, **4.18M** candidate pairs are confusable and contain different drugs. The count depends strongly on the threshold: 0.79M at 0.7 and 0.14M at 0.9.
-- **288k** pairs are Critical, meaning a high-alert drug is involved. Most come from sulfonylurea combinations and chemotherapy.
-- The top-25 list is dominated by generic-chain products (company name + generic name) and by anti-diabetic and high-alert pairs. The list is sensitive to which scorer is used.
-- Same-name table: **2,187** brand names are used by different companies for drugs that share no ingredient.
+Full results: `results/audit_report.md`. Main tables cover brand-name pairs; generic-chain products are reported separately.
+
+- **Tiers** at the declared threshold: 284,512 Critical, 2,683,432 High, 1,171,564 Moderate.
+- **Strict cut-off (0.9):** 138,395 confusable brand-name pairs contain different drugs; 7,760 of them involve a high-alert drug. The threshold curve is in `results/figures/rq1_threshold_curve.png`.
+- **Brand extensions with different drugs:** 27,581 stems (strict count). This relates to CDSCO's 2026 brand-extension consultation.
+- **Cross-company name collisions:** 2,187 brand names.
+- **Top 25:** illustrative examples only, because their order is unstable.
+
+RQ2/RQ3 wording and the RQ3 hypothesis are in `results/phase4_discussion.md`.
