@@ -20,3 +20,4 @@ venv/
 
 # Large generated artefacts
 *.parquet
+.venv-paddle/

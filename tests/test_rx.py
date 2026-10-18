@@ -1,0 +1,111 @@
+"""Tests for the prescription pipeline: synthetic generator (5a), matching (5b), alerts and context (5c)."""
+import numpy as np
+import pandas as pd
+from PIL import Image
+
+from dawasafe.rx.alerts import AlertIndex, coarse_form, context_likelihood, norm_strength
+from dawasafe.rx.degrade import degrade
+from dawasafe.rx.match import BrandMatcher, name_part
+from dawasafe.rx.pipeline import check_prescription, check_typed
+from dawasafe.rx.synth import Med, printed_name, render
+
+
+def test_printed_name_moves_form_to_front():
+    assert printed_name("Teldil R 40 mg/2.5 mg Tablet", "tablet") == "Tab. Teldil R 40 mg/2.5 mg"
+    assert printed_name("Clindafin N Gel", "gel") == "Gel Clindafin N"
+    assert printed_name("Zingcef S 1000mg/500mg Injection", "injection") == "Inj. Zingcef S 1000mg/500mg"
+
+
+def _meds():
+    return [Med("Olvance 20mg Tablet", "olvance", "", "20mg", "tablet", "Tab. Olvance 20mg", "1-0-1", "x 5 days", "")]
+
+
+def test_render_records_medicine_box_and_footer():
+    img, boxes, people = render("numbered_list", "narrow", _meds(), np.random.default_rng(0))
+    meds = [b for b in boxes if b["tag"] == "medicine"]
+    assert len(meds) == 1 and "Olvance" in meds[0]["text"]
+    assert "fictional" in people["doctor"]
+
+
+def test_degrade_is_reproducible():
+    img = Image.new("RGB", (200, 300), (250, 250, 250))
+    a, pa = degrade(img, "hard", np.random.default_rng(1))
+    b, pb = degrade(img, "hard", np.random.default_rng(1))
+    assert pa == pb and np.array_equal(np.asarray(a), np.asarray(b))
+    assert pa["shadow"] and pa["jpeg"] <= 60
+
+
+# ---- Phase 5b/5c: matching, alerts, pipeline (small in-memory tables, no data files) ----
+
+
+def test_name_part_cuts_dosing_and_price_columns():
+    assert name_part("Olvance 20mg 1-0-1 x 5 days after food") == "Olvance 20mg"
+    assert name_part("Pan D SOS") == "Pan D"
+    assert name_part("Dolo 650mg 32.50") == "Dolo 650mg"
+    # word boundaries: 'sos' / 'continue' inside a brand name must not cut it
+    assert name_part("Sosrin 10mg") == "Sosrin 10mg"
+    assert name_part("Continuex Gel") == "Continuex Gel"
+
+
+def _matcher():
+    return BrandMatcher(["olvance", "oleanz", "pan", "gemcal", "ac2"])
+
+
+def test_matcher_fixes_ocr_errors_and_reads_forms():
+    m = _matcher()
+    got = m.match_segments([{"text": "1. Tab. Olvanee 20mg 1-0-1"}, {"text": "Patient: Test"},
+                            {"text": "Nasal Spray Gemcal"}, {"text": "Tab. Pan D 40mg"}])
+    assert [(x.stem, x.variant, x.strength, x.form) for x in got] == [
+        ("olvance", "", "20mg", "tablet"), ("gemcal", "", "", "nasal spray"), ("pan", "d", "40mg", "tablet")]
+    assert got[0].score < 100 and got[2].score == 100
+
+
+def test_strength_and_form_normalisation():
+    assert norm_strength("40 MG") == "40mg"
+    assert coarse_form("oral suspension") == "suspension"
+
+
+def _index():
+    partners = pd.DataFrame([
+        {"stem": "olvance", "variant": "", "partner": "oleanz", "partner_variant": "", "partner_display": "Oleanz",
+         "partner_composition": "olanzapine", "partner_class": "NEURO", "confusability": 0.95, "tier": "Critical",
+         "kind": "similar name"},
+        {"stem": "oleanz", "variant": "", "partner": "olvance", "partner_variant": "", "partner_display": "Olvance",
+         "partner_composition": "olmesartan", "partner_class": "CARDIAC", "confusability": 0.95, "tier": "Critical",
+         "kind": "similar name"}])
+    info = pd.DataFrame([
+        {"stem": "olvance", "display": "Olvance", "composition": "olmesartan", "therapeutic_class": "CARDIAC",
+         "strengths": "20mg|40mg", "forms": "tablet", "primary_use": "hypertension"},
+        {"stem": "oleanz", "display": "Oleanz", "composition": "olanzapine", "therapeutic_class": "NEURO",
+         "strengths": "5mg|10mg", "forms": "tablet", "primary_use": "schizophrenia"},
+        {"stem": "pan", "display": "Pan", "composition": "pantoprazole", "therapeutic_class": "GASTRO",
+         "strengths": "40mg", "forms": "tablet", "primary_use": "acidity"},
+        {"stem": "ac2", "display": "Ac2", "composition": "aceclofenac", "therapeutic_class": "PAIN",
+         "strengths": "", "forms": "tablet", "primary_use": ""}])
+    return AlertIndex(partners, info, same_name={("ac2", "")}, known={"pan": [("gemcal", "X01")]})
+
+
+def test_context_strength_clue_points_both_ways():
+    idx = _index()
+    w, p = idx.stem_info("olvance"), idx.stem_info("oleanz")
+    lw, why = context_likelihood(w, p, "20mg", "tablet", [])
+    ls, _ = context_likelihood(p, w, "20mg", "tablet", [])
+    assert lw > 0.9 and ls < 0.5
+    assert any("20mg" in r for r in why)
+
+
+def test_pipeline_alerts_same_name_and_disclaimer():
+    rep = check_prescription([{"text": "Tab. Olvance 20mg"}, {"text": "Tab. Pan 40mg"}, {"text": "Tab. Ac2"}],
+                             _matcher(), _index(), use_known=False)
+    by = {r.medicine.stem: r for r in rep.medicines}
+    assert [p.stem for p in by["olvance"].partners] == ["oleanz"] and by["olvance"].partners[0].tier == "Critical"
+    assert not by["pan"].flagged                       # published pair only shown with use_known=True
+    assert by["ac2"].same_name_warning
+    assert "confirm with your doctor or pharmacist" in rep.disclaimer
+    rep_k = check_prescription([{"text": "Tab. Pan 40mg"}], _matcher(), _index(), use_known=True)
+    assert rep_k.medicines[0].partners[0].kind.startswith("published")
+
+
+def test_typed_names_do_not_invent_a_form():
+    rep = check_typed(["Olvance"], _matcher(), _index())
+    assert rep.medicines[0].medicine.stem == "olvance" and rep.medicines[0].medicine.form == ""
