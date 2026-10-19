@@ -588,7 +588,7 @@ paddleocr,rx_0451,medium,none,True,4,4,4,0,0,0,0,0,0,0,0,0,0,9,2,True,0,0,False,
 perfect text (no OCR),rx_0452,hard,lasa,False,3,3,3,1,0,1,1,0,0,1,0,1,1,10,3,True,1,1,True,1,0,,,,,,,
 perfect text (no OCR),rx_0453,hard,none,False,6,6,6,0,0,0,0,0,0,0,0,0,0,11,4,True,0,0,False,0,0,,,,,,,
 perfect text (no OCR),rx_0454,clean,none,False,6,6,6,0,0,0,0,0,0,0,0,0,0,8,4,True,0,0,False,0,0,,,,,,,
-perfect text (no OCR),rx_0455,hard,disambiguation,False,5,5,5,1,0,1,1,0,0,1,0,1,1,17,5,True,1,1,True,1,0,True,strength,True,correct,correct,0.9706877692486436,0.18242552380635635
+perfect text (no OCR),rx_0455,hard,disambiguation,False,5,5,5,1,0,1,1,0,0,1,0,1,1,17,5,True,1,1,True,1,0,True,strength,True,correct,correct,0.9890130573694068,0.07585818002124355
 perfect text (no OCR),rx_0456,clean,none,True,5,5,5,0,1,0,0,0,0,0,0,0,0,13,4,True,1,2,True,0,1,,,,,,,
 tesseract,rx_0456,clean,none,True,5,5,5,0,1,0,0,0,0,0,0,0,0,13,4,True,1,2,True,0,1,,,,,,,
 easyocr,rx_0456,clean,none,True,5,5,4,0,1,0,0,0,0,0,0,0,0,13,4,True,1,2,True,0,1,,,,,,,

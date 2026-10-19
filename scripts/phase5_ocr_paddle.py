@@ -8,6 +8,8 @@ Output format is the same as scripts/phase5_ocr_run.py.
 Run:  .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py [--limit N]
       --limit N: process at most N not-yet-done images, then exit (to bound memory on a low-RAM
       laptop, call it repeatedly; done images are skipped). Images are processed one at a time.
+      .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py --image IN.jpg --out OUT.json
+      single-image mode, used by the Streamlit app (dawasafe.rx.ocr.PaddleSubprocessEngine).
 """
 import gc
 import json
@@ -22,29 +24,42 @@ SYN = ROOT / "data" / "prescriptions" / "synthetic"
 OCR_DIR = ROOT / "data" / "prescriptions" / "ocr"
 
 
+def make_ocr() -> PaddleOCR:
+    return PaddleOCR(use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False,
+                     lang="en", device="cpu", enable_mkldnn=False,
+                     text_detection_model_name="PP-OCRv5_mobile_det",
+                     text_recognition_model_name="en_PP-OCRv5_mobile_rec")
+
+
+def read_image(ocr: PaddleOCR, path: Path) -> dict:
+    """{'segments': [{'text', 'box', 'conf'}], 'seconds': float} for one image."""
+    t = time.time()
+    r = ocr.predict(str(path))[0]
+    segs = []
+    for text, poly, conf in zip(r["rec_texts"], r["rec_polys"], r["rec_scores"]):
+        xs, ys = [float(p[0]) for p in poly], [float(p[1]) for p in poly]
+        segs.append({"text": text, "box": [int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))],
+                     "conf": float(conf)})
+    return {"segments": segs, "seconds": time.time() - t}
+
+
 def main(limit: int | None = None):
     ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
-    ocr = PaddleOCR(use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False,
-                    lang="en", device="cpu", enable_mkldnn=False,
-                    text_detection_model_name="PP-OCRv5_mobile_det",
-                    text_recognition_model_name="en_PP-OCRv5_mobile_rec")
+    ocr = make_ocr()
     out = OCR_DIR / "paddleocr"
     out.mkdir(parents=True, exist_ok=True)
     todo = [rid for rid in ids if not (out / f"{rid}.json").exists()]
     for k, rid in enumerate(todo[:limit] if limit else todo, start=1):
-        f = out / f"{rid}.json"
-        t = time.time()
-        r = ocr.predict(str(SYN / f"{rid}.jpg"))[0]
-        segs = []
-        for text, poly, conf in zip(r["rec_texts"], r["rec_polys"], r["rec_scores"]):
-            xs, ys = [float(p[0]) for p in poly], [float(p[1]) for p in poly]
-            segs.append({"text": text, "box": [int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))],
-                         "conf": float(conf)})
-        f.write_text(json.dumps({"segments": segs, "seconds": time.time() - t}, ensure_ascii=False), encoding="utf-8")
-        del r, segs
+        res = read_image(ocr, SYN / f"{rid}.jpg")
+        (out / f"{rid}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        del res
         gc.collect()
         print(f"paddleocr: {rid} done ({len(ids) - len(todo) + k}/{len(ids)})", flush=True)
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None)
+    if "--image" in sys.argv:
+        src, dst = Path(sys.argv[sys.argv.index("--image") + 1]), Path(sys.argv[sys.argv.index("--out") + 1])
+        dst.write_text(json.dumps(read_image(make_ocr(), src), ensure_ascii=False), encoding="utf-8")
+    else:
+        main(int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None)

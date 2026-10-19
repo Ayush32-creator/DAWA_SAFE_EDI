@@ -5,6 +5,7 @@ Output (data/processed/, gitignored):
                              composition), top MAX_PARTNERS by risk, plus brand-extension partners
                              (other variants of the same stem with different drugs)
   rx_stem_info.parquet       per stem: display name, strengths, coarse forms, class, composition, use
+  rx_unit_info.parquet       per brand unit (stem + variant): composition and class (Telma AM vs Telma H)
   rx_same_name.json          (stem, variant) units used by different companies for unrelated drugs
   rx_known_pairs.json        'known confusion' pairs at brand-unit level: stem -> [(own variant, partner
                              stem, partner variant, source id)], so that brand-extension pairs such as
@@ -97,6 +98,10 @@ def main() -> None:
                          "strengths": info.strengths.fillna(""), "forms": info.forms.fillna(""),
                          "primary_use": info.primary_use.fillna("")})
     info.to_parquet(paths.PROCESSED / "rx_stem_info.parquet", index=False)
+    pd.DataFrame({"stem": uprof.index.get_level_values(0).astype(str), "variant": uprof.index.get_level_values(1).astype(str),
+                  "composition": uprof.primary_ingredients.fillna("").to_numpy(),
+                  "therapeutic_class": uprof.primary_class.fillna("").to_numpy()}
+                 ).to_parquet(paths.PROCESSED / "rx_unit_info.parquet", index=False)
 
     same = pd.read_csv(paths.RESULTS / "rq4_same_name_brands.csv", keep_default_na=False)
     (paths.PROCESSED / "rx_same_name.json").write_text(json.dumps(same[["stem", "variant"]].values.tolist()),

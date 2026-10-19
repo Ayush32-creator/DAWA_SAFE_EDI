@@ -20,3 +20,7 @@ ipykernel>=6.29
 joblib>=1.4
 lightgbm>=4.5
 shap>=0.46
+# Phase 5-7 (OCR, app)
+pytesseract>=0.3.10
+streamlit>=1.40
+plotly>=5.20

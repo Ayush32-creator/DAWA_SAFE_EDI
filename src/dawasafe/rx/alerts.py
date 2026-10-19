@@ -92,7 +92,7 @@ class Partner:
         """Plain-language alert text (decision support wording)."""
         if self.alert_type == KNOWN:
             return (f"Known confusion: {written} and {self.display} are a published look-alike/sound-alike pair "
-                    f"and contain different medicines. Please confirm with your doctor or pharmacist which one "
+                    f"and differ in what they contain. Please confirm with your doctor or pharmacist which one "
                     f"was intended.")
         return (f"Possible confusion: {written} looks or sounds similar to {self.display} ({self.composition}), "
                 f"a different medicine. This is a model estimate, not a known error; if in doubt, confirm with "
@@ -156,13 +156,25 @@ class AlertIndex:
     """Offline lookup tables for alerts (built by scripts/phase5_build_alert_index.py)."""
 
     def __init__(self, partners: pd.DataFrame, info: pd.DataFrame, same_name: set, known: dict | None = None,
-                 cfg: dict | None = None):
-        self.partners = partners.groupby("stem")
+                 cfg: dict | None = None, units: pd.DataFrame | None = None):
+        self.partners = partners.groupby("stem", observed=True)
         self.partner_stems = set(partners["stem"])
         self.info = info.set_index("stem")
         self.same_name = same_name
         self.known = known or {}           # stem -> [(own variant, partner stem, partner variant, id)]
         self.cfg = cfg or load_config()
+        # brand-unit level composition/class (Telma AM vs Telma H); optional, falls back to the stem
+        self.units = units.set_index(["stem", "variant"]) if units is not None else None
+
+    def unit_info(self, stem: str, variant: str = "") -> dict:
+        """Like ``stem_info``, with display, composition and class of the brand unit (stem + variant)."""
+        d = self.stem_info(stem)
+        if variant:
+            d["display"] = f"{d['display']} {variant.upper()}"
+            if self.units is not None and (stem, variant) in self.units.index:
+                r = self.units.loc[(stem, variant)]
+                d["composition"], d["class"] = r["composition"] or "", r["therapeutic_class"] or ""
+        return d
 
     def stem_info(self, stem: str) -> dict:
         r = self.info.loc[stem] if stem in self.info.index else None
@@ -207,9 +219,8 @@ class AlertIndex:
                 if not ps or (ps, pv) == (stem, variant) or any((k.stem, k.variant) == (ps, pv) for k in known):
                     continue
                 m = next((p for p in all_model if (p.stem, p.variant) == (ps, pv)), None)
-                pi = self.stem_info(ps)
-                known.append(Partner(stem=ps, variant=pv,
-                                     display=m.display if m else pi["display"] + (f" {pv.upper()}" if pv else ""),
+                pi = self.unit_info(ps, pv)
+                known.append(Partner(stem=ps, variant=pv, display=m.display if m else pi["display"],
                                      composition=m.composition if m else pi["composition"],
                                      therapeutic_class=m.therapeutic_class if m else pi["class"],
                                      confusability=m.confusability if m else math.nan, tier=m.tier if m else "",
@@ -232,7 +243,11 @@ def load_alert_index(processed_dir, cfg: dict | None = None) -> AlertIndex:
     """Load the tables written by scripts/phase5_build_alert_index.py."""
     d = Path(processed_dir)
     partners = pd.read_parquet(d / "rx_alert_partners.parquet")
+    for c in partners.columns:             # repeated strings as categories: ~70 MB -> ~17 MB (app memory)
+        if not pd.api.types.is_numeric_dtype(partners[c]):
+            partners[c] = partners[c].astype("category")
     info = pd.read_parquet(d / "rx_stem_info.parquet")
     same = {tuple(x) for x in json.loads((d / "rx_same_name.json").read_text(encoding="utf-8"))}
     known = {k: [tuple(x) for x in v] for k, v in json.loads((d / "rx_known_pairs.json").read_text(encoding="utf-8")).items()}
-    return AlertIndex(partners, info, same, known, cfg)
+    units = pd.read_parquet(d / "rx_unit_info.parquet") if (d / "rx_unit_info.parquet").exists() else None
+    return AlertIndex(partners, info, same, known, cfg, units)

@@ -15,6 +15,24 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
+### PaddleOCR environment (Python 3.12, optional but recommended)
+
+PaddlePaddle has no build for the main environment's Python (3.14), so PaddleOCR, the most accurate
+OCR engine in Phase 5, lives in a second virtual environment. The app and the Phase 5 scripts call
+it as a separate process.
+
+```bash
+py -3.12 -m venv .venv-paddle            # Windows; any Python 3.12 works
+.venv-paddle/Scripts/python -m pip install paddlepaddle==3.3.1 paddleocr==3.7.0
+```
+
+Tested with paddlepaddle 3.3.1, paddleocr 3.7.0 (paddlex 3.7.2), PP-OCRv5 mobile models (downloaded on
+first use), CPU only, MKL-DNN off. Without this environment, the app uses Tesseract.
+
+Tesseract (fast fallback): install Tesseract 5 (Windows installer from UB Mannheim, or
+`apt install tesseract-ocr` on Linux); the default Windows path `C:\Program Files\Tesseract-OCR` is found
+automatically.
+
 Raw data is **not** in the repository (licensing). Place these files in `data/raw/`:
 
 | File | Source |
@@ -35,6 +53,7 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | 3. Similarity features | `python scripts/phase3_run_all.py` (about 5 min on CPU) |
 | 4. Model, danger scoring and market audit | `python scripts/phase4_run_all.py` |
 | 5. Prescription pipeline (synthetic) | run the Phase 5 steps below in order |
+| 7. Streamlit app | `python scripts/phase7_export_app_data.py`, then `streamlit run app/streamlit_app.py` |
 
 Phase 1 runs these steps in order (each can also be run on its own):
 
@@ -98,5 +117,30 @@ Phase 5 steps (synthetic printed prescriptions; strip check not yet included):
 Alert policy (known vs possible confusion, model cutoff) is in `config/rx_alerts.json`. Summary: `results/phase5_summary.md`.
 
 On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
+
+## The app (Phase 7)
+
+```bash
+python scripts/phase7_export_app_data.py        # writes app/artifacts/ (~16 MB, derived files only)
+streamlit run app/streamlit_app.py
+```
+
+Four tabs: **Prescription check** (photo of a printed prescription, or typed names), **Strip check**
+(postponed), **Regulator mode** (screen a proposed brand name), **Market dashboard** (audit results).
+The app works offline from `app/artifacts/` and never reads `data/raw/` or ISMP files. OCR engine:
+PaddleOCR by default when `.venv-paddle` exists (about 1 minute per photo on a CPU laptop), Tesseract as the
+fast fallback (selectable in the sidebar; used automatically if PaddleOCR fails). Alert policy:
+`config/rx_alerts.json`.
+
+### Deploying to Streamlit Community Cloud
+
+- Community Cloud gives an app 690 MB to 2.7 GB of memory and one Python environment, so PaddleOCR
+  (about 1 GB per OCR process, separate Python 3.12 environment) does not fit reliably. **The deployed app
+  uses Tesseract** (`packages.txt` installs it) and says so in the sidebar.
+- Export with `python scripts/phase7_export_app_data.py --deploy`: this leaves out the ISMP-derived known
+  pairs (ISMP licence: internal healthcare use only). Only `app/artifacts/` from a `--deploy` export may be
+  published.
+- Entry point `app/streamlit_app.py`; dependencies `app/requirements.txt`; choose Python 3.12 in the app
+  settings.
 
 Tests: `pytest`

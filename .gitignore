@@ -21,3 +21,6 @@ venv/
 # Large generated artefacts
 *.parquet
 .venv-paddle/
+
+# App data (exported by scripts/phase7_export_app_data.py)
+app/artifacts/

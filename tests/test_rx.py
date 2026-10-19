@@ -153,3 +153,20 @@ def test_known_pair_inside_one_stem_shows_the_other_variant():
                      cfg={"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2})
     assert [(p.variant, p.alert_type) for p in idx.alerts_for("telma", "am", "", "", [])] == [("h", KNOWN)]
     assert {p.variant for p in idx.alerts_for("telma", "am h", "", "", [])} == {"h", "am"}
+
+
+def test_unit_info_uses_variant_composition():
+    info = pd.DataFrame([{"stem": "telma", "display": "Telma", "composition": "telmisartan",
+                          "therapeutic_class": "CARDIAC", "strengths": "", "forms": "tablet", "primary_use": ""}])
+    units = pd.DataFrame([{"stem": "telma", "variant": "h", "composition": "hydrochlorothiazide + telmisartan",
+                           "therapeutic_class": "CARDIAC"}])
+    idx = AlertIndex(pd.DataFrame(columns=["stem", "variant", "partner", "partner_variant", "partner_display",
+                                           "partner_composition", "partner_class", "confusability", "tier", "kind"]),
+                     info, set(), known={"telma": [("am", "telma", "h", "H58")]},
+                     cfg={"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2},
+                     units=units)
+    assert idx.unit_info("telma", "h")["composition"] == "hydrochlorothiazide + telmisartan"
+    assert idx.unit_info("telma", "h")["display"] == "Telma H"
+    assert idx.unit_info("telma", "zz")["composition"] == "telmisartan"      # unknown variant: stem fallback
+    p = idx.alerts_for("telma", "am", "", "", [])[0]
+    assert (p.display, p.composition) == ("Telma H", "hydrochlorothiazide + telmisartan")

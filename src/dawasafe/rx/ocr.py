@@ -3,13 +3,23 @@
     [{"text": str, "box": [x0, y0, x1, y1], "conf": float}, ...]   one entry per text segment
 
 EasyOCR and Tesseract run in the main environment. PaddleOCR has no build for
-Python 3.14, so it runs in a separate Python 3.12 environment
-(scripts/phase5_ocr_paddle.py, standalone) and writes the same JSON format.
+Python 3.14, so it runs in a separate Python 3.12 environment (.venv-paddle):
+scripts/phase5_ocr_paddle.py for the benchmark, and ``PaddleSubprocessEngine`` (one image per
+call, same script in single-image mode) for the app.
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+PADDLE_PY = ROOT / ".venv-paddle" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+PADDLE_SCRIPT = ROOT / "scripts" / "phase5_ocr_paddle.py"
 
 TESSERACT_DEFAULT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
@@ -56,4 +66,39 @@ class TesseractEngine:
                 for e in lines.values()]
 
 
-ENGINES = {"easyocr": EasyOCREngine, "tesseract": TesseractEngine}
+class PaddleSubprocessEngine:
+    """PaddleOCR (PP-OCRv5 mobile, CPU) in its own Python 3.12 environment, one image per call.
+
+    Each call starts a new process (about 20 s per image on the project laptop, plus model
+    loading), which also keeps PaddlePaddle's memory out of the app process.
+    """
+    name = "paddleocr"
+
+    def __init__(self, python: Path = PADDLE_PY, timeout: int = 300):
+        if not Path(python).exists():
+            raise RuntimeError(f"PaddleOCR environment not found: {python} (see README, Python 3.12 setup)")
+        self.python, self.timeout = Path(python), timeout
+
+    def read(self, path: str) -> list[dict]:
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "ocr.json"
+            subprocess.run([str(self.python), str(PADDLE_SCRIPT), "--image", str(path), "--out", str(out)],
+                           check=True, capture_output=True, timeout=self.timeout)
+            return json.loads(out.read_text(encoding="utf-8"))["segments"]
+
+
+def tesseract_available() -> bool:
+    return bool(shutil.which("tesseract")) or os.path.exists(TESSERACT_DEFAULT)
+
+
+def available_engines() -> list[str]:
+    """Engines usable on this machine, best first (PaddleOCR, then Tesseract)."""
+    out = []
+    if PADDLE_PY.exists():
+        out.append("paddleocr")
+    if tesseract_available():
+        out.append("tesseract")
+    return out
+
+
+ENGINES = {"easyocr": EasyOCREngine, "tesseract": TesseractEngine, "paddleocr": PaddleSubprocessEngine}

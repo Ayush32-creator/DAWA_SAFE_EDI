@@ -23,7 +23,7 @@ from dawasafe.rx.match import BrandMatcher, MatchedMedicine
 class MedicineReport:
     """One medicine found on the prescription, what it is, and its possible mix-ups."""
     medicine: MatchedMedicine
-    display: str
+    display: str               # brand unit as shown to the user (stem display + variant)
     composition: str
     therapeutic_class: str
     use: str
@@ -57,7 +57,7 @@ def check_prescription(segments: list[dict], matcher: BrandMatcher, index: Alert
 
 
 def _report(found: list[MatchedMedicine], index: AlertIndex, use_known: bool, policy: str = "tiered") -> PrescriptionReport:
-    infos = [index.stem_info(m.stem) for m in found]
+    infos = [index.unit_info(m.stem, m.variant) for m in found]
     out = []
     for i, (m, info) in enumerate(zip(found, infos)):
         co = [inf["class"] for j, inf in enumerate(infos) if j != i]
