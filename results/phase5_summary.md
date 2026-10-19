@@ -53,6 +53,8 @@ Synthetic set: 1000 prescriptions (334 clean / 333 medium / 333 hard; 6 template
 
 Expected alerts: 625 on perfect text, 70 on the benchmark.
 
+**Key finding:** under strict alert rules, the verified known-pair list provides most of the alert recall. With the list, recall on the known Indian pairs is 1.000 (lookup). With the model alone it is 0.027 (Critical, max 2) and 0.325 even with every partner shown. In the prescription checker, the model mainly adds a small number of extra "possible confusion" warnings. Its main value is in the **market audit** (RQ1/RQ4) and **regulator screening** of proposed names, where no published list exists to look up.
+
 What the numbers mean:
 - **The recall with the list (1.000) measures lookup, not discovery.** The synthetic pages were generated from that same list, so this number only shows that the printed brand is read and its listed partner found. It says nothing about finding new confusions. With OCR, it drops exactly where brand reading fails (Tesseract and EasyOCR on hard pages).
 - **The model alone rarely catches the known Indian pairs.** Before the change, model partners included 33% of the expected partners. With only Critical partners, at most 2 per medicine, that falls to 3%: the filter removes every partner that is not Critical tier or ranks below the top 2. This is consistent with the weak transfer in Phase 4 (RQ2). In the app, known pairs are covered by the list, while model alerts are a low-volume "possible confusion" signal.
@@ -88,8 +90,8 @@ Overall: 90.8% correct, 6.7% flagged uncertain, 2.5% wrong. On the benchmark pag
 - PaddleOCR costs about 20 s per image on this laptop's CPU and needs a separate Python 3.12 environment.
 - Strip check not done yet.
 
-## 6. Open questions for the team
+## 6. Team decisions at review (2026-10-19)
 
-1. Should PaddleOCR be the default engine (Tesseract as fast fallback), given its separate environment for Streamlit Cloud?
-2. When should the strip check be scheduled (Phase 5 follow-up or with Phase 7)?
+1. OCR: PaddleOCR is the default in the local app, and Tesseract is the fast fallback (selectable in the app). Phase 7 checks whether PaddleOCR fits within Streamlit Community Cloud's limits. If not, the deployed app uses Tesseract and says so clearly. The Python 3.12 environment stays documented in the README.
+2. Strip check: postponed until the Phase 7 app works; otherwise it moves to future work.
 3. The model-alert cutoff and tiers stay as configured until the Phase 6 pharmacist ratings arrive.
