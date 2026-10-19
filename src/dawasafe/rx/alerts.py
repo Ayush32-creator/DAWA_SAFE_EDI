@@ -1,36 +1,54 @@
 """LASA alerts and context for a checked prescription (Phase 5c).
 
-For every matched medicine:
-- partners: confusable catalogue brands from the Phase 4 audit scores, kept if the
-  score is >= ALERT_MIN (the strict cut-off the team leads with), top MAX_PARTNERS by
-  risk (confusability x danger), with their danger tier; plus other variants of the
-  same brand that contain different drugs (brand extensions);
+Two alert types for every matched medicine (team decision 2026-10-18):
+- **Known confusion**: the brand and partner form a published pair, from the verified
+  Indian ground truth (both brands in A-Z) or the ISMP list (both names A-Z brands with
+  different compositions). Always shown, prominently.
+- **Possible confusion** (model): partners from the Phase 4 audit scores
+  (>= ``model_alert_min``) and brand extensions with different drugs, kept only if their
+  tier is in ``possible_tiers`` (Critical), at most ``max_possible_per_medicine`` by risk,
+  with softer wording.
+The policy lives in config/rx_alerts.json and is not tuned on the synthetic test pages.
+``policy="all"`` returns every partner in the index (the policy before this split), for
+the before/after comparison.
+
+Other outputs:
 - same-name warning: the brand name is used by different companies for unrelated drugs;
-- context: for each partner, how likely the *written* brand was intended, from
-  strength, dosage form and co-prescribed classes (see ``context_likelihood``).
+- context: for each partner, how likely the *written* brand was intended, from strength,
+  dosage form and co-prescribed classes (``context_likelihood``); a tie (exactly 0.5) is
+  shown as "Uncertain" (``verdict``).
 
 The output is decision support only. Every alert says "confirm with your doctor or
 pharmacist", and nothing recommends switching, stopping or substituting a medicine.
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pandas as pd
 
-ALERT_MIN = 0.9
-MAX_PARTNERS = 5
+from dawasafe.utils import paths
+
+CONFIG = paths.ROOT / "config" / "rx_alerts.json"
+MAX_PARTNERS = 5           # partners per brand kept in the precomputed index
 DISCLAIMER = ("Decision support only, not medical advice. A flagged name is a possible mix-up, not an error. "
               "Please confirm with your doctor or pharmacist before taking or dispensing the medicine; do not "
               "stop or change any medicine on your own.")
+KNOWN, POSSIBLE = "known confusion", "possible confusion"
 
 # context weights (log-odds); fixed heuristics, documented, not tuned on any test set
 PRIOR_WRITTEN = 1.0        # the printed name is the best single clue
 W_STRENGTH = 2.0           # printed strength exists for only one of the two brands
 W_FORM = 1.0               # printed dosage form exists for only one of the two brands
 W_CLASS = 0.5              # per co-prescribed medicine sharing a therapeutic class with one side only
+
+
+def load_config(path: Path = CONFIG) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 COARSE_FORM = {"oral suspension": "suspension", "suspension": "suspension", "dry syrup": "syrup", "syrup": "syrup",
@@ -61,9 +79,41 @@ class Partner:
     therapeutic_class: str
     confusability: float
     tier: str
-    kind: str                  # 'similar name' | 'brand extension' | 'published LASA pair'
+    kind: str                  # 'similar name' | 'brand extension' | 'published LASA pair (<id>)'
+    alert_type: str = POSSIBLE  # KNOWN | POSSIBLE
     likelihood_written: float = math.nan
     reasons: list = field(default_factory=list)
+
+    @property
+    def verdict(self) -> str:
+        return verdict(self.likelihood_written, self.display)
+
+    def message(self, written: str) -> str:
+        """Plain-language alert text (decision support wording)."""
+        if self.alert_type == KNOWN:
+            return (f"Known confusion: {written} and {self.display} are a published look-alike/sound-alike pair "
+                    f"and contain different medicines. Please confirm with your doctor or pharmacist which one "
+                    f"was intended.")
+        return (f"Possible confusion: {written} looks or sounds similar to {self.display} ({self.composition}), "
+                f"a different medicine. This is a model estimate, not a known error; if in doubt, confirm with "
+                f"your doctor or pharmacist.")
+
+
+def verdict(likelihood_written: float, partner_display: str = "the other brand") -> str:
+    """'written' / 'partner' / 'uncertain' reading of a context likelihood, as shown to the user."""
+    if math.isnan(likelihood_written) or abs(likelihood_written - 0.5) < 1e-9:
+        return "Uncertain: both are possible, confirm with your pharmacist."
+    if likelihood_written > 0.5:
+        return "The printed brand is the more likely one, given the other details on the prescription."
+    return (f"The details on the prescription fit {partner_display} better than the printed brand; "
+            f"please confirm with your doctor or pharmacist.")
+
+
+def verdict_label(likelihood_written: float) -> str:
+    """Short form of ``verdict`` for evaluation: 'written' | 'partner' | 'uncertain'."""
+    if math.isnan(likelihood_written) or abs(likelihood_written - 0.5) < 1e-9:
+        return "uncertain"
+    return "written" if likelihood_written > 0.5 else "partner"
 
 
 def context_likelihood(written: dict, partner: dict, strength: str, form: str, co_classes: list[str]) -> tuple[float, list[str]]:
@@ -105,12 +155,14 @@ def context_likelihood(written: dict, partner: dict, strength: str, form: str, c
 class AlertIndex:
     """Offline lookup tables for alerts (built by scripts/phase5_build_alert_index.py)."""
 
-    def __init__(self, partners: pd.DataFrame, info: pd.DataFrame, same_name: set, known: dict | None = None):
+    def __init__(self, partners: pd.DataFrame, info: pd.DataFrame, same_name: set, known: dict | None = None,
+                 cfg: dict | None = None):
         self.partners = partners.groupby("stem")
         self.partner_stems = set(partners["stem"])
         self.info = info.set_index("stem")
         self.same_name = same_name
-        self.known = known or {}           # stem -> [(partner stem, published pair id)]
+        self.known = known or {}           # stem -> [(own variant, partner stem, partner variant, id)]
+        self.cfg = cfg or load_config()
 
     def stem_info(self, stem: str) -> dict:
         r = self.info.loc[stem] if stem in self.info.index else None
@@ -121,41 +173,66 @@ class AlertIndex:
                 "class": r["therapeutic_class"] or "", "composition": r["composition"] or "",
                 "use": r["primary_use"] or ""}
 
-    def alerts_for(self, stem: str, variant: str, strength: str, form: str, co_classes: list[str],
-                   use_known: bool = True) -> list[Partner]:
+    def _model_partners(self, stem: str, variant: str) -> list[Partner]:
+        """All index partners of (stem, variant), best risk first (index order)."""
+        if stem not in self.partner_stems:
+            return []
         out, seen = [], set()
-        w = self.stem_info(stem)
-        if stem in self.partner_stems:
-            g = self.partners.get_group(stem)
-            g = g[(g["variant"] == "") | (g["variant"] == variant)]
-            for r in g.itertuples(index=False):
-                key = (r.partner, r.partner_variant)
-                if key in seen or (r.partner == stem and r.partner_variant == variant):
-                    continue
-                seen.add(key)
-                out.append(Partner(stem=r.partner, variant=r.partner_variant, display=r.partner_display,
-                                   composition=r.partner_composition, therapeutic_class=r.partner_class,
-                                   confusability=float(r.confusability), tier=r.tier, kind=r.kind))
+        g = self.partners.get_group(stem)
+        g = g[(g["variant"] == "") | (g["variant"] == variant)]
+        for r in g.itertuples(index=False):
+            key = (r.partner, r.partner_variant)
+            if key in seen or (r.partner == stem and r.partner_variant == variant):
+                continue
+            seen.add(key)
+            out.append(Partner(stem=r.partner, variant=r.partner_variant, display=r.partner_display,
+                               composition=r.partner_composition, therapeutic_class=r.partner_class,
+                               confusability=float(r.confusability), tier=r.tier, kind=r.kind))
+        return out
+
+    def alerts_for(self, stem: str, variant: str, strength: str, form: str, co_classes: list[str],
+                   use_known: bool = True, policy: str = "tiered") -> list[Partner]:
+        """Partners to show for one medicine, known confusions first.
+
+        ``policy="tiered"``: known confusions + filtered possible confusions (config);
+        ``policy="all"``: every index partner (no tier/count filter), for comparison.
+        ``use_known=False`` leaves out known confusions (model-only evaluation).
+        """
+        all_model = self._model_partners(stem, variant)
+        known = []
         if use_known:
-            for ps, pid in self.known.get(stem, []):
-                if ps and ps != stem and not any(k[0] == ps for k in seen):
-                    seen.add((ps, ""))
-                    pi = self.stem_info(ps)
-                    out.append(Partner(stem=ps, variant="", display=pi["display"], composition=pi["composition"],
-                                       therapeutic_class=pi["class"], confusability=math.nan, tier="",
-                                       kind=f"published LASA pair ({pid})"))
+            # entries: (own variant, partner stem, partner variant, id). Different-stem pairs apply to every
+            # variant of the brand; a pair inside one stem (Telma-AM / Telma-H) shows the other unit(s).
+            for _, ps, pv, pid in self.known.get(stem, []):
+                if not ps or (ps, pv) == (stem, variant) or any((k.stem, k.variant) == (ps, pv) for k in known):
+                    continue
+                m = next((p for p in all_model if (p.stem, p.variant) == (ps, pv)), None)
+                pi = self.stem_info(ps)
+                known.append(Partner(stem=ps, variant=pv,
+                                     display=m.display if m else pi["display"] + (f" {pv.upper()}" if pv else ""),
+                                     composition=m.composition if m else pi["composition"],
+                                     therapeutic_class=m.therapeutic_class if m else pi["class"],
+                                     confusability=m.confusability if m else math.nan, tier=m.tier if m else "",
+                                     kind=f"published LASA pair ({pid})", alert_type=KNOWN))
+        kunits = {(k.stem, k.variant) for k in known}
+        model = [p for p in all_model if (p.stem, p.variant) not in kunits]
+        if policy == "tiered":
+            model = [p for p in model if p.confusability >= self.cfg["model_alert_min"] or p.kind == "brand extension"]
+            model = [p for p in model if p.tier in self.cfg["possible_tiers"]][: self.cfg["max_possible_per_medicine"]]
+        elif policy != "all":
+            raise ValueError(f"unknown policy {policy!r}")
+        out = known + model
+        w = self.stem_info(stem)
         for p in out:
             p.likelihood_written, p.reasons = context_likelihood(w, self.stem_info(p.stem), strength, form, co_classes)
         return out
 
 
-def load_alert_index(processed_dir) -> AlertIndex:
+def load_alert_index(processed_dir, cfg: dict | None = None) -> AlertIndex:
     """Load the tables written by scripts/phase5_build_alert_index.py."""
-    import json
-    from pathlib import Path
     d = Path(processed_dir)
     partners = pd.read_parquet(d / "rx_alert_partners.parquet")
     info = pd.read_parquet(d / "rx_stem_info.parquet")
     same = {tuple(x) for x in json.loads((d / "rx_same_name.json").read_text(encoding="utf-8"))}
     known = {k: [tuple(x) for x in v] for k, v in json.loads((d / "rx_known_pairs.json").read_text(encoding="utf-8")).items()}
-    return AlertIndex(partners, info, same, known)
+    return AlertIndex(partners, info, same, known, cfg)

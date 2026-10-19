@@ -4,26 +4,35 @@ Text sources, each evaluated separately and by difficulty (clean / medium / hard
 - "perfect text (no OCR)": the printed medicine lines (all 1000 prescriptions); the ceiling
   of the matching + alert logic;
 - each OCR engine with saved output in data/prescriptions/ocr/<engine>/ (the 100-image
-  benchmark, or all images if the engine was run with --all).
+  benchmark), plus perfect text on the same 100 pages for a like-for-like comparison.
+
+Alert policies (config/rx_alerts.json; nothing here is tuned on these pages):
+  before   every partner in the index (Phase 4 score >= 0.9, brand extensions) plus the
+           known-confusion pairs: the policy before the team's 2026-10-18 decision;
+  after    "known confusion" (verified Indian ground truth + ISMP pairs, always shown) plus
+           "possible confusion" (model; Critical tier only, at most 2 per medicine).
 
 Metrics
 - brand match: share of printed medicines whose stem (and stem + variant) is matched.
 - known-pair alert recall: share of expected alerts (a printed brand from a published Indian
-  LASA pair) where the partner is listed. Two settings:
-    model only        Phase 4 partners (score >= ALERT_MIN) and brand extensions;
-    model + list      also the published Indian pair list (``use_known=True``).
-  "model only" is the fair test of the model; "model + list" is what the app shows.
-- known-pair alert precision: of the published-pair alerts raised, the share that are
-  expected on that page (wrong ones come from OCR misreads matched to another known brand).
-- alert burden: flagged medicines per page, and the share of pages with a Critical/High
-  partner, on pages with and without a known LASA brand. Pages "without" contain only brands
-  outside the published lists, which may still have real (unlisted) look-alikes, so this is
+  LASA pair) where the partner is shown.
+    model only     without the known-confusion list: the fair test of the model;
+    with list      what the app shows. The synthetic pages were generated from that same
+                   list, so this measures *lookup* (matching the printed brand and finding
+                   its listed partner), not discovery of new confusions.
+- known-pair alert precision: of the published Indian-pair alerts raised, the share expected
+  on that page (wrong ones come from OCR misreads matched to another listed brand).
+- alert burden, before and after: partner alerts per page, and the share of pages *without*
+  a known LASA brand from the Indian ground truth that still get any alert (a partner alert
+  or a same-name warning). Those pages hold only brands outside the Indian lists, so these
+  alerts are not necessarily false (ISMP pairs and unlisted look-alikes can be real); this is
   an upper bound on false alarms, not a false-alarm rate.
 - disambiguation: on the 120 pages with a strength/form clue, the written brand should be
-  judged more likely (likelihood > 0.5). Each case is also scored *swapped* (as if the
-  partner had been printed with the same strength/form; expected likelihood < 0.5), so a
-  checker that always trusts the printed name scores 50%. Ties (exactly 0.5) count as wrong.
-  The context weights are fixed in dawasafe.rx.alerts and were not tuned on these cases.
+  judged more likely. Each case is also scored *swapped* (as if the partner had been printed
+  with the same clue; the partner should be judged more likely). Outcomes per case: correct /
+  flagged uncertain (likelihood exactly 0.5, shown as "Uncertain: both are possible") / wrong.
+  A checker that always trusts the printed name gets 50% correct. Weights are fixed in
+  dawasafe.rx.alerts and were not tuned on these cases.
 
 Synthetic results only; real prescriptions are reported separately (Phase 6).
 
@@ -38,7 +47,7 @@ import numpy as np
 import pandas as pd
 
 from dawasafe.models.pairdata import unit_of
-from dawasafe.rx.alerts import context_likelihood, load_alert_index
+from dawasafe.rx.alerts import KNOWN, context_likelihood, load_alert_index, verdict_label
 from dawasafe.rx.match import BrandMatcher
 from dawasafe.rx.pipeline import check_prescription
 from dawasafe.utils import paths
@@ -47,88 +56,135 @@ SYN = paths.DATA / "prescriptions" / "synthetic"
 OCR_DIR = paths.DATA / "prescriptions" / "ocr"
 ENGINES = ["tesseract", "easyocr", "paddleocr"]
 PERFECT = "perfect text (no OCR)"
-SERIOUS = {"Critical", "High"}
+OUTCOMES = ("correct", "uncertain", "wrong")
+
+
+def _shown(rep, stem, punit) -> bool:
+    """Is the partner unit shown for the printed brand ``stem``? Different-stem partners match on
+    the stem (model partners are scored at stem level); same-stem (extension) partners on stem + variant."""
+    for r in rep.medicines:
+        if r.medicine.stem == stem:
+            for p in r.partners:
+                if p.stem == punit[0] and (punit[0] != stem or p.variant == punit[1]):
+                    return True
+    return False
+
+
+def expected_partner(index, printed: dict, pair_id: str, partner_name: str) -> tuple[str, str] | None:
+    """Partner unit (stem, variant) of an expected alert, from the known-pair index entry for that pair.
+
+    None for a generator self-reference: for a pair inside one brand (Aamin / Aamin-A) the label
+    lists both sides as partners, including the printed unit itself, which cannot be its own
+    partner. A pair whose two sides are the same unit (P03 AC-2 / Ac2) is kept (same-name case).
+    """
+    me = (printed["stem"], printed["variant"])
+    cands = [(ps, pv) for _, ps, pv, pid in index.known.get(printed["stem"], []) if pid == pair_id]
+    guess = unit_of(partner_name)
+    other = [c for c in cands if c != me]
+    if guess == me and other:
+        return None
+    if guess in cands:
+        return guess
+    return (other or cands or [guess])[0]
 
 
 def evaluate_page(label: dict, segments: list[dict], matcher: BrandMatcher, index) -> dict:
     """All per-page counts for one text source."""
     meds = label["medicines"]
-    rep_m = check_prescription(segments, matcher, index, use_known=False)
-    rep_k = check_prescription(segments, matcher, index, use_known=True)
-    stems = {r.medicine.stem for r in rep_m.medicines}
-    units = {(r.medicine.stem, r.medicine.variant) for r in rep_m.medicines}
-
-    def partners_of(rep, stem):
-        return {p.stem for r in rep.medicines if r.medicine.stem == stem for p in r.partners}
-
-    exp, hit_m, hit_k = 0, 0, 0
-    expected_known = set()
-    for a in label["expected_alerts"]:
-        bstem = next(m["stem"] for m in meds if m["product_name"] == a["brand"])
-        pstem = next((ps for ps, pid in index.known.get(bstem, []) if pid == a["pair_id"]), unit_of(a["partner"])[0])
-        expected_known.add((bstem, pstem))
-        exp += 1
-        if pstem == bstem:     # both names normalize to one brand (P03 AC-2 / Ac2): a same-name warning
-            ok = any(r.same_name_warning for r in rep_m.medicines if r.medicine.stem == bstem)
-            hit_m, hit_k = hit_m + ok, hit_k + ok
-            continue
-        hit_m += pstem in partners_of(rep_m, bstem)
-        hit_k += pstem in partners_of(rep_k, bstem)
-    raised_known = {(r.medicine.stem, p.stem) for r in rep_k.medicines for p in r.partners
-                    if p.kind.startswith("published")}
+    reps = {"before": check_prescription(segments, matcher, index, use_known=True, policy="all"),
+            "after": check_prescription(segments, matcher, index, use_known=True, policy="tiered"),
+            "model_before": check_prescription(segments, matcher, index, use_known=False, policy="all"),
+            "model_after": check_prescription(segments, matcher, index, use_known=False, policy="tiered")}
+    rep = reps["after"]
+    stems = {r.medicine.stem for r in rep.medicines}
+    units = {(r.medicine.stem, r.medicine.variant) for r in rep.medicines}
     row = {"n_medicines": len(meds), "brand_hits": sum(m["stem"] in stems for m in meds),
            "unit_hits": sum((m["stem"], m["variant"]) in units for m in meds),
-           "expected_alerts": exp, "alert_hits_model": hit_m, "alert_hits_list": hit_k,
-           "known_alerts_raised": len(raised_known), "known_alerts_correct": len(raised_known & expected_known),
-           "flagged_medicines": len(rep_m.flagged),
-           "serious_page": any(p.tier in SERIOUS for r in rep_m.medicines for p in r.partners),
-           "same_name_warnings": sum(r.same_name_warning for r in rep_m.medicines)}
+           "expected_alerts_label": len(label["expected_alerts"]),
+           "same_name_warnings": sum(r.same_name_warning for r in rep.medicines)}
+
+    expected, seen, n_self = set(), set(), 0
+    hits = dict.fromkeys(reps, 0)
+    for a in label["expected_alerts"]:
+        printed = next(m for m in meds if m["product_name"] == a["brand"])
+        bstem = printed["stem"]
+        punit = expected_partner(index, printed, a["pair_id"], a["partner"])
+        if punit is None or (bstem, punit) in seen:
+            n_self += punit is None
+            continue
+        seen.add((bstem, punit))
+        expected.add((bstem, punit[0]))
+        for k, r in reps.items():
+            if punit == (bstem, printed["variant"]):   # one brand name for both (P03 AC-2 / Ac2): same-name warning
+                hits[k] += any(x.same_name_warning for x in r.medicines if x.medicine.stem == bstem)
+            else:
+                hits[k] += _shown(r, bstem, punit)
+    row.update({f"alert_hits_{k}": v for k, v in hits.items()})
+    row["expected_alerts"], row["expected_self_refs_skipped"] = len(seen), n_self
+
+    raised = {(r.medicine.stem, p.stem) for r in rep.medicines for p in r.partners
+              if p.alert_type == KNOWN and p.kind != "published LASA pair (ISMP)"}
+    row["gt_alerts_raised"], row["gt_alerts_correct"] = len(raised), len(raised & expected)
+    for k in ("before", "after"):
+        r = reps[k]
+        row[f"alerts_{k}"] = sum(len(x.partners) for x in r.medicines)
+        row[f"flagged_{k}"] = len(r.flagged)
+        row[f"any_alert_{k}"] = bool(r.flagged)
+    row["known_alerts_after"] = sum(p.alert_type == KNOWN for x in rep.medicines for p in x.partners)
+    row["possible_alerts_after"] = row["alerts_after"] - row["known_alerts_after"]
 
     d = label.get("disambiguation")
     if d:
-        wstem = next(m["stem"] for m in meds if m["product_name"] == d["written_brand"])
+        printed = next(m for m in meds if m["product_name"] == d["written_brand"])
+        wstem = printed["stem"]
         pid = next((a["pair_id"] for a in label["expected_alerts"] if a["brand"] == d["written_brand"]), None)
-        pstem = next((ps for ps, p in index.known.get(wstem, []) if p == pid), unit_of(d["partner"])[0])
-        r = next((r for r in rep_m.medicines if r.medicine.stem == wstem), None)
-        row["disamb_case"] = True
-        row["disamb_clue"] = d["clue"]
-        if r is None:
-            row["disamb_written_ok"] = row["disamb_swapped_ok"] = False
-            row["disamb_read"] = False
+        pstem = (expected_partner(index, printed, pid, d["partner"]) or unit_of(d["partner"]))[0]
+        r = next((x for x in rep.medicines if x.medicine.stem == wstem), None)
+        row.update(disamb_case=True, disamb_clue=d["clue"], disamb_read=r is not None)
+        if r is None:      # brand not read: both directions count as wrong
+            row["disamb_written"] = row["disamb_swapped"] = "wrong"
         else:
-            co = [x.therapeutic_class for x in rep_m.medicines if x is not r]
+            co = [x.therapeutic_class for x in rep.medicines if x is not r]
             w, p = index.stem_info(wstem), index.stem_info(pstem)
             lw, _ = context_likelihood(w, p, r.medicine.strength, r.medicine.form, co)
             ls, _ = context_likelihood(p, w, r.medicine.strength, r.medicine.form, co)
-            row.update(disamb_read=True, disamb_written_ok=lw > 0.5, disamb_swapped_ok=ls < 0.5,
-                       disamb_lik_written=lw, disamb_lik_swapped=ls)
+            vw, vs = verdict_label(lw), verdict_label(ls)
+            row["disamb_written"] = {"written": "correct", "uncertain": "uncertain"}.get(vw, "wrong")
+            row["disamb_swapped"] = {"partner": "correct", "uncertain": "uncertain"}.get(vs, "wrong")
+            row["disamb_lik_written"], row["disamb_lik_swapped"] = lw, ls
     return row
 
 
 def summarise(df: pd.DataFrame) -> pd.DataFrame:
     def agg(g):
-        lasa, none = g[g.expected_alerts > 0], g[g.expected_alerts == 0]
-        dis = g[g.get("disamb_case", pd.Series(False, index=g.index)).fillna(False).astype(bool)]
-        n_dis = len(dis)
-        ok = (dis.disamb_written_ok.astype(bool).sum() + dis.disamb_swapped_ok.astype(bool).sum()) if n_dis else 0
-        kr = g.known_alerts_raised.sum()
-        return pd.Series({
-            "pages": len(g),
-            "brand_match": g.brand_hits.sum() / g.n_medicines.sum(),
-            "unit_match": g.unit_hits.sum() / g.n_medicines.sum(),
-            "expected_alerts": int(g.expected_alerts.sum()),
-            "alert_recall_model": g.alert_hits_model.sum() / max(g.expected_alerts.sum(), 1),
-            "alert_recall_model_list": g.alert_hits_list.sum() / max(g.expected_alerts.sum(), 1),
-            "known_alert_precision": g.known_alerts_correct.sum() / kr if kr else np.nan,
-            "flagged_per_page_lasa": lasa.flagged_medicines.mean() if len(lasa) else np.nan,
-            "flagged_per_page_none": none.flagged_medicines.mean() if len(none) else np.nan,
-            "serious_pages_lasa": lasa.serious_page.mean() if len(lasa) else np.nan,
-            "serious_pages_none": none.serious_page.mean() if len(none) else np.nan,
-            "disamb_cases": n_dis,
-            "disamb_accuracy": ok / (2 * n_dis) if n_dis else np.nan,
-            "disamb_written_acc": dis.disamb_written_ok.astype(bool).mean() if n_dis else np.nan,
-            "disamb_swapped_acc": dis.disamb_swapped_ok.astype(bool).mean() if n_dis else np.nan,
-        })
+        none = g[g.expected_alerts_label == 0]
+        dis = g[g["disamb_case"].fillna(False).astype(bool)] if "disamb_case" in g else g.iloc[:0]
+        ne = max(g.expected_alerts.sum(), 1)
+        s = {"pages": len(g), "pages_without_gt_lasa": len(none),
+             "brand_match": g.brand_hits.sum() / g.n_medicines.sum(),
+             "unit_match": g.unit_hits.sum() / g.n_medicines.sum(),
+             "expected_alerts": int(g.expected_alerts.sum()),
+             "expected_self_refs_skipped": int(g.expected_self_refs_skipped.sum()),
+             "recall_model_before": g.alert_hits_model_before.sum() / ne,
+             "recall_model_after": g.alert_hits_model_after.sum() / ne,
+             "recall_list_before": g.alert_hits_before.sum() / ne,
+             "recall_list_after": g.alert_hits_after.sum() / ne,
+             "gt_alert_precision": (g.gt_alerts_correct.sum() / g.gt_alerts_raised.sum()
+                                    if g.gt_alerts_raised.sum() else np.nan)}
+        for k in ("before", "after"):
+            s[f"alerts_per_page_{k}"] = g[f"alerts_{k}"].mean()
+            s[f"flagged_meds_per_page_{k}"] = g[f"flagged_{k}"].mean()
+            s[f"no_gt_pages_any_alert_{k}"] = none[f"any_alert_{k}"].mean() if len(none) else np.nan
+        s["known_alerts_per_page_after"] = g.known_alerts_after.mean()
+        s["possible_alerts_per_page_after"] = g.possible_alerts_after.mean()
+        s["disamb_cases"] = len(dis)
+        for side in ("written", "swapped"):
+            for o in OUTCOMES:
+                s[f"disamb_{side}_{o}"] = (dis[f"disamb_{side}"] == o).mean() if len(dis) else np.nan
+        for o in OUTCOMES:
+            s[f"disamb_{o}"] = ((dis.disamb_written == o).sum() + (dis.disamb_swapped == o).sum()) / (2 * len(dis)) \
+                if len(dis) else np.nan
+        return pd.Series(s)
     by = df.groupby(["source", "difficulty"]).apply(agg, include_groups=False).reset_index()
     tot = df.groupby("source").apply(agg, include_groups=False).reset_index().assign(difficulty="all")
     return pd.concat([by, tot]).sort_values(["source", "difficulty"]).reset_index(drop=True)
@@ -153,28 +209,44 @@ def main() -> None:
                 rows.append({"source": eng, **base, **evaluate_page(label, segs, matcher, index)})
     df = pd.DataFrame(rows)
     df.to_csv(paths.RESULTS / "phase5_rx_per_page.csv", index=False)
-    # perfect text on the benchmark subset too, so OCR engines can be compared like for like
     sub = df[(df.source == PERFECT) & df.benchmark].assign(source=PERFECT + ", benchmark 100")
     res = summarise(pd.concat([df, sub], ignore_index=True))
     res.to_csv(paths.RESULTS / "phase5_rx_metrics.csv", index=False)
 
+    cfg = index.cfg
     lines = ["# Phase 5c: prescription checker on synthetic prescriptions", "",
              "Generated by `scripts/phase5_rx_eval.py`. Synthetic printed prescriptions only (real prescriptions "
-             "are reported separately in Phase 6). Strip check not included. Alerts use the Phase 4 audit scorer "
-             "(partners with score >= 0.9, plus brand extensions with different drugs). Metric definitions are in "
-             "the script docstring.", "",
-             "Pages per source: " + ", ".join(f"{s}: {n}" for s, n in res[res.difficulty == 'all'][['source', 'pages']]
-                                             .itertuples(index=False)), ""]
-    for col, title in (("brand_match", "Brand match (stem)"), ("unit_match", "Brand match (stem + variant)"),
-                       ("alert_recall_model", "Known-pair alert recall, model only"),
-                       ("alert_recall_model_list", "Known-pair alert recall, model + published list"),
-                       ("known_alert_precision", "Published-pair alert precision"),
-                       ("flagged_per_page_lasa", "Flagged medicines per page (pages with a known LASA brand)"),
-                       ("flagged_per_page_none", "Flagged medicines per page (pages without; upper bound on false alarms)"),
-                       ("serious_pages_none", "Pages without a known LASA brand that show a Critical/High partner"),
-                       ("disamb_accuracy", "Disambiguation accuracy (written + swapped; always-trust-printed = 0.5)")):
+             "are reported separately in Phase 6). Strip check not included. Metric definitions are in the "
+             "script docstring.", "",
+             f"Alert policy *after* (config/rx_alerts.json): known confusions always shown; possible confusions "
+             f"= model score >= {cfg['model_alert_min']} (or brand extension), tier in {cfg['possible_tiers']}, "
+             f"at most {cfg['max_possible_per_medicine']} per medicine. *Before*: every index partner. Not tuned on "
+             f"these pages; the final app cutoff will be set from the Phase 6 pharmacist ratings.", "",
+             "Pages per source: " + ", ".join(f"{s}: {int(n)}" for s, n in
+                                             res[res.difficulty == "all"][["source", "pages"]].itertuples(index=False)),
+             ""]
+
+    def table(col, title, note=""):
         p = res.pivot(index="source", columns="difficulty", values=col)
-        lines += [f"## {title}", "", p[[c for c in ("clean", "medium", "hard", "all") if c in p]].round(3).to_markdown(), ""]
+        return [f"## {title}", ""] + ([note, ""] if note else []) + \
+            [p[[c for c in ("clean", "medium", "hard", "all") if c in p]].round(3).to_markdown(), ""]
+
+    lines += table("brand_match", "Brand match (stem)")
+    lines += table("unit_match", "Brand match (stem + variant)")
+    lines += table("recall_model_before", "Known-pair alert recall, model only, before (all index partners)")
+    lines += table("recall_model_after", "Known-pair alert recall, model only, after (Critical, max 2)")
+    lines += table("recall_list_after", "Known-pair alert recall with the known-confusion list (after)",
+                   "Lookup, not discovery: the synthetic pages were generated from this same list, so this measures "
+                   "whether the printed brand is read and its listed partner found.")
+    lines += table("gt_alert_precision", "Indian known-pair alert precision")
+    lines += table("alerts_per_page_before", "Partner alerts per page, before")
+    lines += table("alerts_per_page_after", "Partner alerts per page, after")
+    lines += table("no_gt_pages_any_alert_before", "Pages without a known Indian LASA brand that get any alert, before",
+                   "Upper bound on false alarms: these pages may still hold real (ISMP or unlisted) look-alikes.")
+    lines += table("no_gt_pages_any_alert_after", "Pages without a known Indian LASA brand that get any alert, after")
+    lines += table("disamb_correct", "Disambiguation: correct (written + swapped; always-trust-printed = 0.5)")
+    lines += table("disamb_uncertain", "Disambiguation: flagged uncertain (shown as 'Uncertain: both are possible')")
+    lines += table("disamb_wrong", "Disambiguation: wrong")
     (paths.RESULTS / "phase5_rx_metrics.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 

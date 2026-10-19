@@ -1,12 +1,18 @@
 """Phase 5c: precompute the lookup tables the prescription checker (and later the app) uses offline.
 
 Output (data/processed/, gitignored):
-  rx_alert_partners.parquet  per brand: confusable partners with score >= ALERT_MIN (different
+  rx_alert_partners.parquet  per brand: confusable partners with score >= index_min_score (different
                              composition), top MAX_PARTNERS by risk, plus brand-extension partners
                              (other variants of the same stem with different drugs)
   rx_stem_info.parquet       per stem: display name, strengths, coarse forms, class, composition, use
   rx_same_name.json          (stem, variant) units used by different companies for unrelated drugs
-  rx_known_pairs.json        published Indian LASA pairs (both brands in A-Z): stem -> [(partner stem, pair id)]
+  rx_known_pairs.json        'known confusion' pairs at brand-unit level: stem -> [(own variant, partner
+                             stem, partner variant, source id)], so that brand-extension pairs such as
+                             Telma-AM / Telma-H (same stem) are kept; verified Indian
+                             ground-truth pairs (both brands in A-Z; id = pair id) and ISMP pairs whose
+                             both names are A-Z brand stems with different compositions (id = 'ISMP')
+
+Settings: config/rx_alerts.json (index_min_score).
 
 Run:  python scripts/phase5_build_alert_index.py
 """
@@ -19,19 +25,21 @@ import pandas as pd
 
 from dawasafe.models.pairdata import unit_of
 from dawasafe.risk.danger import TIERS, danger_levels, load_config, tiers
-from dawasafe.rx.alerts import ALERT_MIN, MAX_PARTNERS, coarse_form, norm_strength
+from dawasafe.rx.alerts import MAX_PARTNERS, coarse_form, norm_strength
+from dawasafe.rx.alerts import load_config as load_rx_config
 from dawasafe.utils import paths
 
 
 def main() -> None:
     cfg = load_config()
+    index_min = load_rx_config()["index_min_score"]
     sc = json.loads((paths.ROOT / "models" / "phase4_audit_scorers.json").read_text(encoding="utf-8"))
     d = pd.read_parquet(paths.PROCESSED / "audit_pair_scores.parquet",
                         columns=["pair_type", "stem_id_a", "stem_id_b", "variant_a", "variant_b", "relation",
                                  "either_high_alert", "p_main"])
     rel = d.relation.astype(str).to_numpy()
     ext = (d.pair_type.astype(str) == "extension").to_numpy()
-    keep = (rel != "same_composition") & (ext | (d.p_main.to_numpy() >= ALERT_MIN))
+    keep = (rel != "same_composition") & (ext | (d.p_main.to_numpy() >= index_min))
     d = d[keep].reset_index(drop=True)
     rel = d.relation.astype(str).to_numpy()
     danger = danger_levels(rel, d.either_high_alert.to_numpy(), cfg)
@@ -98,15 +106,28 @@ def main() -> None:
     for r in t[t.use_kaggle_tasks.astype(bool)].itertuples(index=False):
         if not (isinstance(r.kaggle_name_a, str) and isinstance(r.kaggle_name_b, str)):
             continue
-        sa, sb = unit_of(r.kaggle_name_a)[0], unit_of(r.kaggle_name_b)[0]
-        known.setdefault(sa, []).append((sb, r.pair_id))
-        known.setdefault(sb, []).append((sa, r.pair_id))
+        (sa, va), (sb, vb) = unit_of(r.kaggle_name_a), unit_of(r.kaggle_name_b)
+        known.setdefault(sa, []).append((va, sb, vb, r.pair_id))
+        known.setdefault(sb, []).append((vb, sa, va, r.pair_id))
+    n_gt = len(known)
+    # ISMP pairs whose both names are A-Z brand stems, kept only if the Indian products differ in composition
+    comp = info.set_index("stem").composition
+    ismp = pd.read_csv(paths.GROUND_TRUTH / "ismp_confused_pairs.csv")
+    n_ismp = 0
+    for a, b in zip(ismp.name_a, ismp.name_b):
+        if a == b or a not in comp.index or b not in comp.index or not comp[a] or comp[a] == comp[b]:
+            continue
+        n_ismp += 1
+        if not any(e[1] == b for e in known.get(a, [])):
+            known.setdefault(a, []).append(("", b, "", "ISMP"))
+            known.setdefault(b, []).append(("", a, "", "ISMP"))
     (paths.PROCESSED / "rx_known_pairs.json").write_text(json.dumps(known), encoding="utf-8")
 
     per = both.groupby(["stem", "variant"]).size()
     print(f"partner rows {len(both):,} for {len(per):,} brand units "
           f"(median {per.median():.0f} partners); tiers: {both.tier.value_counts().reindex(TIERS).fillna(0).astype(int).to_dict()}")
-    print(f"stem info {len(info):,}; same-name units {len(same):,}; known-pair stems {len(known)}")
+    print(f"stem info {len(info):,}; same-name units {len(same):,}; known-pair stems {len(known)} "
+          f"({n_gt} from the Indian ground truth; {n_ismp} ISMP pairs added)")
 
 
 if __name__ == "__main__":

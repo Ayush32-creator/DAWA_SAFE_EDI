@@ -2,10 +2,10 @@
 
 Steps for one prescription:
 1. ``BrandMatcher.match_segments`` finds the medicine lines and their catalogue brands.
-2. For each matched medicine, ``AlertIndex.alerts_for`` lists confusable partners
-   (Phase 4 scores >= ALERT_MIN, brand extensions, and optionally the published Indian
-   LASA pairs), with danger tier and a context likelihood. The co-prescribed classes
-   are the therapeutic classes of the *other* matched medicines on the page.
+2. For each matched medicine, ``AlertIndex.alerts_for`` lists "known confusion" partners
+   (published pairs) and "possible confusion" partners (model; Critical tier, at most 2,
+   see config/rx_alerts.json), each with danger tier and a context likelihood. The
+   co-prescribed classes are the therapeutic classes of the *other* matched medicines.
 3. A same-name warning is added when the brand name is used for unrelated drugs.
 
 The strip check (prescription vs received strip) is not part of this module yet.
@@ -46,21 +46,22 @@ class PrescriptionReport:
 
 
 def check_prescription(segments: list[dict], matcher: BrandMatcher, index: AlertIndex,
-                       use_known: bool = True) -> PrescriptionReport:
+                       use_known: bool = True, policy: str = "tiered") -> PrescriptionReport:
     """Run matching and alerts on OCR ``segments`` ([{'text': ..., 'box': ...}]).
 
     ``use_known=False`` keeps only model-based partners (Phase 4 scores and brand
-    extensions), without the published Indian LASA pair list; the evaluation reports both.
+    extensions), without the known-confusion pairs; ``policy="all"`` shows every index partner
+    (the policy before the known/possible split). The evaluation reports these settings.
     """
-    return _report(matcher.match_segments(segments), index, use_known)
+    return _report(matcher.match_segments(segments), index, use_known, policy)
 
 
-def _report(found: list[MatchedMedicine], index: AlertIndex, use_known: bool) -> PrescriptionReport:
+def _report(found: list[MatchedMedicine], index: AlertIndex, use_known: bool, policy: str = "tiered") -> PrescriptionReport:
     infos = [index.stem_info(m.stem) for m in found]
     out = []
     for i, (m, info) in enumerate(zip(found, infos)):
         co = [inf["class"] for j, inf in enumerate(infos) if j != i]
-        partners = index.alerts_for(m.stem, m.variant, m.strength, m.form, co, use_known=use_known)
+        partners = index.alerts_for(m.stem, m.variant, m.strength, m.form, co, use_known=use_known, policy=policy)
         out.append(MedicineReport(medicine=m, display=info["display"], composition=info["composition"],
                                   therapeutic_class=info["class"], use=info["use"], partners=partners,
                                   same_name_warning=(m.stem, m.variant) in index.same_name))

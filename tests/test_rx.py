@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from dawasafe.rx.alerts import AlertIndex, coarse_form, context_likelihood, norm_strength
+from dawasafe.rx.alerts import KNOWN, POSSIBLE, AlertIndex, coarse_form, context_likelihood, norm_strength, verdict
 from dawasafe.rx.degrade import degrade
 from dawasafe.rx.match import BrandMatcher, name_part
 from dawasafe.rx.pipeline import check_prescription, check_typed
@@ -82,7 +82,8 @@ def _index():
          "strengths": "40mg", "forms": "tablet", "primary_use": "acidity"},
         {"stem": "ac2", "display": "Ac2", "composition": "aceclofenac", "therapeutic_class": "PAIN",
          "strengths": "", "forms": "tablet", "primary_use": ""}])
-    return AlertIndex(partners, info, same_name={("ac2", "")}, known={"pan": [("gemcal", "X01")]})
+    cfg = {"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2}
+    return AlertIndex(partners, info, same_name={("ac2", "")}, known={"pan": [("", "gemcal", "", "X01")]}, cfg=cfg)
 
 
 def test_context_strength_clue_points_both_ways():
@@ -109,3 +110,46 @@ def test_pipeline_alerts_same_name_and_disclaimer():
 def test_typed_names_do_not_invent_a_form():
     rep = check_typed(["Olvance"], _matcher(), _index())
     assert rep.medicines[0].medicine.stem == "olvance" and rep.medicines[0].medicine.form == ""
+
+
+def _index_many():
+    """olvance with 4 model partners (3 Critical, 1 High) and one known pair that is also a model partner."""
+    rows = [("oleanz", 0.99, "Critical"), ("olvanz", 0.97, "Critical"), ("olvan", 0.95, "Critical"),
+            ("olance", 0.96, "High")]
+    partners = pd.DataFrame([{"stem": "olvance", "variant": "", "partner": s, "partner_variant": "",
+                              "partner_display": s.title(), "partner_composition": "x", "partner_class": "NEURO",
+                              "confusability": c, "tier": tier, "kind": "similar name"} for s, c, tier in rows])
+    info = pd.DataFrame([{"stem": "olvance", "display": "Olvance", "composition": "olmesartan",
+                          "therapeutic_class": "CARDIAC", "strengths": "20mg", "forms": "tablet", "primary_use": ""}])
+    cfg = {"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2}
+    return AlertIndex(partners, info, set(), known={"olvance": [("", "olvan", "", "H09")]}, cfg=cfg)
+
+
+def test_tiered_policy_known_first_then_at_most_two_critical():
+    idx = _index_many()
+    after = idx.alerts_for("olvance", "", "", "", [], policy="tiered")
+    assert [(p.stem, p.alert_type) for p in after] == [("olvan", KNOWN), ("oleanz", POSSIBLE), ("olvanz", POSSIBLE)]
+    before = idx.alerts_for("olvance", "", "", "", [], policy="all")
+    assert {p.stem for p in before} == {"olvan", "oleanz", "olvanz", "olance"}
+    assert idx.alerts_for("olvance", "", "", "", [], use_known=False)[0].stem == "oleanz"
+
+
+def test_alert_wording_and_uncertain_ties():
+    p = _index_many().alerts_for("olvance", "", "", "", [])
+    assert p[0].message("Olvance").startswith("Known confusion") and "confirm with your doctor or pharmacist" in p[0].message("Olvance")
+    assert p[1].message("Olvance").startswith("Possible confusion") and "model estimate" in p[1].message("Olvance")
+    assert verdict(0.5).startswith("Uncertain: both are possible, confirm with your pharmacist")
+    for x in p:
+        text = x.message("Olvance").lower() + verdict(x.likelihood_written).lower()
+        assert not any(w in text for w in ("switch", "stop taking", "substitute"))
+
+
+def test_known_pair_inside_one_stem_shows_the_other_variant():
+    info = pd.DataFrame([{"stem": "telma", "display": "Telma", "composition": "telmisartan",
+                          "therapeutic_class": "CARDIAC", "strengths": "", "forms": "tablet", "primary_use": ""}])
+    idx = AlertIndex(pd.DataFrame(columns=["stem", "variant", "partner", "partner_variant", "partner_display",
+                                           "partner_composition", "partner_class", "confusability", "tier", "kind"]),
+                     info, set(), known={"telma": [("am", "telma", "h", "H58"), ("h", "telma", "am", "H58")]},
+                     cfg={"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2})
+    assert [(p.variant, p.alert_type) for p in idx.alerts_for("telma", "am", "", "", [])] == [("h", KNOWN)]
+    assert {p.variant for p in idx.alerts_for("telma", "am h", "", "", [])} == {"h", "am"}
