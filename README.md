@@ -34,6 +34,7 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | 2. Cleaning and candidate pairs | `python scripts/phase2_run_all.py` (about 35 min on CPU, < 1.5 GB RAM) |
 | 3. Similarity features | `python scripts/phase3_run_all.py` (about 5 min on CPU) |
 | 4. Model, danger scoring and market audit | `python scripts/phase4_run_all.py` |
+| 5. Prescription pipeline (synthetic) | run the Phase 5 steps below in order |
 
 Phase 1 runs these steps in order (each can also be run on its own):
 
@@ -82,6 +83,19 @@ Phase 4 steps:
 | `phase4_audit.py` | market audit and same-name table: `results/audit_report.md`, `rq1_*.csv`, `rq4_*.csv` |
 
 Danger weights and risk tiers are in `config/danger.json`.
+
+Phase 5 steps (synthetic printed prescriptions; strip check not yet included):
+
+| Script | Output |
+|---|---|
+| `phase5_generate.py` | 1000 synthetic prescriptions + JSON labels in `data/prescriptions/synthetic/`, `results/phase5_synthetic_summary.md` |
+| `phase5_ocr_run.py --engine tesseract` / `--engine easyocr` | OCR of the 100-image benchmark in `data/prescriptions/ocr/<engine>/` (resumable) |
+| `.venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py [--limit 10]` | PaddleOCR (separate Python 3.12 environment); `--limit` bounds memory per process |
+| `phase5_ocr_eval.py` | `results/phase5_ocr_comparison.md` (engine comparison) |
+| `phase5_build_alert_index.py` | offline alert tables `data/processed/rx_*` |
+| `phase5_rx_eval.py` | `results/phase5_rx_metrics.md` (alerts before/after, recall, disambiguation) |
+
+Alert policy (known vs possible confusion, model cutoff) is in `config/rx_alerts.json`. Summary: `results/phase5_summary.md`.
 
 On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
 

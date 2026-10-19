@@ -5,9 +5,13 @@ CPU settings: PP-OCRv5 mobile detection/recognition models (the default medium m
 ~80 s per image on this laptop), MKL-DNN off (PaddlePaddle 3.3 oneDNN error on this CPU).
 Output format is the same as scripts/phase5_ocr_run.py.
 
-Run:  .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py
+Run:  .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py [--limit N]
+      --limit N: process at most N not-yet-done images, then exit (to bound memory on a low-RAM
+      laptop, call it repeatedly; done images are skipped). Images are processed one at a time.
 """
+import gc
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -18,7 +22,7 @@ SYN = ROOT / "data" / "prescriptions" / "synthetic"
 OCR_DIR = ROOT / "data" / "prescriptions" / "ocr"
 
 
-def main():
+def main(limit: int | None = None):
     ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
     ocr = PaddleOCR(use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False,
                     lang="en", device="cpu", enable_mkldnn=False,
@@ -26,10 +30,9 @@ def main():
                     text_recognition_model_name="en_PP-OCRv5_mobile_rec")
     out = OCR_DIR / "paddleocr"
     out.mkdir(parents=True, exist_ok=True)
-    for k, rid in enumerate(ids, start=1):
+    todo = [rid for rid in ids if not (out / f"{rid}.json").exists()]
+    for k, rid in enumerate(todo[:limit] if limit else todo, start=1):
         f = out / f"{rid}.json"
-        if f.exists():
-            continue
         t = time.time()
         r = ocr.predict(str(SYN / f"{rid}.jpg"))[0]
         segs = []
@@ -38,9 +41,10 @@ def main():
             segs.append({"text": text, "box": [int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))],
                          "conf": float(conf)})
         f.write_text(json.dumps({"segments": segs, "seconds": time.time() - t}, ensure_ascii=False), encoding="utf-8")
-        if k % 10 == 0:
-            print(f"paddleocr: {k}/{len(ids)}", flush=True)
+        del r, segs
+        gc.collect()
+        print(f"paddleocr: {rid} done ({len(ids) - len(todo) + k}/{len(ids)})", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    main(int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None)
