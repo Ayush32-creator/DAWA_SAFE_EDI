@@ -10,7 +10,9 @@
 3. The stem is looked up in the catalogue: exact match first, then the closest
    stem by rapidfuzz ratio (>= MATCH_MIN, same first letter). OCR errors such as
    'Olvanee' -> 'olvance' are fixed here; the match score is kept so that
-   low-confidence matches can be shown as such.
+   low-confidence matches can be shown as such. Before the fuzzy step, a stem
+   written together with its suffix ("PanD") is split when the matcher knows the
+   brand's suffixes (``unit_variants``) and the end of the word is one of them.
 
 Returns one MatchedMedicine per accepted line. Matching only identifies what is
 printed; LASA alerts are added in dawasafe.rx.alerts.
@@ -73,8 +75,11 @@ def _form_word(tok: str) -> str:
 class BrandMatcher:
     """Stem index over the catalogue (stems.parquet order)."""
 
-    def __init__(self, stems: list[str]):
+    def __init__(self, stems: list[str], unit_variants: dict[str, set[str]] | None = None):
+        """``unit_variants``: stem -> first suffix words of its catalogue units ({'pan': {'d', 'l', ...}}),
+        used to split "PanD" into Pan + D; without it, only exact and fuzzy stem matching are used."""
         self.stems = list(map(str, stems))
+        self.unit_variants = unit_variants or {}
         self.index = {s: i for i, s in enumerate(self.stems)}
         self.by_first = pd.Series(np.arange(len(self.stems))).groupby([s[:1] for s in self.stems]).apply(list).to_dict()
 
@@ -92,6 +97,14 @@ class BrandMatcher:
             return (rest, form) if rest else None
         if _STRENGTH.search(s):
             return s, ""
+        return None
+
+    def split_suffix(self, stem: str) -> tuple[str, str] | None:
+        """('pan', 'd') for 'pand' if 'pan' is a stem with a unit whose suffix starts with 'd'."""
+        for k in range(len(stem) - 1, 1, -1):
+            head, tail = stem[:k], stem[k:]
+            if head in self.index and tail in self.unit_variants.get(head, ()):
+                return head, tail
         return None
 
     def match_stem(self, stem: str) -> tuple[str, float]:
@@ -114,6 +127,8 @@ class BrandMatcher:
                 continue
             rest, form = c
             p = parse_name(name_part(rest))
+            if p["stem"] not in self.index and not p["variant"] and (sp := self.split_suffix(p["stem"])):
+                p["stem"], p["variant"] = sp
             stem, score = self.match_stem(p["stem"])
             if not stem:
                 continue

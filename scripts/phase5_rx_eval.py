@@ -192,8 +192,8 @@ def summarise(df: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
-    matcher = BrandMatcher(stems)
     index = load_alert_index(paths.PROCESSED)
+    matcher = BrandMatcher(stems, index.unit_suffixes())
     ids = sorted(pd.read_csv(SYN / "manifest.csv").rx_id)
     bench = set((OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split())
     rows = []

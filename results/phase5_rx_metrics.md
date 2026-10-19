@@ -11,7 +11,7 @@ Pages per source: easyocr: 100, paddleocr: 100, perfect text (no OCR): 1000, per
 | source                               |   clean |   medium |   hard |   all |
 |:-------------------------------------|--------:|---------:|-------:|------:|
 | easyocr                              |   0.816 |    0.752 |  0.154 | 0.568 |
-| paddleocr                            |   1     |    1     |  0.973 | 0.991 |
+| paddleocr                            |   1     |    1     |  0.98  | 0.993 |
 | perfect text (no OCR)                |   1     |    1     |  1     | 1     |
 | perfect text (no OCR), benchmark 100 |   1     |    1     |  1     | 1     |
 | tesseract                            |   1     |    0.959 |  0.101 | 0.678 |
@@ -20,11 +20,11 @@ Pages per source: easyocr: 100, paddleocr: 100, perfect text (no OCR): 1000, per
 
 | source                               |   clean |   medium |   hard |   all |
 |:-------------------------------------|--------:|---------:|-------:|------:|
-| easyocr                              |   0.759 |    0.697 |  0.121 | 0.52  |
-| paddleocr                            |   1     |    1     |  0.94  | 0.979 |
+| easyocr                              |   0.759 |    0.697 |  0.128 | 0.522 |
+| paddleocr                            |   1     |    1     |  0.946 | 0.982 |
 | perfect text (no OCR)                |   1     |    1     |  1     | 1     |
 | perfect text (no OCR), benchmark 100 |   1     |    1     |  1     | 1     |
-| tesseract                            |   0.95  |    0.938 |  0.081 | 0.648 |
+| tesseract                            |   0.957 |    0.938 |  0.081 | 0.651 |
 
 ## Known-pair alert recall, model only, before (all index partners)
 
@@ -73,7 +73,7 @@ Lookup, not discovery: the synthetic pages were generated from this same list, s
 | source                               |   clean |   medium |   hard |    all |
 |:-------------------------------------|--------:|---------:|-------:|-------:|
 | easyocr                              |  10.529 |   10.424 |  1.97  |  7.67  |
-| paddleocr                            |  12.559 |   12.818 | 10.545 | 11.98  |
+| paddleocr                            |  12.559 |   12.818 | 10.818 | 12.07  |
 | perfect text (no OCR)                |  13.362 |   13.535 | 12.42  | 13.106 |
 | perfect text (no OCR), benchmark 100 |  12.559 |   12.818 | 10.879 | 12.09  |
 | tesseract                            |  12.382 |   12.364 |  1     |  8.62  |

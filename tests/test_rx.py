@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from dawasafe.rx.alerts import KNOWN, POSSIBLE, AlertIndex, coarse_form, context_likelihood, norm_strength, verdict
+from dawasafe.rx.alerts import EXTENSION, KNOWN, POSSIBLE, AlertIndex, coarse_form, context_likelihood, norm_strength, verdict
 from dawasafe.rx.degrade import degrade
 from dawasafe.rx.match import BrandMatcher, name_part
 from dawasafe.rx.pipeline import check_prescription, check_typed
@@ -170,3 +170,80 @@ def test_unit_info_uses_variant_composition():
     assert idx.unit_info("telma", "zz")["composition"] == "telmisartan"      # unknown variant: stem fallback
     p = idx.alerts_for("telma", "am", "", "", [])[0]
     assert (p.display, p.composition) == ("Telma H", "hydrochlorothiazide + telmisartan")
+
+
+# ---- variant resolution and brand-extension alerts (app revision 2026-10-20) ----
+
+def _ext_index():
+    """Pan / Telma / Augmentin / Dolo units as in the A-Z catalogue (Pan-D is listed as 'Pan-D Capsule PR')."""
+    units = pd.DataFrame([
+        ("pan", "", "pantoprazole", 4), ("pan", "d pr", "domperidone + pantoprazole", 1),
+        ("pan", "l sr", "levosulpiride + pantoprazole", 1), ("pan", "md", "pantoprazole", 1),
+        ("pan", "hd sr", "domperidone + pantoprazole", 1),
+        ("telma", "", "telmisartan", 5), ("telma", "am", "amlodipine + telmisartan", 3),
+        ("telma", "h", "hydrochlorothiazide + telmisartan", 4),
+        ("augmentin", "", "amoxicillin + clavulanic acid", 4), ("augmentin", "duo", "amoxicillin + clavulanic acid", 3),
+        ("dolo", "", "paracetamol", 9), ("dolo", "t", "paracetamol + tramadol", 1)],
+        columns=["stem", "variant", "composition", "n_products"]).assign(therapeutic_class="X", primary_use="")
+    info = pd.DataFrame([{"stem": s, "display": s.title(), "composition": c, "therapeutic_class": "X",
+                          "strengths": "", "forms": "tablet", "primary_use": ""}
+                         for s, c in [("pan", "pantoprazole"), ("telma", "telmisartan"),
+                                      ("augmentin", "amoxicillin + clavulanic acid"), ("dolo", "paracetamol")]])
+    cols = ["stem", "variant", "partner", "partner_variant", "partner_display", "partner_composition",
+            "partner_class", "confusability", "tier", "kind"]
+    cfg = {"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2,
+           "max_extension_siblings": 3}
+    return AlertIndex(pd.DataFrame(columns=cols), info, set(), known={}, cfg=cfg, units=units)
+
+
+def _check(name):
+    idx = _ext_index()
+    m = BrandMatcher(["pan", "panda", "telma", "augmentin", "dolo"], idx.unit_suffixes())
+    return check_typed([name], m, idx, extensions=True).medicines[0]
+
+
+def test_variant_kept_for_all_written_forms_of_pan_d():
+    for t in ["Pan D", "Pan-D", "PAN-D", "PanD", "Tab. Pan D 40", "Pan D capsule", "Pan D PR"]:
+        r = _check(t)
+        assert (r.medicine.stem, r.medicine.variant) == ("pan", "d pr"), t
+        assert r.composition == "domperidone + pantoprazole", t
+    assert _check("Pan D capsule").medicine.form == "capsule"
+
+
+def test_composition_is_that_of_the_exact_unit():
+    assert _check("Pan 40").composition == "pantoprazole"
+    assert _check("Telma AM").composition == "amlodipine + telmisartan"
+    assert _check("Telma H").composition == "hydrochlorothiazide + telmisartan"
+    r = _check("Augmentin 625 Duo")
+    assert (r.medicine.variant, r.medicine.strength, r.composition) == ("duo", "625", "amoxicillin + clavulanic acid")
+    r = _check("Dolo 650")
+    assert (r.medicine.variant, r.medicine.strength, r.composition) == ("", "650", "paracetamol")
+
+
+def test_unknown_variant_is_reported_not_guessed():
+    r = _check("Pan Q")
+    assert r.variant_status == "not found" and r.composition == ""
+    assert r.not_found_note.startswith("Pan Q not found exactly") and "closest:" in r.not_found_note
+
+
+def test_brand_extension_alerts_both_directions():
+    pan_d = _check("Pan D")
+    ext = [p for p in pan_d.partners if p.alert_type == EXTENSION]
+    assert ext[0].display == "Pan" and ext[0].composition == "pantoprazole"
+    assert "The letters after the name change the medicine" in ext[0].message("Pan D")
+    assert "confirm with your doctor or pharmacist" in ext[0].message("Pan D")
+    pan = _check("Pan")                       # Pan alone shows its relatives with other drugs
+    shown = [p.variant for p in pan.partners if p.alert_type == EXTENSION]
+    assert shown[0] == "d pr" and "l sr" in shown
+    assert "md" not in shown                  # same composition as Pan: not an extension alert
+    assert len({p.composition for p in pan.partners}) == len(pan.partners)   # one per composition
+
+
+def test_no_extension_alert_when_siblings_share_the_composition():
+    assert not [p for p in _check("Augmentin 625 Duo").partners if p.alert_type == EXTENSION]
+    assert [p.variant for p in _check("Dolo 650").partners] == ["t"]
+
+
+def test_extensions_off_by_default_for_the_phase5_policies():
+    idx = _ext_index()
+    assert idx.alerts_for("pan", "d pr", "", "", []) == []

@@ -9,7 +9,7 @@ import streamlit as st
 import loaders
 from dawasafe.models.explain import contributions_and_reasons
 from dawasafe.models.pairdata import unit_features
-from dawasafe.rx.alerts import DISCLAIMER, KNOWN
+from dawasafe.rx.alerts import DISCLAIMER, EXTENSION, KNOWN
 from dawasafe.rx.match import name_part
 from dawasafe.rx.ocr import ENGINES
 from dawasafe.rx.pipeline import check_prescription, check_typed
@@ -72,7 +72,7 @@ def show_partner(med, p, why: list[str]) -> None:
         body.append("Clues: " + " ".join(reasons))
     if why:
         body.append("Why the names are similar: " + " ".join(why))
-    (st.error if p.alert_type == KNOWN else st.info)(head + "\n\n" + "\n\n".join(body))
+    {KNOWN: st.error, EXTENSION: st.warning}.get(p.alert_type, st.info)(head + "\n\n" + "\n\n".join(body))
 
 
 def render(engines: list[str], engine: str) -> None:
@@ -97,14 +97,14 @@ def render(engines: list[str], engine: str) -> None:
                 st.session_state["rx_segments"], st.session_state["rx_engine_used"] = segments, used
         segments = st.session_state.get("rx_segments", []) if up is not None else []
         if segments:
-            report = check_prescription(segments, loaders.matcher(), loaders.alert_index())
+            report = check_prescription(segments, loaders.matcher(), loaders.alert_index(), extensions=True)
     else:
         text = st.text_area("One medicine per line (e.g. 'Olvance 20mg', 'Tab. Pan D')", height=140)
         if st.button("Check names", type="primary") and text.strip():
             st.session_state["rx_typed"] = text
         typed = st.session_state.get("rx_typed", "")
         if typed:
-            report = check_typed(typed.splitlines(), loaders.matcher(), loaders.alert_index())
+            report = check_typed(typed.splitlines(), loaders.matcher(), loaders.alert_index(), extensions=True)
 
     if report is None:
         return
@@ -127,6 +127,8 @@ def render(engines: list[str], engine: str) -> None:
         with st.expander(title, expanded=r.flagged):
             st.markdown(f"**Contains:** {r.composition or 'not listed'}  \n**Class:** {r.therapeutic_class or 'not listed'}"
                         + (f"  \n**Used for:** {r.use}" if r.use else ""))
+            if r.not_found_note:
+                st.warning(r.not_found_note + " Please check the exact name on the strip with your pharmacist.")
             if m.score < 100:
                 st.caption(f"Printed text '{m.text}' was read as {r.display} (match score {m.score:.0f}/100). "
                            "Please check the name on the prescription.")

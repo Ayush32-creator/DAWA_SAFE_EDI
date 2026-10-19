@@ -79,3 +79,29 @@ def test_reasons_for_brand_extension_and_cross_brand():
     assert ext[-1].startswith("Same brand:") and not any("Handwriting" in r for r in ext)
     cross = reasons("itrogesic", "durogesic", contrib, pd.Series({"hw": 0.78, "same_stem": 0, "suffix_extension": 0}))
     assert any("end with 'rogesic'" in r for r in cross) and not any(r.startswith("Same brand") for r in cross)
+
+
+def test_real_catalogue_variants_and_extension_alerts():
+    """A1/A2 on the exported catalogue: the exact unit's composition, brand-extension alerts both ways."""
+    import pandas as pd
+
+    from dawasafe.rx.alerts import EXTENSION, load_alert_index
+    from dawasafe.rx.match import BrandMatcher
+    from dawasafe.rx.pipeline import check_typed
+    art = ROOT / "app" / "artifacts"
+    idx = load_alert_index(art)
+    m = BrandMatcher(pd.read_parquet(art / "rx_stem_info.parquet").stem.astype(str).tolist(), idx.unit_suffixes())
+
+    def one(name):
+        return check_typed([name], m, idx, extensions=True).medicines[0]
+    for t in ["Pan D", "Pan-D", "PAN-D", "PanD", "Tab. Pan D 40", "Pan D capsule"]:
+        r = one(t)
+        assert (r.medicine.stem, r.composition) == ("pan", "domperidone + pantoprazole"), t
+        assert any(p.alert_type == EXTENSION and p.display == "Pan" for p in r.partners), t
+    assert one("Pan 40").composition == "pantoprazole"
+    assert any(p.alert_type == EXTENSION and p.variant == "d pr" for p in one("Pan").partners)
+    assert one("Telma AM").composition == "amlodipine + telmisartan"
+    assert one("Telma H").composition == "hydrochlorothiazide + telmisartan"
+    aug = one("Augmentin 625 Duo")
+    assert aug.medicine.variant == "duo" and not [p for p in aug.partners if p.alert_type == EXTENSION]
+    assert one("Dolo 650").composition == "paracetamol"

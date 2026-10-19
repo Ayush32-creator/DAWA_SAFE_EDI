@@ -22,7 +22,7 @@ Synthetic set: 1000 prescriptions (334 clean / 333 medium / 333 hard; 6 template
 
 | Engine | Brand match (clean / medium / hard / all) | Stem + variant (all) | Char. accuracy (all) | False matches per page | Seconds per image |
 |---|---|---|---|---|---|
-| **PaddleOCR 3.7** (PP-OCRv5 mobile) | 1.00 / 1.00 / 0.97 / **0.99** | 0.98 | 0.997 | 0.00 | 20.4 |
+| **PaddleOCR 3.7** (PP-OCRv5 mobile) | 1.00 / 1.00 / 0.98 / **0.99** | 0.98 | 0.997 | 0.00 | 20.4 |
 | Tesseract 5.4 | 1.00 / 0.96 / 0.09 / 0.68 | 0.65 | 0.72 | 0.03 | 1.0 |
 | EasyOCR 1.7.2 | 0.80 / 0.75 / 0.16 / 0.57 | 0.53 | 0.72 | 0.09 | 41.0 |
 
@@ -30,6 +30,7 @@ Synthetic set: 1000 prescriptions (334 clean / 333 medium / 333 hard; 6 template
 - **Hard images are reported as they are.** Tesseract and EasyOCR fail on them, PaddleOCR does not. We will compare them against real prescriptions in Phase 6 to see whether the synthetic "hard" level matches real phone photos.
 - Memory: the first PaddleOCR run was stopped by the system at 58/100 images because the laptop ran low on memory. The remaining 42 were run alone, in separate processes of 10 images each, and completed. All three engines cover the same 100 pages.
 - Bug fixed before the final run: the pattern that trims dosing and price columns from a medicine line had literal backspace characters in place of its `\b` word boundaries. With the fix, Tesseract stem + variant accuracy on clean pages rose from 0.66 to 0.96. "Nasal Spray <brand>" lines are now also read.
+- Re-run 2026-10-20 after the app revision fixed variant matching (a printed suffix is now matched to the catalogue unit ignoring release codes, "Pan D" -> "Pan-D Capsule PR", and "PanD" written without a space is split into Pan + D instead of being fuzzy-matched to another brand). Effect on these tables: PaddleOCR brand match on hard pages 0.973 -> 0.980 (all 0.991 -> 0.993; stem + variant 0.979 -> 0.982), Tesseract stem + variant 0.648 -> 0.651, EasyOCR 0.520 -> 0.522. Under the old "before" policy, PaddleOCR hard pages get slightly more partner alerts per page (10.55 -> 10.82) because more medicines are matched; no figure under the current (after) policy and no recall, precision or false-alarm figure in section 3 changed. Full tables: `results/phase5_rx_metrics.md`.
 
 ## 3. Alerts (5c)
 

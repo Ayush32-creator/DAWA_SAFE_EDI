@@ -1,6 +1,6 @@
 """LASA alerts and context for a checked prescription (Phase 5c).
 
-Two alert types for every matched medicine (team decision 2026-10-18):
+Three alert types for every matched medicine (team decisions 2026-10-18 and 2026-10-20):
 - **Known confusion**: the brand and partner form a published pair, from the verified
   Indian ground truth (both brands in A-Z) or the ISMP list (both names A-Z brands with
   different compositions). Always shown, prominently.
@@ -8,11 +8,18 @@ Two alert types for every matched medicine (team decision 2026-10-18):
   (>= ``model_alert_min``) and brand extensions with different drugs, kept only if their
   tier is in ``possible_tiers`` (Critical), at most ``max_possible_per_medicine`` by risk,
   with softer wording.
+- **Brand extension**: other products sold under the same brand name with a different suffix
+  *and* different ingredients (Pan vs Pan-D); up to ``max_extension_siblings``, the most
+  common first. Siblings that differ only in strength or pack are not shown.
 The policy lives in config/rx_alerts.json and is not tuned on the synthetic test pages.
 ``policy="all"`` returns every partner in the index (the policy before this split), for
 the before/after comparison.
 
 Other outputs:
+- variant resolution (``resolve_variant``): a printed suffix is matched to the catalogue unit
+  ignoring release-type codes ("Pan D" -> catalogue "Pan-D Capsule PR", variant "d pr"); if
+  no unit matches, the brand is reported as not found exactly, with the closest units, and no
+  composition is guessed;
 - same-name warning: the brand name is used by different companies for unrelated drugs;
 - context: for each partner, how likely the *written* brand was intended, from strength,
   dosage form and co-prescribed classes (``context_likelihood``); a tie (exactly 0.5) is
@@ -30,7 +37,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pandas as pd
+from rapidfuzz import fuzz
 
+from dawasafe.data.brand_parser import RELEASE_SUFFIXES
 from dawasafe.utils import paths
 
 CONFIG = paths.ROOT / "config" / "rx_alerts.json"
@@ -38,7 +47,8 @@ MAX_PARTNERS = 5           # partners per brand kept in the precomputed index
 DISCLAIMER = ("Decision support only, not medical advice. A flagged name is a possible mix-up, not an error. "
               "Please confirm with your doctor or pharmacist before taking or dispensing the medicine; do not "
               "stop or change any medicine on your own.")
-KNOWN, POSSIBLE = "known confusion", "possible confusion"
+KNOWN, POSSIBLE, EXTENSION = "known confusion", "possible confusion", "brand extension"
+EXACT, RESOLVED, NOT_FOUND = "exact", "resolved", "not found"
 
 # context weights (log-odds); fixed heuristics, documented, not tuned on any test set
 PRIOR_WRITTEN = 1.0        # the printed name is the best single clue
@@ -80,7 +90,8 @@ class Partner:
     confusability: float
     tier: str
     kind: str                  # 'similar name' | 'brand extension' | 'published LASA pair (<id>)'
-    alert_type: str = POSSIBLE  # KNOWN | POSSIBLE
+    alert_type: str = POSSIBLE  # KNOWN | POSSIBLE | EXTENSION
+    use: str = ""
     likelihood_written: float = math.nan
     reasons: list = field(default_factory=list)
 
@@ -90,6 +101,10 @@ class Partner:
 
     def message(self, written: str) -> str:
         """Plain-language alert text (decision support wording)."""
+        if self.alert_type == EXTENSION:
+            return (f"{written} has a similar-named product {self.display} ({self.composition}). The letters after "
+                    f"the name change the medicine. Check that the suffix on your strip matches your "
+                    f"prescription, and confirm with your doctor or pharmacist if it does not.")
         if self.alert_type == KNOWN:
             return (f"Known confusion: {written} and {self.display} are a published look-alike/sound-alike pair "
                     f"and differ in what they contain. Please confirm with your doctor or pharmacist which one "
@@ -164,17 +179,100 @@ class AlertIndex:
         self.known = known or {}           # stem -> [(own variant, partner stem, partner variant, id)]
         self.cfg = cfg or load_config()
         # brand-unit level composition/class (Telma AM vs Telma H); optional, falls back to the stem
-        self.units = units.set_index(["stem", "variant"]) if units is not None else None
+        self.units = units.set_index(["stem", "variant"]).sort_index() if units is not None else None
+        self.unit_stems = set(units["stem"]) if units is not None else set()
 
     def unit_info(self, stem: str, variant: str = "") -> dict:
-        """Like ``stem_info``, with display, composition and class of the brand unit (stem + variant)."""
+        """Like ``stem_info``, with display, composition, class and use of the brand unit (stem + variant).
+
+        Without a unit table (older index files) a variant falls back to the stem's values.
+        """
         d = self.stem_info(stem)
         if variant:
             d["display"] = f"{d['display']} {variant.upper()}"
-            if self.units is not None and (stem, variant) in self.units.index:
-                r = self.units.loc[(stem, variant)]
-                d["composition"], d["class"] = r["composition"] or "", r["therapeutic_class"] or ""
+        if self.units is not None and (stem, variant) in self.units.index:
+            r = self.units.loc[(stem, variant)]
+            d["composition"], d["class"] = r["composition"] or "", r["therapeutic_class"] or ""
+            if "primary_use" in r.index and r["primary_use"]:
+                d["use"] = r["primary_use"]
         return d
+
+    def stem_units(self, stem: str) -> pd.DataFrame:
+        """All brand units of ``stem`` (variant, composition, class, ...), most products first."""
+        if self.units is None or stem not in self.unit_stems:
+            return pd.DataFrame(columns=["variant", "composition", "therapeutic_class", "n_products"])
+        u = self.units.xs(stem, level="stem").reset_index()
+        if "n_products" not in u:
+            u["n_products"] = 0
+        u["_len"] = u.variant.str.len()
+        return u.sort_values(["n_products", "_len", "variant"], ascending=[False, True, True]).drop(columns="_len")
+
+    def resolve_variant(self, stem: str, variant: str) -> tuple[str, str]:
+        """(catalogue variant, status) for a printed or typed variant of ``stem``.
+
+        status EXACT: the unit exists as written. RESOLVED: it matches a catalogue unit once
+        release-type codes are ignored on both sides ('d' -> 'd pr', 'h sr' -> 'h'); if several
+        match, the most common is used. NOT_FOUND: no unit matches; the written variant is
+        returned and the caller must not show a composition for it.
+        """
+        variant = " ".join(str(variant or "").lower().split())
+        if self.units is None or stem not in self.unit_stems:
+            return variant, EXACT
+        u = self.stem_units(stem)
+        if variant in set(u.variant):
+            return variant, EXACT
+
+        def core(v: str) -> tuple:
+            return tuple(t for t in v.split() if t not in RELEASE_SUFFIXES)
+        hit = u[[core(v) == core(variant) for v in u.variant]]
+        if len(hit):
+            return str(hit.variant.iloc[0]), RESOLVED
+        return variant, NOT_FOUND
+
+    def unit_suffixes(self) -> dict[str, set[str]]:
+        """stem -> first suffix word of each of its units, for ``BrandMatcher(unit_variants=...)``."""
+        if self.units is None:
+            return {}
+        out: dict[str, set[str]] = {}
+        for stem, v in self.units.index:
+            if v:
+                out.setdefault(stem, set()).add(v.split()[0])
+        return out
+
+    def closest_units(self, stem: str, variant: str = "", n: int = 3) -> list[dict]:
+        """Up to ``n`` units of ``stem`` closest in spelling to ``variant`` (then most common first),
+        shown when a written variant is not found."""
+        u = self.stem_units(stem)
+        if u.empty:
+            return []
+        u = u.assign(_sim=[fuzz.ratio(variant, v) for v in u.variant])
+        u = u.sort_values("_sim", ascending=False, kind="stable")
+        return [self.unit_info(stem, v) for v in u.variant.head(n)]
+
+    def extension_siblings(self, stem: str, variant: str, n: int | None = None) -> list[Partner]:
+        """Other units of the same brand with *different* ingredients (brand-extension alerts).
+
+        Units with the same composition (only strength, pack or release type differ) and units
+        without a listed composition are left out; one unit per composition, the most common first.
+        """
+        n = self.cfg.get("max_extension_siblings", 3) if n is None else n
+        own = self.unit_info(stem, variant)["composition"]
+        if not own:
+            return []
+        u = self.stem_units(stem)
+        u = u[(u.variant != variant) & (u.composition != "") & (u.composition != own)].drop_duplicates("composition")
+        tiers = {}
+        if stem in self.partner_stems:
+            g = self.partners.get_group(stem)
+            g = g[(g["variant"] == variant) & (g["partner"] == stem)]
+            tiers = dict(zip(g["partner_variant"].astype(str), g["tier"].astype(str)))
+        out = []
+        for v in u.variant.head(n):
+            i = self.unit_info(stem, v)
+            out.append(Partner(stem=stem, variant=v, display=i["display"], composition=i["composition"],
+                               therapeutic_class=i["class"], confusability=math.nan, tier=tiers.get(v, ""),
+                               kind="brand extension", alert_type=EXTENSION, use=i["use"]))
+        return out
 
     def stem_info(self, stem: str) -> dict:
         r = self.info.loc[stem] if stem in self.info.index else None
@@ -203,12 +301,15 @@ class AlertIndex:
         return out
 
     def alerts_for(self, stem: str, variant: str, strength: str, form: str, co_classes: list[str],
-                   use_known: bool = True, policy: str = "tiered") -> list[Partner]:
+                   use_known: bool = True, policy: str = "tiered", extensions: bool = False) -> list[Partner]:
         """Partners to show for one medicine, known confusions first.
 
         ``policy="tiered"``: known confusions + filtered possible confusions (config);
         ``policy="all"``: every index partner (no tier/count filter), for comparison.
         ``use_known=False`` leaves out known confusions (model-only evaluation).
+        ``extensions=True`` adds brand-extension siblings (``extension_siblings``) after the known
+        confusions; model partners for the same units are then not repeated. Off by default so
+        the Phase 5 evaluation policies stay as reported; the app turns it on.
         """
         all_model = self._model_partners(stem, variant)
         known = []
@@ -226,16 +327,20 @@ class AlertIndex:
                                      confusability=m.confusability if m else math.nan, tier=m.tier if m else "",
                                      kind=f"published LASA pair ({pid})", alert_type=KNOWN))
         kunits = {(k.stem, k.variant) for k in known}
+        ext = [e for e in self.extension_siblings(stem, variant) if (e.stem, e.variant) not in kunits] if extensions else []
+        kunits |= {(e.stem, e.variant) for e in ext}
         model = [p for p in all_model if (p.stem, p.variant) not in kunits]
         if policy == "tiered":
             model = [p for p in model if p.confusability >= self.cfg["model_alert_min"] or p.kind == "brand extension"]
             model = [p for p in model if p.tier in self.cfg["possible_tiers"]][: self.cfg["max_possible_per_medicine"]]
         elif policy != "all":
             raise ValueError(f"unknown policy {policy!r}")
-        out = known + model
+        out = known + ext + model
         w = self.stem_info(stem)
         for p in out:
             p.likelihood_written, p.reasons = context_likelihood(w, self.stem_info(p.stem), strength, form, co_classes)
+            if not p.use:
+                p.use = self.unit_info(p.stem, p.variant)["use"]
         return out
 
 

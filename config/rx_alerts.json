@@ -6,6 +6,8 @@
   "_model_alert_min": "minimum Phase 4 confusability for a 'possible confusion' (model) alert",
   "possible_tiers": ["Critical"],
   "max_possible_per_medicine": 2,
+  "max_extension_siblings": 3,
+  "_max_extension_siblings": "brand-extension alerts (team decision 2026-10-20): other units of the same brand with different ingredients, most common first; same-composition siblings are never shown",
   "known_sources": ["indian_ground_truth", "ismp"],
   "_known_sources": "'known confusion' alerts: verified Indian ground-truth pairs (both brands in A-Z) and ISMP pairs whose both names are A-Z brands with different compositions"
 }

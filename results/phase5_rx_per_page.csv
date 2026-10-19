@@ -254,7 +254,7 @@ perfect text (no OCR),rx_0207,medium,disambiguation,False,4,4,4,1,0,1,1,0,0,1,0,
 perfect text (no OCR),rx_0208,hard,none,True,5,5,5,0,0,0,0,0,0,0,0,0,0,21,5,True,0,0,False,0,0,,,,,,,
 tesseract,rx_0208,hard,none,True,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False,0,0,False,0,0,,,,,,,
 easyocr,rx_0208,hard,none,True,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False,0,0,False,0,0,,,,,,,
-paddleocr,rx_0208,hard,none,True,5,5,4,0,0,0,0,0,0,0,0,0,0,16,5,True,0,0,False,0,0,,,,,,,
+paddleocr,rx_0208,hard,none,True,5,5,4,0,0,0,0,0,0,0,0,0,0,21,5,True,0,0,False,0,0,,,,,,,
 perfect text (no OCR),rx_0209,medium,none,False,6,6,6,0,0,0,0,0,0,0,0,0,0,17,5,True,1,1,True,0,1,,,,,,,
 perfect text (no OCR),rx_0210,medium,none,False,3,3,3,0,1,0,0,0,0,0,0,0,0,13,3,True,0,1,True,0,0,,,,,,,
 perfect text (no OCR),rx_0211,hard,lasa,False,6,6,6,1,0,1,1,0,0,1,0,1,1,11,4,True,1,1,True,1,0,,,,,,,
@@ -415,7 +415,7 @@ paddleocr,rx_0329,medium,lasa,True,3,3,3,1,0,1,1,0,0,1,0,1,1,12,3,True,3,2,True,
 perfect text (no OCR),rx_0330,hard,none,False,5,5,5,0,1,0,0,0,0,0,0,0,0,7,3,True,0,1,True,0,0,,,,,,,
 perfect text (no OCR),rx_0331,hard,none,True,6,6,6,0,0,0,0,0,0,0,0,0,0,13,5,True,0,0,False,0,0,,,,,,,
 tesseract,rx_0331,hard,none,True,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False,0,0,False,0,0,,,,,,,
-easyocr,rx_0331,hard,none,True,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,False,0,0,False,0,0,,,,,,,
+easyocr,rx_0331,hard,none,True,6,1,1,0,0,0,0,0,0,0,0,0,0,0,0,False,0,0,False,0,0,,,,,,,
 paddleocr,rx_0331,hard,none,True,6,6,6,0,0,0,0,0,0,0,0,0,0,13,5,True,0,0,False,0,0,,,,,,,
 perfect text (no OCR),rx_0332,medium,disambiguation,True,5,5,5,1,1,1,1,1,0,1,0,1,1,14,4,True,1,2,True,1,0,True,strength,True,correct,correct,0.9525741268224334,0.2689414213699951
 tesseract,rx_0332,medium,disambiguation,True,5,5,5,1,1,1,1,1,0,1,0,1,1,14,4,True,1,2,True,1,0,True,strength,True,correct,correct,0.9525741268224334,0.2689414213699951
@@ -628,7 +628,7 @@ perfect text (no OCR),rx_0485,medium,none,False,6,6,6,0,1,0,0,0,0,0,0,0,0,16,4,T
 perfect text (no OCR),rx_0486,hard,none,True,5,5,5,0,0,0,0,0,0,0,0,0,0,17,5,True,2,1,True,0,2,,,,,,,
 tesseract,rx_0486,hard,none,True,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,False,0,0,False,0,0,,,,,,,
 easyocr,rx_0486,hard,none,True,5,1,0,0,0,0,0,0,0,0,0,0,0,8,2,True,0,0,False,0,0,,,,,,,
-paddleocr,rx_0486,hard,none,True,5,4,4,0,0,0,0,0,0,0,0,0,0,13,4,True,2,1,True,0,2,,,,,,,
+paddleocr,rx_0486,hard,none,True,5,5,5,0,0,0,0,0,0,0,0,0,0,17,5,True,2,1,True,0,2,,,,,,,
 perfect text (no OCR),rx_0487,medium,lasa,False,4,4,4,1,0,1,1,0,0,1,0,1,1,10,3,True,1,1,True,1,0,,,,,,,
 perfect text (no OCR),rx_0488,medium,lasa,False,4,4,4,1,0,1,1,0,0,1,0,1,1,5,4,True,1,1,True,1,0,,,,,,,
 perfect text (no OCR),rx_0489,medium,disambiguation,False,4,4,4,1,0,1,1,1,1,1,0,1,1,9,4,True,4,2,True,1,3,True,strength,True,correct,correct,0.9820137900379085,0.11920292202211755
@@ -705,7 +705,7 @@ perfect text (no OCR),rx_0544,hard,lasa,False,6,6,6,1,0,1,1,0,0,1,0,1,1,12,3,Tru
 perfect text (no OCR),rx_0545,hard,none,False,5,5,5,0,0,0,0,0,0,0,0,0,0,13,3,True,0,0,False,0,0,,,,,,,
 perfect text (no OCR),rx_0546,medium,none,False,3,3,3,0,0,0,0,0,0,0,0,0,0,3,1,True,0,0,False,0,0,,,,,,,
 perfect text (no OCR),rx_0547,clean,disambiguation,True,5,5,5,1,0,1,1,0,0,1,0,1,1,14,5,True,2,1,True,1,1,True,strength,True,correct,correct,0.9820137900379085,0.11920292202211755
-tesseract,rx_0547,clean,disambiguation,True,5,5,4,1,0,1,1,0,0,1,0,1,1,14,5,True,2,1,True,1,1,True,strength,True,correct,correct,0.9820137900379085,0.11920292202211755
+tesseract,rx_0547,clean,disambiguation,True,5,5,5,1,0,1,1,0,0,1,0,1,1,14,5,True,2,1,True,1,1,True,strength,True,correct,correct,0.9820137900379085,0.11920292202211755
 easyocr,rx_0547,clean,disambiguation,True,5,5,5,1,0,1,1,0,0,1,0,1,1,14,5,True,2,1,True,1,1,True,strength,True,correct,correct,0.9820137900379085,0.11920292202211755
 paddleocr,rx_0547,clean,disambiguation,True,5,5,5,1,0,1,1,0,0,1,0,1,1,14,5,True,2,1,True,1,1,True,strength,True,correct,correct,0.9820137900379085,0.11920292202211755
 perfect text (no OCR),rx_0548,medium,disambiguation,False,4,4,4,1,0,1,1,1,0,1,0,1,1,16,4,True,1,1,True,1,0,True,form,True,correct,wrong,0.8175744761936437,0.6224593312018546
