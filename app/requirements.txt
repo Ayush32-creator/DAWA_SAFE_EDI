@@ -2,7 +2,7 @@
 # The research pipeline uses the repo-root requirements.txt.
 # scikit-learn and lightgbm are pinned to the versions the frozen Phase 4 scorer was saved with
 # (app/artifacts/scorer.joblib); other packages use the same lower bounds as the root file.
-streamlit>=1.40
+streamlit==1.66.0
 plotly>=5.20
 pandas>=2.2
 numpy>=1.26

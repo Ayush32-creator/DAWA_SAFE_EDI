@@ -29,13 +29,19 @@ The parser was not dropping the suffix: "Pan D", "Pan-D", "PAN-D", "Tab. Pan D 4
 | PanD | **Panda** (another brand) | none | Pan D PR, domperidone + pantoprazole | as Pan D |
 | Medzol | Medzol, midazolam | Possible: Midzol (midazolam), Medzole (domperidone + pantoprazole), both Critical | unchanged | unchanged |
 | Dolo 650 | Dolo, paracetamol | none | Dolo, paracetamol | Extension: Dolo T (paracetamol + tramadol), Dolo MF (mefenamic acid + paracetamol), Dolo MR (nimesulide + tizanidine) |
-| Telma | Telma, telmisartan | Known: Telma H, Telma AM | Telma, telmisartan | Known: Telma H, Telma AM. Extension: Telma R (ramipril + telmisartan) |
-| Telma H | Telma H, hydrochlorothiazide + telmisartan | Known: Telma AM | unchanged | Known: Telma AM. Extension: Telma (telmisartan), Telma R |
+| Telma | Telma, telmisartan | Known: Telma H, Telma AM | Telma, telmisartan | Known: Telma H, Telma AM. Extension: Telma CT (chlorthalidone + telmisartan), Telma MCT ER (chlorthalidone + metoprolol) |
+| Telma H | Telma H, hydrochlorothiazide + telmisartan | Known: Telma AM | unchanged | Known: Telma AM. Extension: Telma (telmisartan), Telma CT, Telma MCT ER |
 | Augmentin | Augmentin, amoxicillin + clavulanic acid | none | unchanged | none (all Augmentin units, e.g. Duo, DDS, ES, contain the same drugs) |
 
-The other A1 inputs after the fix: Pan-D, PAN-D, "Tab. Pan D 40" and "Pan D capsule" give the same result as Pan D. Pan 40 gives the same result as Pan. Telma AM shows amlodipine + telmisartan, with a known confusion with Telma H. Augmentin 625 Duo is the Duo unit, strength 625, with no alert. "Pan DSR" is not in the catalogue, so the app now says: "Pan DSR not found exactly in our data; closest: Pan HD SR, Pan D PR, Pan L SR". Before the fix it showed "pantoprazole".
+The other A1 inputs after the fix: Pan-D, PAN-D, "Tab. Pan D 40" and "Pan D capsule" give the same result as Pan D. Pan 40 gives the same result as Pan. Telma AM shows amlodipine + telmisartan, with a known confusion with Telma H and extensions Telma and Telma CT. Augmentin 625 Duo is the Duo unit, strength 625, with no alert. "Pan DSR" is not in the catalogue, so the app now says: "Pan DSR not found exactly in our data; closest: Pan HD SR, Pan D PR, Pan L SR". Before the fix it showed "pantoprazole".
 
 Notes:
 - **Medzol:** the A-Z catalogue has only the Themis midazolam product. The Lancet 2024 same-name case (Medzol = midazolam or pantoprazole) therefore cannot trigger the same-name warning. The pantoprazole product in the catalogue is "Medzole", and it is flagged as a Critical possible confusion.
 - **Dolo MR** (nimesulide + tizanidine) is from a different manufacturer (Gujarat Liqui Pharmacaps). It is listed because the catalogue uses the same brand name.
 - **Phase 5 effect:** the evaluation was re-run with the fix (`results/phase5_summary.md`, section 2). Brand matching improved slightly on hard OCR pages, and no figure under the current alert policy changed. Brand-extension alerts are off in the evaluation (`extensions=False`), so the Phase 5 alert policies stay as reported.
+
+Sibling order uses the number of catalogue products per unit (most common first, then the shorter suffix). The exported Telma MCT ER composition (chlorthalidone + metoprolol, no telmisartan) is shown as it appears in the catalogue data.
+
+## App wording fix found during the redesign
+
+A *possible confusion* whose partner has the same ingredients (Medzol / Midzol, both midazolam) was called "a different medicine". It now says the partner "contains the same ingredient, possibly at a different strength".

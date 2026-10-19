@@ -125,18 +125,24 @@ python scripts/phase7_export_app_data.py        # writes app/artifacts/ (~16 MB,
 streamlit run app/streamlit_app.py
 ```
 
-Four tabs: **Prescription check** (photo of a printed prescription, or typed names), **Strip check**
-(postponed), **Regulator mode** (screen a proposed brand name), **Market dashboard** (audit results).
-The app works offline from `app/artifacts/` and never reads `data/raw/` or ISMP files. OCR engine:
-PaddleOCR by default when `.venv-paddle` exists (about 1 minute per photo on a CPU laptop), Tesseract as the
-fast fallback (selectable in the sidebar; used automatically if PaddleOCR fails). Alert policy:
-`config/rx_alerts.json`.
+Run it from the repo root so the theme in `.streamlit/config.toml` is used. Pages (no sidebar; a top bar
+links them): **Home**, **Check a prescription** (photo of a printed prescription, or typed names),
+**Check a new brand name** (regulator mode), **Explore the data** (market dashboard) and **About & method**.
+Code: `app/streamlit_app.py` (navigation), `app/views/*.py` (pages), `app/ui.py` + `app/styles.css` (look),
+`app/loaders.py` (cached data). The app works offline from `app/artifacts/` and never reads `data/raw/` or ISMP
+files; Inter is loaded from Google Fonts when online, system fonts otherwise. OCR engine: PaddleOCR by default
+when `.venv-paddle` exists (about 1 minute per photo on a CPU laptop), Tesseract as the fast fallback
+(selectable on the prescription page; used automatically if PaddleOCR fails). Alert policy:
+`config/rx_alerts.json` (known confusion, possible confusion, brand extension). The strip check is future work.
+
+Screenshots for the report: start the app, then `python scripts/phase7_screenshots.py` (needs
+`pip install playwright` and `python -m playwright install chromium`); output `results/app_screenshots/`.
 
 ### Deploying to Streamlit Community Cloud
 
 - Community Cloud gives an app 690 MB to 2.7 GB of memory and one Python environment, so PaddleOCR
   (about 1 GB per OCR process, separate Python 3.12 environment) does not fit reliably. **The deployed app
-  uses Tesseract** (`packages.txt` installs it) and says so in the sidebar.
+  uses Tesseract** (`packages.txt` installs it) and says so on the prescription page.
 - Export with `python scripts/phase7_export_app_data.py --deploy`: this leaves out the ISMP-derived known
   pairs (ISMP licence: internal healthcare use only). Only `app/artifacts/` from a `--deploy` export may be
   published.

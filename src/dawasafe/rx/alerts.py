@@ -99,8 +99,13 @@ class Partner:
     def verdict(self) -> str:
         return verdict(self.likelihood_written, self.display)
 
-    def message(self, written: str) -> str:
-        """Plain-language alert text (decision support wording)."""
+    def message(self, written: str, written_composition: str = "") -> str:
+        """Plain-language alert text (decision support wording).
+
+        ``written_composition`` (optional) lets a possible confusion with the *same* ingredients
+        (a different strength or product, e.g. Medzol / Midzol, both midazolam) say so instead of
+        calling it a different medicine.
+        """
         if self.alert_type == EXTENSION:
             return (f"{written} has a similar-named product {self.display} ({self.composition}). The letters after "
                     f"the name change the medicine. Check that the suffix on your strip matches your "
@@ -109,8 +114,11 @@ class Partner:
             return (f"Known confusion: {written} and {self.display} are a published look-alike/sound-alike pair "
                     f"and differ in what they contain. Please confirm with your doctor or pharmacist which one "
                     f"was intended.")
+        same = bool(written_composition) and written_composition == self.composition
+        what = ("which contains the same ingredient, possibly at a different strength" if same
+                else "a different medicine")
         return (f"Possible confusion: {written} looks or sounds similar to {self.display} ({self.composition}), "
-                f"a different medicine. This is a model estimate, not a known error; if in doubt, confirm with "
+                f"{what}. This is a model estimate, not a known error; if in doubt, confirm with "
                 f"your doctor or pharmacist.")
 
 

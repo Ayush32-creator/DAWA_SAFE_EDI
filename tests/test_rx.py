@@ -247,3 +247,9 @@ def test_no_extension_alert_when_siblings_share_the_composition():
 def test_extensions_off_by_default_for_the_phase5_policies():
     idx = _ext_index()
     assert idx.alerts_for("pan", "d pr", "", "", []) == []
+
+
+def test_possible_confusion_with_same_ingredient_is_not_called_a_different_medicine():
+    p = _index_many().alerts_for("olvance", "", "", "", [])[1]       # partner composition 'x'
+    assert "a different medicine" in p.message("Olvance", "olmesartan")
+    assert "same ingredient" in p.message("Olvance", "x") and "different medicine" not in p.message("Olvance", "x")

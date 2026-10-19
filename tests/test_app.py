@@ -13,12 +13,15 @@ pytestmark = pytest.mark.skipif(not (ROOT / "app" / "artifacts" / "manifest.json
                                 reason="app artifacts not exported")
 
 
-@pytest.fixture(scope="module")
-def app():
+def _app(page: str | None = None):
+    """Run the app (Home), optionally switching to ``page`` (a file under app/views/)."""
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=300)
     at.run()
     assert not at.exception, at.exception
+    if page:
+        at.switch_page(f"views/{page}.py").run()
+        assert not at.exception, at.exception
     return at
 
 
@@ -28,36 +31,42 @@ def _all_text(at) -> str:
     return "\n".join(str(p) for p in parts)
 
 
-def test_app_starts_with_disclaimer_and_four_tabs(app):
-    assert [t.label for t in app.tabs] == ["Prescription check", "Strip check", "Regulator mode", "Market dashboard"]
-    text = _all_text(app)
-    assert "Decision support and research only, not medical advice" in text
-    assert "confirm with your doctor or pharmacist" in text.lower()
+def test_every_page_runs_with_disclaimer_and_no_strip_placeholder():
+    for page in (None, "prescription", "regulator", "explore", "about"):
+        text = _all_text(_app(page))
+        assert "Decision support and research only, not medical advice" in text, page
+        assert "confirm with your doctor or pharmacist" in text.lower(), page
+        assert "Strip check" not in text or page == "about", page     # only listed as future work
 
 
-def test_dashboard_leads_with_strict_count(app):
-    labels = {m.label: m.value for m in app.metric}
-    assert labels["Confusable pairs (strict)"] == "138,395"
-    assert labels["With a high-alert drug"] == "7,760"
-    assert labels["Brand extensions, different drugs"] == "27,581"
-    assert labels["Same name, unrelated drugs"] == "2,187"
+def test_home_numbers_come_from_the_exported_results():
+    text = _all_text(_app())
+    for n in ("138,395", "7,760", "27,581", "2,187"):
+        assert n in text
+    assert "Olvance" in text and "Oleanz" in text
 
 
-def test_typed_names_show_known_confusion(app):
-    app.radio(key="rx_mode").set_value("Type brand names").run()
-    app.text_area[0].input("Indozid 250mg\nDolo 650").run()
-    next(b for b in app.button if b.label == "Check names").click().run()
-    assert not app.exception, app.exception
-    text = _all_text(app)
+def test_typed_names_show_all_alert_types_without_switch_wording():
+    at = _app("prescription")
+    at.text_area(key="rx_text").input("Indozid 250mg\nPan D\nAbolin\nDolo 650").run()
+    next(b for b in at.button if b.label == "Check names").click().run()
+    assert not at.exception, at.exception
+    text = _all_text(at)
     assert "Known confusion" in text and "Indocid" in text
-    assert not any(w in text.lower() for w in ("you should switch", "stop taking", "substitute with"))
+    assert "Brand extension" in text and "The letters after the name change the medicine" in text
+    assert "Same name, different medicines" in text
+    assert "If this doesn&#x27;t match why you were prescribed it" in text or "If this doesn't match" in text
+    assert "domperidone + pantoprazole" in text
+    low = text.lower()
+    assert not any(w in low for w in ("you should switch", "stop taking", "substitute with", "you should take"))
 
 
-def test_regulator_mode_screens_a_proposed_name(app):
-    app.text_input[0].input("Olvanse").run()
-    next(b for b in app.button if b.label == "Screen name").click().run()
-    assert not app.exception, app.exception
-    tables = [d.value for d in app.dataframe if "existing_brand" in getattr(d.value, "columns", [])]
+def test_regulator_mode_screens_a_proposed_name():
+    at = _app("regulator")
+    at.text_input[0].input("Olvanse").run()
+    next(b for b in at.button if b.label == "Screen name").click().run()
+    assert not at.exception, at.exception
+    tables = [d.value for d in at.dataframe if "existing_brand" in getattr(d.value, "columns", [])]
     assert tables and "Olvance" in set(tables[0]["existing_brand"])
 
 

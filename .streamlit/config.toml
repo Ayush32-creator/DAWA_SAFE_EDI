@@ -1,0 +1,24 @@
+# DawaSafe app theme (Streamlit reads this from the directory `streamlit run` is started in: the repo root).
+# Colours: calm blue primary; red/orange/amber/green are reserved for risk tiers (app/styles.css).
+
+[theme]
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#EEF2F8"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+buttonRadius = "full"
+linkUnderline = false
+# Inter from Google Fonts when online; system fonts otherwise (the app works offline)
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+chartCategoricalColors = ["#1D4ED8", "#60A5FA", "#0F766E", "#94A3B8", "#1E3A8A"]
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false
