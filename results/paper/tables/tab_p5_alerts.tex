@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Prescription pipeline: alerts on synthetic prescriptions, every index partner (before) $\rightarrow$ team alert policy (after: known confusions + Critical possible confusions, at most 2).}
+\label{tab:p5alerts}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Text source & Alerts / page & No-known-LASA pages alerted & Recall, model only & Recall with list & Precision (known pairs) \\
+\midrule
+Printed text (1000 pages) & 13.1 $\rightarrow$ 1.12 & 99.6\% $\rightarrow$ 36.2\% & 0.325 $\rightarrow$ 0.027 & 1.000 & 1.000 \\
+PaddleOCR (100) & 12.1 $\rightarrow$ 1.17 & 100.0\% $\rightarrow$ 31.2\% & 0.314 $\rightarrow$ 0.029 & 1.000 & 1.000 \\
+Tesseract (100) & 8.6 $\rightarrow$ 0.84 & 60.4\% $\rightarrow$ 16.7\% & 0.257 $\rightarrow$ 0.014 & 0.771 & 1.000 \\
+EasyOCR (100) & 7.7 $\rightarrow$ 0.76 & 75.0\% $\rightarrow$ 12.5\% & 0.229 $\rightarrow$ 0.014 & 0.657 & 1.000 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Recall with the known-confusion list measures lookup, not discovery (the pages were generated from that list). No-known-LASA pages give an upper bound on false alarms. Brand-extension alerts are not included (app-only).
+\end{table}

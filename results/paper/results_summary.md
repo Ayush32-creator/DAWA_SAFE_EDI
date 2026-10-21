@@ -1,0 +1,76 @@
+# Results summary per research question (Phase 8 material)
+
+Key numbers with their sources. Agreed wording from team reviews is marked **(agreed)**. Tables and figures are in `results/paper/` (see its README). Synthetic and real results are kept separate. Phase 6 numbers are placeholders.
+
+## RQ1: Scale
+
+How many LASA brand pairs with *different compositions* exist in the Indian market, and in which therapeutic areas?
+
+- **Headline (strict cut-off 0.9; lead with this, agreed):** **138,395** confusable brand-name pairs contain different drugs, and **7,760** of them involve a high-alert drug (Critical). Source: `results/audit_report.md`.
+- **At the declared threshold (0.342):** 284,512 Critical, 2,683,432 High and 1,171,564 Moderate pairs, which is 48% of the 9.59M candidates. The count falls steeply as the threshold rises (`fig_rq1_threshold_curve`), so the tiers show where the danger lies, not a precise prevalence.
+  - Counts at other cut-offs (different compositions): 0.5: 2,656,638; 0.7: 774,776; 0.9: 138,395 (`results/rq1_cutoff_sensitivity.csv`).
+- **Critical split (team request):** 268,797 Critical pairs have different ingredients, and 15,715 have the same ingredients at a different dose (a strength mix-up of a high-alert drug). At 0.9 the split is 6,428 and 1,332 (`tab_rq1_tiers`).
+- **Therapeutic areas** (pairs touching a class, declared threshold): anti-infectives 1,209,051; gastrointestinal 895,285; pain/analgesics 834,618; respiratory 628,166. 672,878 pairs touch a product with an unknown class (`results/rq1_by_therapeutic_class.csv`, `fig_rq1_classes`).
+- **Brand extensions:** **27,581** brand stems (one manufacturer, strict count) sell different drugs under variants of the same brand name (30-sample audit: 29/30 confirmed). This relates directly to CDSCO's 2026 brand-extension consultation **(agreed)**.
+- **Same name, different drugs:** **2,187** brand names are used by different companies for drugs that share no ingredient. Name similarity cannot detect these; a lookup is needed.
+- Generic-named products (generic chains) are reported separately: 3,961 Critical pairs at the declared threshold.
+
+## RQ2: Method
+
+Does a learned multi-signal model beat single measures?
+
+- **Agreed wording:** the learned model is *competitive with the best baseline, but only when it is trained with Indian pairs*.
+- MRR on 161 Indian pairs (`tab_rq2_ranking`, `fig_rq2_mrr`):
+  - Levenshtein 0.183
+  - Jaro-Winkler 0.201
+  - FDA-style average **0.250** (0.209–0.292)
+  - LightGBM trained on ISMP only (first run) 0.129
+  - Experiment A 0.268
+  - **Experiment B (leave-one-source-out) 0.283 (0.235–0.336)**; Recall@10 0.537
+- **Transfer:** trained on international ISMP pairs alone, the model did not transfer to Indian names (0.129 < 0.250). Experiments A and B were pre-declared *after* this result and run once each.
+- **B vs baselines** (paired bootstrap, `tab_rq2_paired`): +0.100 vs Levenshtein (CI 0.051–0.152) and +0.082 vs Jaro-Winkler (0.032–0.133). The +0.033 vs the FDA-style average is **not conclusive** (−0.011 to +0.076).
+- In-domain (ISMP cross-validation): LightGBM ROC-AUC 0.883 vs 0.790 for the FDA-style average (`results/phase4_cv_report.md`).
+- **Shortcut check:** length/edge features carry about 37% of the SHAP importance on the Indian test set (first-run model). The style probe gives AUC 0.72 on random negatives (`results/rq2_report.md`, `results/phase4_cv_report.md`).
+
+## RQ3: Indian context
+
+- **Agreed wording: negative result.** The 14 Indian-accent features did not improve ranking in any run (first, A, B), neither on all 161 pairs nor on the 104 pairs the normaliser changes. Paired MRR differences range from −0.026 to +0.007, and no 95% interval excludes 0 in favour of the Indian features (`tab_rq3_ablation`, `fig_rq3_ablation`).
+- **Hypothesis only (agreed):** most published Indian pairs may be written or handwriting confusions, leaving little for pronunciation rules to act on. This is untested.
+
+## RQ4: Danger
+
+Which drug classes and confusion types give the highest-risk pairs?
+
+- **Highest mean risk by class** (≥ 500 pair sides): anti-neoplastics 0.534, anti-diabetics 0.507, blood-related 0.450 (`tab_rq4_classes`).
+- **ISMP items behind Critical pairs** (pair sides): sulfonylurea hypoglycaemics 135,195; chemotherapeutic agents 107,151; opioids 20,660; anticoagulants 10,673 (`results/rq4_critical_high_alert_items.csv`). Opioid combinations are under-counted (data issue 49).
+- **Confusion types** (declared threshold, `tab_rq4_types`):
+
+  | Type | Confusable | Critical + High |
+  |---|---|---|
+  | Different stems, same company | 65,855 | **80.3%** |
+  | Different stems, different companies | 4,399,291 | 65.6% |
+  | Brand extensions | 111,573 | 27.3% |
+  | Strength variants (same ingredients, different dose) | 375,627 | 4.2%; all their Critical pairs (15,715) are high-alert drugs |
+
+- **The top 25 are illustrative only (agreed):** the order is unstable, and the runner-up scorer shares 0/25 of the pairs.
+
+## Prescription pipeline (Phase 5; synthetic printed prescriptions only)
+
+- **OCR** (100 images, `tab_p5_ocr`, `fig_p5_ocr`):
+  - **PaddleOCR brand match 1.00 / 1.00 / 0.980 (hard) / 0.993 (all)**; stem + variant 0.982; 20.4 s per image on CPU; no false matches.
+  - Tesseract 1.00 / 0.959 / 0.101 / 0.678 (1.0 s per image).
+  - EasyOCR 0.816 / 0.752 / 0.154 / 0.568.
+- **Alerts** (`tab_p5_alerts`):
+  - The team policy cuts alerts per page from 13.1 to 1.12 (printed text).
+  - Pages without a known Indian LASA brand that still get an alert drop from 99.6% to 36.2%, an upper bound on false alarms.
+  - Known-pair recall with the list is 1.000, but this is lookup, not discovery. With the model only (Critical, at most 2) it is 0.027, and 0.325 with every partner shown.
+  - Known-pair precision is 1.000.
+- **Key finding:** in the prescription checker, the verified known-pair list provides most of the alert recall. The model's main value is in the market audit and in regulator screening, where no list exists.
+- **Disambiguation** (120 cases, `tab_p5_disamb`): 90.8% correct, 6.7% flagged uncertain and 2.5% wrong over both directions. Always trusting the printed name would score 50%.
+- **App alert burden** (clean pages, `tab_app_alert_burden`): pages with at least one warning are 96.7% when every brand-extension alert counts, 77.8% when extensions are "Check the suffix" notes (app), and 69.5% with no extension alerts (Phase 5 policy). Extension alerts are not part of the Phase 5 metrics.
+
+## Validation (Phase 6): placeholders
+
+- Pharmacist ratings (200 pairs): Fleiss' kappa **[TBD]**; model precision / recall / F1 vs majority vote **[TBD]**; error analysis **[TBD]** (`tab_pharmacist`).
+- Real prescriptions (n = **[TBD]**): brand-match accuracy **[TBD]**, alert precision/recall **[TBD]**, compared with the synthetic results but never pooled (`tab_real_rx`).
+- The final alert cutoff for "possible confusion" will be set from the pharmacist ratings.

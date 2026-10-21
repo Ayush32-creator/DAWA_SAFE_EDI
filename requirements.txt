@@ -1,26 +1,32 @@
-# Phase 1 (data preparation); later phases append their packages.
-pandas>=2.2
-numpy>=1.26
-rapidfuzz>=3.6
-jellyfish>=1.0
-openpyxl>=3.1
-pdfplumber>=0.11
-pymupdf>=1.24
-pyarrow>=15
-pytest>=8
-tabulate>=0.9
-numba>=0.60
+# Pinned to the versions the results were produced with (Python 3.14.6, Windows, CPU only; 2026-10-21).
+# The app has its own file (app/requirements.txt); PaddleOCR lives in .venv-paddle (Python 3.12, see README).
+# Phase 1 (data preparation)
+pandas==3.0.6
+numpy==2.5.4
+rapidfuzz==3.14.6
+jellyfish==1.2.1
+openpyxl==3.1.5
+pdfplumber==0.11.10
+pymupdf==1.28.2
+pyarrow==26.0.0
+pytest==9.1.1
+tabulate==0.10.0
+numba==0.68.0
 # Phases 2-4 (features, notebooks, models)
-scikit-learn>=1.5
-scipy>=1.13
-matplotlib>=3.8
-nbformat>=5.10
-nbclient>=0.10
-ipykernel>=6.29
-joblib>=1.4
-lightgbm>=4.5
-shap>=0.46
-# Phase 5-7 (OCR, app)
-pytesseract>=0.3.10
-streamlit>=1.40
-plotly>=5.20
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+joblib==1.6.0
+lightgbm==4.7.0
+shap==0.54.1
+# Phase 5-7 (synthetic prescriptions, OCR, app)
+pillow==12.3.0
+pytesseract==0.3.13
+streamlit==1.66.0
+plotly==7.1.0
+# Optional: EasyOCR comparison (Phase 5b; pulls in torch) and app screenshots (Phase 7)
+# easyocr==1.7.2
+# playwright==1.64.0

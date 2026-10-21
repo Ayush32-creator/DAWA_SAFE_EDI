@@ -6,12 +6,50 @@ EDI project, CSE (AI & ML), Vishwakarma Institute of Technology, Pune. See `CLAU
 
 > Decision support and research only, not medical advice. Always confirm with your doctor or pharmacist.
 
+DawaSafe audits the Indian brand catalogue for confusable names that contain different drugs (ranked by
+danger), checks printed prescriptions for look-alike medicines (OCR), and screens proposed brand names
+against existing ones.
+
+## Project status
+
+| Phase | Status | Tag | Summary |
+|---|---|---|---|
+| 1. Data and ground truth | done | `phase-1` | `results/phase1_ground_truth_report.md` |
+| 2. Cleaning and candidate pairs | done | `phase-2` | `results/phase2_cleaning_summary.md`, `results/phase2_blocking_report.md` |
+| 3. Similarity features | done | `phase-3`, `phase-3-review` | `results/phase3_features_summary.md` |
+| 4. Model, danger scoring, market audit | done (model frozen) | `phase-4` | `results/rq2_revision_report.md`, `results/audit_report.md` |
+| 5. Prescription pipeline (synthetic) | done (no strip check) | `phase-5` | `results/phase5_summary.md` |
+| 6. Validation | form ready; **ratings and real prescriptions pending (team)** | – | `results/phase6/` |
+| 7. Streamlit app | done, revised | `phase-7`, `phase-7.1` | `results/phase7_summary.md`, `results/app_revision_summary.md` |
+| 8. Paper material | in progress (Phase 6 placeholders) | – | `results/paper/README.md` |
+
+## Quick start: run the app locally
+
+You need the processed data (`data/processed/`, produced by Phases 1–5) and the frozen model (`models/`).
+Neither is in Git: ask the team for a copy, or rebuild them with the phase scripts below.
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate                 # Windows; use `source .venv/bin/activate` on Linux/macOS
+pip install -r requirements.txt
+pip install -e .
+python scripts/phase7_export_app_data.py   # writes app/artifacts/ (~16 MB, derived files only)
+streamlit run app/streamlit_app.py         # from the repo root, so .streamlit/config.toml is used
+```
+
+The app opens at http://localhost:8501 and works offline (the Inter font is bundled). To read photos,
+install Tesseract (fast) and, optionally, the PaddleOCR environment (most accurate); see below. Without
+an OCR engine you can still type brand names.
+
+On low-memory Windows machines (about 6 GB RAM), set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS
+memory-allocation error, and do not run the app while a heavy phase script is running.
+
 ## Setup
 
 ```bash
 python -m venv .venv
 .venv/Scripts/activate        # Windows; use `source .venv/bin/activate` on Linux/macOS
-pip install -r requirements.txt
+pip install -r requirements.txt   # pinned versions used for the results (Python 3.14.6)
 pip install -e .
 ```
 
@@ -33,7 +71,9 @@ Tesseract (fast fallback): install Tesseract 5 (Windows installer from UB Mannhe
 `apt install tesseract-ocr` on Linux); the default Windows path `C:\Program Files\Tesseract-OCR` is found
 automatically.
 
-Raw data is **not** in the repository (licensing). Place these files in `data/raw/`:
+### Raw data
+
+Raw data is **not** in the repository (licensing). Place these files in `data/raw/` (never modified by the code):
 
 | File | Source |
 |---|---|
@@ -53,7 +93,9 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | 3. Similarity features | `python scripts/phase3_run_all.py` (about 5 min on CPU) |
 | 4. Model, danger scoring and market audit | `python scripts/phase4_run_all.py` |
 | 5. Prescription pipeline (synthetic) | run the Phase 5 steps below in order |
+| 6. Validation support | `python scripts/phase6_form_pairs.py`, `python scripts/phase6_google_form.py` |
 | 7. Streamlit app | `python scripts/phase7_export_app_data.py`, then `streamlit run app/streamlit_app.py` |
+| 8. Paper figures and tables | `python scripts/phase8_paper.py` (reads `results/` only, a few seconds) |
 
 Phase 1 runs these steps in order (each can also be run on its own):
 
@@ -99,24 +141,24 @@ Phase 4 steps:
 | `phase4_train.py` | `models/phase4_*.joblib`, `results/phase4_cv_report.md` (grouped CV, shortcut checks) |
 | `phase4_evaluate.py` | original run on the 161 Indian test pairs: `results/rq2_report.md`, `rq2_*.csv`, SHAP |
 | `phase4_revision.py` | pre-declared experiments A and B (`results/rq2_revision_plan.md`): `results/rq2_revision_report.md`; audit scorer `models/phase4_audit_scorers.json` |
-| `phase4_audit.py` | market audit and same-name table: `results/audit_report.md`, `rq1_*.csv`, `rq4_*.csv` |
+| `phase4_audit.py` | market audit and same-name table: `results/audit_report.md`, `rq1_*.csv`, `rq4_*.csv` (including the Critical split `rq4_critical_split.csv`); about 5 min with saved scores |
 
 Danger weights and risk tiers are in `config/danger.json`.
 
-Phase 5 steps (synthetic printed prescriptions; strip check not yet included):
+Phase 5 steps (synthetic printed prescriptions; the strip check is future work):
 
 | Script | Output |
 |---|---|
 | `phase5_generate.py` | 1000 synthetic prescriptions + JSON labels in `data/prescriptions/synthetic/`, `results/phase5_synthetic_summary.md` |
 | `phase5_ocr_run.py --engine tesseract` / `--engine easyocr` | OCR of the 100-image benchmark in `data/prescriptions/ocr/<engine>/` (resumable) |
 | `.venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py [--limit 10]` | PaddleOCR (separate Python 3.12 environment); `--limit` bounds memory per process |
-| `phase5_ocr_eval.py` | `results/phase5_ocr_comparison.md` (engine comparison) |
-| `phase5_build_alert_index.py` | offline alert tables `data/processed/rx_*` |
+| `phase5_build_alert_index.py` | offline alert tables `data/processed/rx_*` (10–15 min) |
+| `phase5_ocr_eval.py` | `results/phase5_ocr_comparison.md` (engine comparison, same matching as the checker) |
 | `phase5_rx_eval.py` | `results/phase5_rx_metrics.md` (alerts before/after, recall, disambiguation) |
 
 Alert policy (known vs possible confusion, model cutoff) is in `config/rx_alerts.json`. Summary: `results/phase5_summary.md`.
-
-On low-memory Windows machines, set `OPENBLAS_NUM_THREADS=1` if NumPy reports an OpenBLAS memory-allocation error.
+Brand-extension alerts are app-only and not part of the Phase 5 metrics; their effect on clean pages is
+measured by `python scripts/phase7_alert_burden.py` (`results/app_revision_alert_check.md`).
 
 ## The app (Phase 7)
 
@@ -130,11 +172,15 @@ links them): **Home**, **Check a prescription** (photo of a printed prescription
 **Check a new brand name** (regulator mode), **Explore the data** (market dashboard) and **About & method**.
 Code: `app/streamlit_app.py` (navigation), `app/views/*.py` (pages), `app/ui.py` + `app/styles.css` (look),
 `app/loaders.py` (cached data). The app works offline from `app/artifacts/` and never reads `data/raw/` or ISMP
-files; the Inter font is bundled in `app/static/fonts/` (OFL), so it looks the same offline. OCR engine: PaddleOCR by default
-when `.venv-paddle` exists (about 1 minute per photo on a CPU laptop), Tesseract as the fast fallback
-(selectable on the prescription page; used automatically if PaddleOCR fails). Alert policy:
-`config/rx_alerts.json` (known confusion, possible confusion, brand extension; brand extensions are a soft
-"Check the suffix" note unless they add a high-alert drug or change the therapeutic class). The strip check is future work.
+files; the Inter font is bundled in `app/static/fonts/` (OFL 1.1), so it looks the same offline.
+
+- OCR engine: PaddleOCR by default when `.venv-paddle` exists (about 1 minute per photo on a CPU laptop),
+  Tesseract as the fast fallback (selectable on the prescription page; used automatically if PaddleOCR fails).
+- Alert policy: `config/rx_alerts.json`. Known confusion, possible confusion and same-name warnings are
+  warnings. Brand extensions are a soft "Check the suffix" note (no tier, not counted as a warning) unless
+  the extension adds a high-alert drug or is in a different therapeutic class.
+- After changing the alert index, re-run `scripts/phase7_export_app_data.py` (`app/artifacts/` is not
+  refreshed automatically).
 
 Screenshots for the report: start the app, then `python scripts/phase7_screenshots.py` (needs
 `pip install playwright` and `python -m playwright install chromium`); output `results/app_screenshots/`.
@@ -150,4 +196,35 @@ Screenshots for the report: start the app, then `python scripts/phase7_screensho
 - Entry point `app/streamlit_app.py`; dependencies `app/requirements.txt`; choose Python 3.12 in the app
   settings.
 
-Tests: `pytest`
+## Paper material (Phase 8)
+
+`python scripts/phase8_paper.py` writes grey-scale figures (PDF + PNG) and booktabs LaTeX tables to
+`results/paper/`. Text material for the team: `results/paper/methods_notes.md`,
+`results/paper/results_summary.md`, `results/paper/limitations_future_work.md`. The pharmacist-validation and
+real-prescription tables are placeholders (TBD) until the Phase 6 study is done.
+
+## Repository layout
+
+```
+config/            danger weights and tiers, alert policy
+src/dawasafe/      data (parsing, cleaning), pairs (blocking), features, models, risk (danger, audit), rx (prescriptions)
+scripts/           one CLI entry point per phase step
+app/               Streamlit app (views, styles, bundled font; artifacts/ is generated and gitignored)
+notebooks/         EDA and feature-distribution notebooks
+results/           reports, metrics CSV, figures, paper material (small files only)
+tests/             pytest tests
+data/, models/     local only, never committed (licensing and size)
+```
+
+## Tests
+
+```bash
+pytest            # about 2 min; the app tests run only if app/artifacts/ has been exported
+```
+
+## Licensing and safety
+
+- Raw data, ISMP files and anything extracted from them stay out of Git (`data/` and `models/` are
+  gitignored). ISMP lists allow reproduction only for internal healthcare use.
+- All user-facing output is decision support, not medical advice, and tells the user to confirm with their
+  doctor or pharmacist. Nothing in the app recommends switching, stopping or substituting a medicine.

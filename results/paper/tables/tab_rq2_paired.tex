@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{RQ2: paired bootstrap (2000 resamples) of per-pair reciprocal rank, model minus baseline, 161 pairs.}
+\label{tab:rq2paired}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Model & vs. baseline & Δ MRR & 95\% CI & P(Δ ≤ 0) \\
+\midrule
+A: LightGBM & FDA-style average & 0.018 & -0.016 to 0.050 & 0.152 \\
+A: LightGBM & Jaro-Winkler & 0.067 & 0.029 to 0.104 & 0.000 \\
+A: LightGBM & Levenshtein & 0.085 & 0.049 to 0.121 & 0.000 \\
+B: LightGBM & FDA-style average & 0.033 & -0.011 to 0.076 & 0.068 \\
+B: LightGBM & Jaro-Winkler & 0.082 & 0.032 to 0.133 & 0.000 \\
+B: LightGBM & Levenshtein & 0.100 & 0.051 to 0.152 & 0.000 \\
+original: LightGBM & FDA-style average & -0.122 & -0.172 to -0.073 & 1.000 \\
+original: LightGBM & Jaro-Winkler & -0.072 & -0.120 to -0.027 & 1.000 \\
+original: LightGBM & Levenshtein & -0.054 & -0.096 to -0.013 & 0.996 \\
+\bottomrule
+\end{tabular}
+\end{table}

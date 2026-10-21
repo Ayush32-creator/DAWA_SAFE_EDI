@@ -1,0 +1,150 @@
+# Methods notes (Phase 8 material)
+
+Exact counts, steps and settings for the paper's Methods section. Every number is taken from a result file named next to it. The team writes the paper; this is source material, not paper text. Tables and figures: `results/paper/README.md`.
+
+## 1. Data
+
+| Source | Use | Count | File |
+|---|---|---|---|
+| A-Z Medicine Dataset of India (Kaggle, Shudhanshu Singh), about 2022 | Brand catalogue: name, composition, manufacturer, pack, discontinued flag | 253,973 products, 7,648 manufacturers; 7,905 discontinued (kept, flagged); 5 exact duplicates | `results/phase1_data_profile.md`, `results/phase2_cleaning_summary.md` |
+| 250k Medicines: Usage, Side Effects and Substitutes (same author) | Therapeutic, action and chemical class; uses | therapeutic class joined for 225,817 products (88.9%) | `results/phase2_cleaning_summary.md` |
+| Indian Medicine Data (Kaggle, mohneesh7) | Full compositions where A-Z truncates at 2 ingredients; sub-category | 671 compositions extended; 7,522 products with a sub-category | same |
+| ISMP List of Confused Drug Names (June 2024) | Training positives | 536 undirected pairs (listed in both directions, deduplicated; tall-man letters lowercased) | `results/phase1_ground_truth_report.md` |
+| ISMP High-Alert Medications, acute care (2024) | Danger (high-alert) | 39 items: 26 classes, 13 specific drugs (acute-care list only, team decision) | same |
+| Published Indian LASA pairs (Medindia 2016, Wal 2010, Paramathma 2015, a hospital list, Lancet Regional Health Southeast Asia 2024) | Indian test set | 199 pairs, of which 161 in the name test set | same |
+| Synthetic printed prescriptions (generated, seed 42) | Prescription-pipeline test | 1000 pages, 4,499 medicines | `results/phase5_synthetic_summary.md` |
+| Real anonymised prescriptions (team) | Real-world check | **[PLACEHOLDER: n, collected in Phase 6]** | - |
+| Pharmacist ratings (team) | Validation of model scores | **[PLACEHOLDER: raters, 200 pairs]** | `results/phase6/` |
+
+ISMP licence: the lists are used for internal research only and are not reproduced in the repository, results or the public app. Raw data are not redistributed.
+
+### Indian test set
+
+Exclusions from the 199 pairs (a pair can have more than one reason): likely US brand 9; packaging only 10 (dissimilar names); strength confusion 14 (kept separately for the prescription checker's strength logic); identical name 5 (kept for the same-name warning: Oceph, Ofloren, Medzol, Flucor, Linamac). Override: P03 (Ac2 / Ac-2, hyphen only, different drugs) kept. Result: **161 pairs** (Paramathma 55, Hospital list 39, Medindia 37, Wal 29, Lancet 1). `different_drug`: Yes 126, Partial 13, Unknown 10, No 9 (the 9 same-drug pairs are also reported as a separate subset). Brands were matched to A-Z by exact, then fuzzy (rapidfuzz) matching, and uncertain matches were reviewed by the team (72 review decisions applied). Source: `results/phase1_ground_truth_report.md`.
+
+## 2. Cleaning (Phase 2)
+
+- **Brand parsing** (`src/dawasafe/data/brand_parser.py`): each product name is split into stem, variant, strength and form. "Augmentin 625 Duo Tablet" becomes stem `augmentin`, variant `duo`, strength `625`, form `tablet`.
+  - Variant codes include Plus, Forte, Duo, DSR, DDS, Kid, Junior, short codes of up to 3 characters (D, CV, H, AM, ...) and release suffixes (SR, ER, MR, XR, OD, DT, DS, SF, ...).
+  - Hyphenated variant codes are split ("Pan-D"). The stem is lowercase alphanumerics.
+  - 30-sample parse audit: 29/30 correct.
+- **Compositions:** a sorted, salt-free ingredient set plus separate dose information, with a spelling map for common ingredients and fuzzy matching. 1,719 distinct ingredient names.
+- **Result:** **123,272 brand stems** and **185,500 stem + variant units**. 36,663 stems have more than one variant, 32,113 have more than one ingredient set, and 2,164 have every product discontinued. Source: `results/phase2_cleaning_summary.md`.
+- **Stem/unit profiles** (`src/dawasafe/features/labels.py`): the most common ingredient set among live products (all products if none are live), with its dose string, therapeutic class, action class and ISMP high-alert item.
+- **Generic-named products:** stems whose display name contains one of their own ingredient names (generic chains such as DavaIndia and Genericart, and plain generic names) are flagged (`dawasafe.risk.audit_filters.generic_named`) and reported separately in the audit.
+- Data-quality issues are logged, not silently fixed: `results/data_issues.md` (50 rows).
+
+## 3. Candidate pairs: blocking (Phase 2)
+
+All stem pairs would be 7.6 billion, so candidates are the union of:
+- character 2–3-gram TF-IDF nearest neighbours (k = 25);
+- nearest neighbours by Levenshtein, Jaro-Winkler and reversed-string Jaro-Winkler (k = 50);
+- the same Metaphone code;
+- the same first 3 letters (top 10 per prefix);
+- brand extensions (same stem, different variant).
+
+Result: **9,585,945 candidate pairs**: 9,474,332 cross-brand (0.12% of all pairs) and 111,613 extension pairs. **Blocking recall** on the evaluable Indian pairs (both brands confidently in A-Z) is **84.1% (90/107)**, below the 90% target. The team accepted this as a limitation. Source: `results/phase2_blocking_report.md`.
+
+## 4. Similarity features (Phase 3)
+
+32 features per pair, computed on stems. Brand extensions are compared on stem + variant. Source: `results/phase3_features_summary.md`.
+
+- **A. Spelling (9):** normalised Levenshtein, Damerau-Levenshtein, Jaro-Winkler, LCS ratio, bigram and trigram Dice, prefix match length, suffix match length, length difference.
+- **B. Sound (5):** Soundex, Metaphone and NYSIIS code equality; edit similarity between Metaphone codes and between NYSIIS codes (jellyfish).
+- **C. Indian accent (14):** A and B recomputed after `indian_normalize()` (`src/dawasafe/features/indian.py`). Ordered rules: ph→f, ck→k, sh→s, th→t, ee/ea/ie→i, oo/ou→u, x→ks, q→k, c(e/i/y)→s, c→k, w→v, z→j, final y→i, double letters collapsed. Each rule is documented with the Indian-English pronunciation feature it models.
+- **D. Handwriting (1):** weighted edit distance in which confusable letter groups cost 0.4 instead of 1. Single letters: a~o, u~v, n~h, i~l, e~c, g~q, 1~l. Two-for-one: rn~m, cl~d (`src/dawasafe/features/handwriting.py`).
+- **Variant (3):** same stem, variant differs, one name is a suffix extension of the other.
+- **Composition labels** (never model inputs): same composition / same ingredients, different dose / different ingredients, same class / different class / different ingredients, class unknown; and whether either side is high-alert.
+
+## 5. Confusability model (Phase 4, RQ2/RQ3)
+
+- **Training pairs:** 511 ISMP positives. 536 pairs minus 11 same-name pairs, 10 that reduce to the same stem + variant, and 4 that are Indian test pairs.
+- **Negatives:** 1× positives of each type: ISMP random, ISMP hard (nearest ISMP names by Levenshtein), Indian random, Indian hard (blocking candidates). Every negative that touches one of the 319 test-brand stems is excluded. Source: `results/phase4_training_data.md`.
+- **Models:** Logistic Regression (standardised, C = 1.0) and LightGBM (400 trees, learning rate 0.03, 15 leaves, min child samples 20, row and column subsampling 0.8, L2 1.0, seed 42). 5-fold stratified group cross-validation (1,317 groups). Source: `src/dawasafe/models/train.py`.
+- **Baselines:** Levenshtein, Jaro-Winkler, Soundex match, Metaphone match, Metaphone code similarity, and an FDA-style average of spelling and phonetic scores.
+- **Evaluation on the 161 Indian pairs (never used for training or tuning):**
+  - Ranking of each brand's true partner among its blocking candidates: MRR with 95% bootstrap CI (2000 resamples) and Recall@1/5/10/20.
+  - ROC-AUC and PR-AUC against hard negatives (blocker distractors) and random negatives.
+  - Paired bootstrap of per-pair reciprocal rank for model vs baseline and for the ablation.
+- **Transfer and revision:**
+  - The first model (ISMP positives only) did not transfer (MRR 0.129 vs 0.250 for the FDA-style average).
+  - Two experiments were then pre-declared in `results/rq2_revision_plan.md` (committed before running) and each was run once.
+    - A: ISMP negatives only, monotone LightGBM.
+    - B: leave-one-source-out, where each Indian source is scored by a model trained on ISMP pairs plus the Indian pairs of the *other* sources.
+  - This must be reported as a revision made after seeing the first test result.
+- **Audit scorer:** chosen by the pre-declared rule (highest pooled leave-one-source-out MRR): **B LightGBM, MRR 0.283**.
+  - It was retrained on all ISMP data plus all 161 Indian pairs (2,205 training pairs, 672 positives).
+  - Declared threshold **0.342**: the out-of-fold max-F1 threshold.
+  - Runner-up for sensitivity: the FDA-style average (logistic calibration, threshold 0.274).
+  - Source: `results/rq2_revision_report.md`.
+- **RQ3 ablation:** each model retrained without the 14 group-C features. Compared on all 161 pairs and on the 104 pairs whose names the normaliser changes.
+- **SHAP:** TreeSHAP global importance (first-run LightGBM, `results/rq2_report.md`) and per-pair explanations with the audit model, used in the app.
+
+## 6. Danger scoring and market audit (Phase 4, RQ1/RQ4)
+
+- **risk = calibrated confusability × danger.** Weights are fixed in `config/danger.json` before the audit:
+  - same composition 0.1 (low);
+  - same ingredients, different dose 0.4 (medium);
+  - different ingredients, same class 0.6 (medium-high);
+  - different ingredients, class unknown 0.7 (team decision; sensitivity 0.4 and 0.8);
+  - different class 0.8 (high);
+  - either side's composition on the ISMP high-alert list *and the compositions differ* 1.0 (highest).
+- **Tiers:** confusable pairs (score ≥ threshold) take the tier of their danger. Critical ≥ 1.0, High ≥ 0.7, Moderate ≥ 0.35, else Low; non-confusable pairs are Low.
+- **The one sentence for the Critical tier (team request):** "A different dose of the same ingredients counts as a different composition, so strength variants of a high-alert drug (e.g. midazolam 1 mg vs 5/10 mg) are Critical; of the 284,512 Critical brand-name pairs, 15,715 (5.5%) are such same-ingredient, different-dose pairs (1,332 of 7,760 at the strict cut-off)." Source: `results/rq4_critical_split.csv`.
+- **High-alert mapping** (`src/dawasafe/risk/high_alert.py`): ingredient names and ISMP class examples, action/chemical-class patterns for class items, and ANTI NEOPLASTICS for chemotherapy. Route restrictions apply.
+  - Known gap: class items without examples (opioids) are missed for combination products (`results/data_issues.md` row 49).
+- **Audit outputs:**
+  - counts at the declared threshold and at a strict cut-off of 0.9 (headline);
+  - a threshold curve;
+  - breakdowns by relation, therapeutic class and confusion type (brand extension; different stems from the same company; different companies; strength variant);
+  - an illustrative top 25;
+  - generic-named products in a separate section;
+  - a same-name table: identical brand names used by different companies for drugs that share no ingredient.
+  - Source: `results/audit_report.md`.
+
+## 7. Prescription pipeline (Phase 5)
+
+- **Synthetic generator** (`src/dawasafe/rx/synth.py`, `degrade.py`; seed 42):
+  - 1000 pages: 6 templates (clinic letterhead, hospital OPD, e-prescription, pharmacy bill, table, numbered list) and 4 font families (sans, serif, mono, narrow), 250 pages each.
+  - 3–6 real A-Z brands per page with real strengths and dosing patterns. People and clinics are fictional.
+  - Difficulty: clean 334 (flat scan); medium 333 (tilt 1–3°, mild blur, uneven light, noise, JPEG 70–85); hard 333 (tilt 3–7°, strong blur, shadow, fold, 40–60% downscale, phone noise, JPEG 35–60).
+  - Content: 500 pages with a brand from the Indian ground truth (380 LASA, 120 disambiguation cases with a strength or form clue) and 500 without.
+- **OCR** (100-image benchmark: 34 clean / 33 medium / 33 hard, CPU, one engine at a time): PaddleOCR 3.7 (PP-OCRv5 mobile, separate Python 3.12 environment), Tesseract 5.4 (PSM 3), EasyOCR 1.7.2. Source: `results/phase5_ocr_comparison.md`.
+- **Matching** (`src/dawasafe/rx/match.py`):
+  - A medicine line is detected by its dosage-form word or strength, and dosing and price columns are cut.
+  - The brand is parsed into stem, variant and strength, then matched to the catalogue (exact, then rapidfuzz ratio ≥ 85 with the same first letter). A brand written together with its suffix is split ("PanD").
+  - The printed suffix is resolved to a catalogue unit ignoring release codes; an unknown variant is reported as not found, with no composition shown.
+  - Brand-match accuracy is pooled over medicines. Both Phase 5 tables use this same matching (revision 2026-10-21).
+- **Alert policy** (team decision, `config/rx_alerts.json`; not tuned on the synthetic pages):
+  - **known confusion:** verified Indian ground-truth pairs plus 30 ISMP pairs whose names are both A-Z brands with different compositions; always shown.
+  - **possible confusion:** model partners with score ≥ 0.9, Critical tier only, at most 2 per medicine.
+  - **same-name warning.**
+  - The app adds **brand-extension** alerts as soft "Check the suffix" notes, which are full warnings only if the extension adds a high-alert drug or changes the therapeutic class. These are **not** part of the Phase 5 metrics.
+- **Context disambiguation** (fixed heuristic log-odds, not learned):
+  - prior +1.0 for the printed name;
+  - ±2.0 if the printed strength exists for only one brand;
+  - ±1.0 for the dosage form;
+  - ±0.5 per co-prescribed medicine sharing a class with only one side.
+  - A tie is shown as "Uncertain". Each case is scored as written and swapped.
+- **Metrics** (by difficulty and text source; synthetic only):
+  - brand match (stem; stem + variant);
+  - known-pair alert recall (model only; with the list, which is lookup);
+  - known-pair precision;
+  - alerts per page and the share of no-known-LASA pages alerted (an upper bound on false alarms);
+  - disambiguation correct / uncertain / wrong.
+  - Source: `results/phase5_rx_metrics.md`.
+- **App alert burden** (clean pages, `scripts/phase7_alert_burden.py`): share of pages with at least one warning, with extension alerts counted vs as notes.
+
+## 8. Validation (Phase 6): to be completed by the team
+
+- **Pharmacist rating study:** 200 pairs, stratified by model score (high/medium/low), shuffled, scores hidden (`results/phase6/pharmacist_form_pairs.csv`, Google Form in 4 sections of 50). Analysis plan: Fleiss' kappa across raters; model precision/recall/F1 against the majority vote; error analysis of false positives and negatives.
+  - **[PLACEHOLDER: number of pharmacists, their experience, rating scale, dates, consent procedure]**
+- **Real prescriptions:** 20–40 anonymised printed prescriptions, labels typed by the team. Run through the same pipeline and reported separately from synthetic results, never pooled.
+  - **[PLACEHOLDER: n, source settings, anonymisation procedure, OCR engine used]**
+
+## 9. Reproducibility
+
+- Python 3.14 project environment (`.venv`); PaddleOCR in a separate Python 3.12 environment (`.venv-paddle`). CPU only, on a 6 GB RAM laptop.
+- Fixed seed 42 everywhere (training data, folds, models, bootstrap, generator).
+- Each phase runs from `scripts/` (see the README). The tests (`pytest`) cover the parser, normaliser, features, matching, alerts and the app.
+- Frozen artefacts: Phase 4 audit model (`models/phase4_audit_lgbm.joblib`, local only), `config/danger.json`, `config/rx_alerts.json`.

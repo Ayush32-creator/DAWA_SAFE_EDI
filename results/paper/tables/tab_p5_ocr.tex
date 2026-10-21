@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Prescription pipeline: brand-match accuracy by OCR engine on 100 synthetic printed prescriptions (34 clean, 33 medium, 33 hard), CPU.}
+\label{tab:p5ocr}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Engine & Clean & Medium & Hard & All & Stem+variant (all) & Char. acc. (all) & s / image \\
+\midrule
+PaddleOCR 3.7 & 1.000 & 1.000 & 0.980 & 0.993 & 0.982 & 0.997 & 20.4 \\
+Tesseract 5.4 & 1.000 & 0.959 & 0.101 & 0.678 & 0.651 & 0.718 & 1.0 \\
+EasyOCR 1.7.2 & 0.816 & 0.752 & 0.154 & 0.568 & 0.522 & 0.721 & 41.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Synthetic pages only; real prescriptions are reported separately (Table \textbackslash{}ref{tab:realrx}).
+\end{table}

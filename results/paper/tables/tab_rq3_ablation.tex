@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{RQ3: with vs. without the 14 Indian-accent features (paired bootstrap of reciprocal rank). 104 = pairs where the Indian normalisation changes at least one name.}
+\label{tab:rq3}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Run & Model & Pairs & MRR with & MRR without & Δ (95\% CI) \\
+\midrule
+first run & Logistic Regression & 161 & 0.122 & 0.128 & -0.006 (-0.030 to 0.020) \\
+first run & LightGBM & 161 & 0.129 & 0.144 & -0.016 (-0.038 to 0.003) \\
+first run & Logistic Regression & 104 & 0.121 & 0.113 & 0.007 (-0.027 to 0.046) \\
+first run & LightGBM & 104 & 0.115 & 0.138 & -0.023 (-0.050 to -0.001) \\
+Exp. A & Logistic Regression & 161 & 0.201 & 0.199 & 0.002 (-0.015 to 0.018) \\
+Exp. A & LightGBM & 161 & 0.268 & 0.275 & -0.007 (-0.027 to 0.011) \\
+Exp. A & Logistic Regression & 104 & 0.185 & 0.190 & -0.005 (-0.028 to 0.020) \\
+Exp. A & LightGBM & 104 & 0.236 & 0.251 & -0.015 (-0.041 to 0.005) \\
+Exp. B & Logistic Regression & 161 & 0.162 & 0.178 & -0.016 (-0.048 to 0.012) \\
+Exp. B & LightGBM & 161 & 0.283 & 0.299 & -0.016 (-0.037 to 0.005) \\
+Exp. B & Logistic Regression & 104 & 0.143 & 0.160 & -0.017 (-0.061 to 0.026) \\
+Exp. B & LightGBM & 104 & 0.271 & 0.283 & -0.012 (-0.043 to 0.016) \\
+\bottomrule
+\end{tabular}
+\end{table}

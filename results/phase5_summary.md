@@ -47,7 +47,7 @@ Synthetic set: 1000 prescriptions (334 clean / 333 medium / 333 hard; 6 template
 
 | Metric | Perfect text | PaddleOCR | Tesseract | EasyOCR |
 |---|---|---|---|---|
-| Partner alerts per page, before → after | 13.1 → **1.12** | 12.0 → 1.17 | 8.6 → 0.84 | 7.7 → 0.76 |
+| Partner alerts per page, before → after | 13.1 → **1.12** | 12.1 → 1.17 | 8.6 → 0.84 | 7.7 → 0.76 |
 | Pages without a known Indian LASA brand that get any alert, before → after | 99.6% → **36.2%** | 100% → 31.2% | 60.4% → 16.7% | 75.0% → 12.5% |
 | Known-pair recall, model only, before (all partners) | 0.325 | 0.314 | 0.257 | 0.229 |
 | Known-pair recall, model only, after (Critical, max 2) | **0.027** | 0.029 | 0.014 | 0.014 |
