@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from dawasafe.rx.alerts import EXTENSION, KNOWN, POSSIBLE, AlertIndex, coarse_form, context_likelihood, norm_strength, verdict
+from dawasafe.rx.alerts import (EXTENSION, KNOWN, POSSIBLE, AlertIndex, coarse_form, context_likelihood, dose_note,
+                                extension_escalation, fmt_strengths, norm_strength, verdict)
 from dawasafe.rx.degrade import degrade
 from dawasafe.rx.match import BrandMatcher, name_part
 from dawasafe.rx.pipeline import check_prescription, check_typed
@@ -230,7 +231,8 @@ def test_brand_extension_alerts_both_directions():
     pan_d = _check("Pan D")
     ext = [p for p in pan_d.partners if p.alert_type == EXTENSION]
     assert ext[0].display == "Pan" and ext[0].composition == "pantoprazole"
-    assert "The letters after the name change the medicine" in ext[0].message("Pan D")
+    assert ext[0].note and ext[0].tier == ""            # same class, no high-alert drug: a soft note
+    assert ext[0].message("Pan D").startswith("Check the suffix")
     assert "confirm with your doctor or pharmacist" in ext[0].message("Pan D")
     pan = _check("Pan")                       # Pan alone shows its relatives with other drugs
     shown = [p.variant for p in pan.partners if p.alert_type == EXTENSION]
@@ -253,3 +255,41 @@ def test_possible_confusion_with_same_ingredient_is_not_called_a_different_medic
     p = _index_many().alerts_for("olvance", "", "", "", [])[1]       # partner composition 'x'
     assert "a different medicine" in p.message("Olvance", "olmesartan")
     assert "same ingredient" in p.message("Olvance", "x") and "different medicine" not in p.message("Olvance", "x")
+
+
+# ---- alert fatigue: brand extensions as notes unless escalated (team decision 2026-10-21) ----
+
+def test_extension_notes_are_not_counted_as_warnings():
+    r = _check("Pan D")
+    assert r.partners and r.notes == r.partners and r.warnings == []
+    assert not r.flagged                                  # "medicines with a warning" leaves it out
+
+
+def test_extension_escalated_for_high_alert_drug_or_other_class():
+    own = {"class": "PAIN ANALGESICS", "high_alert": ""}
+    assert "high-alert" in extension_escalation(own, {"class": "PAIN ANALGESICS", "high_alert": "opioids"}, "Dolo", "Dolo T")
+    assert "high-alert" in extension_escalation({"class": "X", "high_alert": "opioids"}, {"class": "X", "high_alert": ""})
+    assert "different types of medicine" in extension_escalation(own, {"class": "NEURO CNS", "high_alert": ""})
+    assert extension_escalation(own, {"class": "PAIN ANALGESICS", "high_alert": ""}) == ""
+    assert extension_escalation(own, {"class": "", "high_alert": ""}) == ""          # class unknown: note
+    both = {"class": "ANTI DIABETIC", "high_alert": "insulin"}
+    assert extension_escalation(both, dict(both)) == ""                              # same high-alert drug on both
+
+
+def test_escalated_extension_is_a_warning_in_the_report():
+    idx = _ext_index()
+    idx.units.loc[("dolo", "t"), "high_alert"] = "opioids"
+    idx.units.loc[[k for k in idx.units.index if k != ("dolo", "t")], "high_alert"] = ""
+    m = BrandMatcher(["pan", "panda", "telma", "augmentin", "dolo"], idx.unit_suffixes())
+    r = check_typed(["Dolo 650"], m, idx, extensions=True).medicines[0]
+    (p,) = r.partners
+    assert not p.note and r.warnings == [p] and r.flagged
+    assert "contains a high-alert medicine" in p.message("Dolo") and "confirm with your doctor or pharmacist" in p.message("Dolo")
+
+
+def test_same_drug_different_strength_wording():
+    assert fmt_strengths({"10mg", "5mg"}) == "5/10 mg"
+    assert fmt_strengths({"1mg"}) == "1 mg" and fmt_strengths(set()) == ""
+    assert dose_note({"1mg"}, {"5mg", "10mg"}, True) == ("Same drug, different strength (1 mg vs 5/10 mg). High-alert "
+                                                         "medicine: a strength mix-up can cause serious harm.")
+    assert dose_note({"1mg"}, {"1mg"}, False) == "Same drug, different strength."

@@ -5,8 +5,9 @@ Output (data/processed/, gitignored):
                              composition), top MAX_PARTNERS by risk, plus brand-extension partners
                              (other variants of the same stem with different drugs)
   rx_stem_info.parquet       per stem: display name, strengths, coarse forms, class, composition, use
-  rx_unit_info.parquet       per brand unit (stem + variant): composition, class, main use and number of
-                             catalogue products (Telma AM vs Telma H; brand-extension alerts list the most
+  rx_unit_info.parquet       per brand unit (stem + variant): composition, class, main use, ISMP high-alert
+                             category of the primary composition ('' if none; used to escalate brand-extension
+                             notes, never shown) and number of catalogue products (Telma AM vs Telma H; brand-extension alerts list the most
                              common siblings first)
   rx_same_name.json          (stem, variant) units used by different companies for unrelated drugs
   rx_known_pairs.json        'known confusion' pairs at brand-unit level: stem -> [(own variant, partner
@@ -106,7 +107,8 @@ def main() -> None:
     units = pd.DataFrame({"stem": uprof.index.get_level_values(0).astype(str),
                           "variant": uprof.index.get_level_values(1).astype(str),
                           "composition": uprof.primary_ingredients.fillna("").to_numpy(),
-                          "therapeutic_class": uprof.primary_class.fillna("").to_numpy()})
+                          "therapeutic_class": uprof.primary_class.fillna("").to_numpy(),
+                          "high_alert": uprof.high_alert.fillna("").astype(str).to_numpy()})
     units = units.merge(uagg.reset_index(), on=["stem", "variant"], how="left")
     units["n_products"] = units.n_products.fillna(0).astype("int32")
     units["primary_use"] = units.primary_use.fillna("")

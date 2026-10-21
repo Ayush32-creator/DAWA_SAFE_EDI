@@ -44,6 +44,7 @@ def test_home_numbers_come_from_the_exported_results():
     for n in ("138,395", "7,760", "27,581", "2,187"):
         assert n in text
     assert "Olvance" in text and "Oleanz" in text
+    assert "39%" not in text and "137 postgraduate" not in text      # removed until the full reference is given
 
 
 def test_typed_names_show_all_alert_types_without_switch_wording():
@@ -53,7 +54,7 @@ def test_typed_names_show_all_alert_types_without_switch_wording():
     assert not at.exception, at.exception
     text = _all_text(at)
     assert "Known confusion" in text and "Indocid" in text
-    assert "Brand extension" in text and "The letters after the name change the medicine" in text
+    assert "Check the suffix" in text                 # Pan D: brand-extension note (not a warning)
     assert "Same name, different medicines" in text
     assert "If this doesn&#x27;t match why you were prescribed it" in text or "If this doesn't match" in text
     assert "domperidone + pantoprazole" in text
@@ -114,3 +115,32 @@ def test_real_catalogue_variants_and_extension_alerts():
     aug = one("Augmentin 625 Duo")
     assert aug.medicine.variant == "duo" and not [p for p in aug.partners if p.alert_type == EXTENSION]
     assert one("Dolo 650").composition == "paracetamol"
+
+
+def test_inter_font_is_bundled_for_offline_use():
+    cfg = (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    assert "fonts.googleapis.com" not in cfg and "enableStaticServing = true" in cfg
+    for f in ("Inter-latin-variable.woff2", "Inter-latin-ext-variable.woff2", "OFL.txt"):
+        assert (ROOT / "app" / "static" / "fonts" / f).exists(), f
+        if f.endswith(".woff2"):
+            assert f"app/static/fonts/{f}" in cfg
+
+
+def test_medzol_same_drug_wording_and_extension_notes_on_catalogue():
+    """Medzol / Midzol (both midazolam): Critical by the high-alert rule, explained as a strength mix-up.
+    Pan D: brand extensions only as notes, not counted as a warning."""
+    import os
+    from dawasafe.rx.alerts import load_alert_index
+    from dawasafe.rx.match import BrandMatcher
+    from dawasafe.rx.pipeline import check_typed
+    art = Path(os.environ.get("DAWASAFE_ARTIFACTS", ROOT / "app" / "artifacts"))
+    idx = load_alert_index(art)
+    import pandas as pd
+    m = BrandMatcher(pd.read_parquet(art / "rx_stem_info.parquet").stem.astype(str).tolist(), idx.unit_suffixes())
+    med = check_typed(["Medzol"], m, idx, extensions=True).medicines[0]
+    mid = next(p for p in med.partners if p.display == "Midzol")
+    assert mid.tier == "Critical"
+    assert "Same drug, different strength (1 mg vs 5/10 mg). High-alert medicine: a strength mix-up can cause " \
+           "serious harm." in mid.message("Medzol", med.composition)
+    pan_d = check_typed(["Pan D"], m, idx, extensions=True).medicines[0]
+    assert pan_d.notes and not pan_d.warnings and not pan_d.flagged

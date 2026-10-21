@@ -10,7 +10,8 @@ Steps for one prescription:
    see config/rx_alerts.json), each with danger tier and a context likelihood. The
    co-prescribed classes are the therapeutic classes of the *other* matched medicines.
    With ``extensions=True`` (the app) brand-extension siblings with different ingredients
-   are added as a third alert type.
+   are added as a third alert type: a soft "Check the suffix" note, not counted as a warning,
+   unless escalated (high-alert drug added or a different therapeutic class).
 3. A same-name warning is added when the brand name is used for unrelated drugs.
 
 The strip check (prescription vs received strip) is not part of this module yet.
@@ -47,8 +48,19 @@ class MedicineReport:
         return f"{self.written} not found exactly in our data" + (f"; closest: {near}." if near else ".")
 
     @property
+    def warnings(self) -> list[Partner]:
+        """Partners shown as warnings (soft brand-extension notes left out)."""
+        return [p for p in self.partners if p.is_warning]
+
+    @property
+    def notes(self) -> list[Partner]:
+        """Brand-extension "Check the suffix" notes: informational, no tier, not counted as warnings."""
+        return [p for p in self.partners if not p.is_warning]
+
+    @property
     def flagged(self) -> bool:
-        return bool(self.partners) or self.same_name_warning
+        """Has a warning: a partner warning or a same-name warning. Notes alone do not count."""
+        return bool(self.warnings) or self.same_name_warning
 
 
 @dataclass

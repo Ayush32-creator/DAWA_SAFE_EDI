@@ -1,6 +1,6 @@
 /* DawaSafe app styles (loaded once per page by ui.load_css).
    Palette: blue primary for the interface; red/orange/amber/green only for risk tiers,
-   always with a text label. Font: Inter (theme, Google Fonts) with system fallbacks. */
+   always with a text label. Font: Inter (theme, bundled in app/static/fonts, OFL) with system fallbacks. */
 
 :root {
   --ds-primary: #1D4ED8;
@@ -147,6 +147,7 @@ p, li { line-height: 1.6; }
 .ds-tag.ok { background: var(--ds-low-bg); color: var(--ds-low); }
 .ds-tag.warn { background: var(--ds-moderate-bg); color: var(--ds-moderate); }
 .ds-tag.alert { background: var(--ds-critical-bg); color: var(--ds-critical); }
+.ds-tag.neutral { background: #EEF2F7; color: #334155; }
 
 .ds-med { background: var(--ds-card); border: 1px solid var(--ds-border); border-radius: 20px; padding: 1.3rem 1.4rem;
   box-shadow: var(--ds-shadow); margin-bottom: 1rem; }
@@ -163,6 +164,7 @@ p, li { line-height: 1.6; }
 .ds-partner.known { border-left-color: var(--ds-critical); background: #FFFBFB; }
 .ds-partner.extension { border-left-color: var(--ds-moderate); background: #FFFDF7; }
 .ds-partner.samename { border-left-color: var(--ds-high); background: #FFFCF8; }
+.ds-partner.note { border-left-color: #94A3B8; background: #F8FAFC; }  /* informational, not a tier */
 .ds-partner .phead { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .ds-partner .pname { font-weight: 700; font-size: 1.08rem; color: var(--ds-navy); }
 .ds-partner .msg { margin: .55rem 0 .2rem; font-size: .93rem; }

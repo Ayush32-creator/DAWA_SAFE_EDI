@@ -130,10 +130,11 @@ links them): **Home**, **Check a prescription** (photo of a printed prescription
 **Check a new brand name** (regulator mode), **Explore the data** (market dashboard) and **About & method**.
 Code: `app/streamlit_app.py` (navigation), `app/views/*.py` (pages), `app/ui.py` + `app/styles.css` (look),
 `app/loaders.py` (cached data). The app works offline from `app/artifacts/` and never reads `data/raw/` or ISMP
-files; Inter is loaded from Google Fonts when online, system fonts otherwise. OCR engine: PaddleOCR by default
+files; the Inter font is bundled in `app/static/fonts/` (OFL), so it looks the same offline. OCR engine: PaddleOCR by default
 when `.venv-paddle` exists (about 1 minute per photo on a CPU laptop), Tesseract as the fast fallback
 (selectable on the prescription page; used automatically if PaddleOCR fails). Alert policy:
-`config/rx_alerts.json` (known confusion, possible confusion, brand extension). The strip check is future work.
+`config/rx_alerts.json` (known confusion, possible confusion, brand extension; brand extensions are a soft
+"Check the suffix" note unless they add a high-alert drug or change the therapeutic class). The strip check is future work.
 
 Screenshots for the report: start the app, then `python scripts/phase7_screenshots.py` (needs
 `pip install playwright` and `python -m playwright install chromium`); output `results/app_screenshots/`.

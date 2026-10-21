@@ -1,9 +1,11 @@
 """Check a prescription: photo of a printed prescription (OCR) or typed brand names -> cards with alerts.
 
 Per medicine: name, Contains, Class, Used for. Per flagged partner (known confusion, possible
-confusion, brand extension) and for same-name warnings: the partner's Contains/Class/Used for,
+confusion, escalated brand extension) and for same-name warnings: the partner's Contains/Class/Used for,
 risk tier, why the names are similar (SHAP-based) and a neutral comparison line that ends with
-"confirm with your doctor or pharmacist". Nothing here tells the user which one to take.
+"confirm with your doctor or pharmacist". Other brand extensions are one soft "Check the suffix"
+note per medicine (neutral colour, no tier, not counted as a warning). Nothing here tells the
+user which one to take.
 """
 from __future__ import annotations
 
@@ -144,6 +146,16 @@ def partner_card(med, p, why: list[str]) -> str:
     return f'<div class="ds-partner {cls}">' + "".join(body) + "</div>"
 
 
+def suffix_note(med, notes) -> str:
+    """One neutral "Check the suffix" note listing the brand's other units with different ingredients."""
+    items = "".join(f"<li><b>{esc(p.display)}</b>: {esc(p.composition)}</li>" for p in notes)
+    return (f'<div class="ds-partner note"><div class="phead"><span class="ds-tag neutral">Check the suffix</span></div>'
+            f'<div class="msg">{esc(med.display)} is also sold under the same brand name with other letters after '
+            f'the name, and these contain different medicines. Check that the name on your strip matches your '
+            f'prescription; if it does not, confirm with your doctor or pharmacist.</div>'
+            f'<ul class="why">{items}</ul></div>')
+
+
 def same_name_card(med) -> str:
     entries = [e.strip() for e in loaders.same_name_companies().get((med.medicine.stem, med.medicine.variant), "").split("|")
                if e.strip()]
@@ -158,8 +170,9 @@ def same_name_card(med) -> str:
 
 def medicine_card(r, why_all) -> str:
     m = r.medicine
-    n = len(r.partners) + int(r.same_name_warning)
+    n = len(r.warnings) + int(r.same_name_warning)
     status = (f'<span class="ds-tag alert">{n} warning{"s" if n > 1 else ""}</span>' if n else
+              '<span class="ds-tag neutral">Check the suffix</span>' if r.notes else
               '<span class="ds-tag ok">No mix-up found</span>')
     strength = f" {m.strength}" if m.strength else ""
     read = ""
@@ -173,9 +186,11 @@ def medicine_card(r, why_all) -> str:
                      "your pharmacist.</div>")
     if r.same_name_warning:
         parts.append(same_name_card(r))
-    for p, why in zip(r.partners, why_all):
+    for p, why in zip(r.warnings, why_all):
         parts.append(partner_card(r, p, why))
-    if not n:
+    if r.notes:
+        parts.append(suffix_note(r, r.notes))
+    if not n and not r.notes:
         parts.append('<div class="ds-okline">No known or likely mix-up found for this name in our data. '
                      "This is not a guarantee; if anything looks different from what you expected, ask your "
                      "pharmacist.</div>")
@@ -244,7 +259,7 @@ if report is not None:
     if not meds:
         st.info("No medicine names were recognised. Try typing the names, one per line.")
     for r in meds:
-        why = partner_reasons(r.medicine.stem, r.medicine.variant, r.display, r.partners)
+        why = partner_reasons(r.medicine.stem, r.medicine.variant, r.display, r.warnings)
         html_block(medicine_card(r, why))
     st.write("")
     with st.container(horizontal=True, horizontal_alignment="center", gap="small"):

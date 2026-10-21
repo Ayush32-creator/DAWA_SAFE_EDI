@@ -49,11 +49,10 @@ a risk tier and the reasons the names look or sound alike.</p></div>""")
         st.switch_page(ui.PAGES["regulator"])
 
 # --- why it matters: facts only from the cited sources (CLAUDE.md, section 2) ---
+# The "39% of medication errors" survey fact is left out until the team has its full reference (2026-10-21).
 ui.section("Why it matters", "A known risk with few safeguards in India",
            "What published sources say about look-alike medicine names.", "alert")
 FACTS = [
-    ("39%", "of medication errors were due to look-alike/sound-alike names, in a survey of 137 postgraduate "
-            "residents.", "Survey of 137 postgraduate residents"),
     ("FDA", "The US FDA screens proposed drug names for look-alike and sound-alike risk with phonetic and "
             "spelling analysis (POCA). India's regulator, CDSCO, has no such tool.",
      "US FDA, Phonetic and Orthographic Computer Analysis (POCA)"),
@@ -62,7 +61,7 @@ FACTS = [
     ("Few studies", "Look-alike/sound-alike names in India have seen very little research.",
      "Neelakantan, Sharma & Kulkarni, Lancet Regional Health: Southeast Asia, 2024"),
 ]
-for col, (big, text, cite) in zip(st.columns(4, gap="small"), FACTS):
+for col, (big, text, cite) in zip(st.columns(len(FACTS), gap="small"), FACTS):
     col.markdown(f'<div class="ds-card fact"><div class="ds-fact-num">{esc(big)}</div><p>{esc(text)}</p>'
                  f'<div class="cite">Source: {esc(cite)}</div></div>', unsafe_allow_html=True)
 

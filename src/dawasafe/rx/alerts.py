@@ -11,6 +11,10 @@ Three alert types for every matched medicine (team decisions 2026-10-18 and 2026
 - **Brand extension**: other products sold under the same brand name with a different suffix
   *and* different ingredients (Pan vs Pan-D); up to ``max_extension_siblings``, the most
   common first. Siblings that differ only in strength or pack are not shown.
+  To limit alert fatigue (team decision 2026-10-21) a brand extension is a soft **note**
+  ("Check the suffix", no risk tier, not counted as a warning) unless it is *escalated* to a
+  full warning (``extension_escalation``): one of the two products contains a high-alert
+  medicine the other does not, or the two are in different therapeutic classes.
 The policy lives in config/rx_alerts.json and is not tuned on the synthetic test pages.
 ``policy="all"`` returns every partner in the index (the policy before this split), for
 the before/after comparison.
@@ -21,6 +25,9 @@ Other outputs:
   no unit matches, the brand is reported as not found exactly, with the closest units, and no
   composition is guessed;
 - same-name warning: the brand name is used by different companies for unrelated drugs;
+- dose note: a partner with the *same* ingredients (Medzol / Midzol, both midazolam) is described
+  as "same drug, different strength (1 mg vs 5/10 mg)", plus a high-alert sentence when the drug
+  is high-alert (the danger rule makes such pairs Critical: a strength mix-up can cause serious harm);
 - context: for each partner, how likely the *written* brand was intended, from strength,
   dosage form and co-prescribed classes (``context_likelihood``); a tie (exactly 0.5) is
   shown as "Uncertain" (``verdict``).
@@ -94,6 +101,14 @@ class Partner:
     use: str = ""
     likelihood_written: float = math.nan
     reasons: list = field(default_factory=list)
+    note: bool = False         # brand extension shown as a soft "Check the suffix" note, not a warning
+    escalation: str = ""       # why a brand extension is a full warning ('' for a note)
+    dose_note: str = ""        # same ingredients, different strength (see ``dose_note``)
+
+    @property
+    def is_warning(self) -> bool:
+        """Counted in "medicines with a warning"; soft extension notes are not."""
+        return not self.note
 
     @property
     def verdict(self) -> str:
@@ -106,20 +121,80 @@ class Partner:
         (a different strength or product, e.g. Medzol / Midzol, both midazolam) say so instead of
         calling it a different medicine.
         """
+        if self.alert_type == EXTENSION and self.note:
+            return (f"Check the suffix: {written} is also sold as {self.display} ({self.composition}). The letters "
+                    f"after the name change what the medicine contains. Check that the name on your strip matches "
+                    f"your prescription; if it does not, confirm with your doctor or pharmacist.")
         if self.alert_type == EXTENSION:
-            return (f"{written} has a similar-named product {self.display} ({self.composition}). The letters after "
-                    f"the name change the medicine. Check that the suffix on your strip matches your "
-                    f"prescription, and confirm with your doctor or pharmacist if it does not.")
+            return (f"{written} has a similar-named product {self.display} ({self.composition}). {self.escalation} "
+                    f"The letters after the name change the medicine. Check that the suffix on your strip matches "
+                    f"your prescription, and confirm with your doctor or pharmacist if it does not.")
         if self.alert_type == KNOWN:
             return (f"Known confusion: {written} and {self.display} are a published look-alike/sound-alike pair "
                     f"and differ in what they contain. Please confirm with your doctor or pharmacist which one "
                     f"was intended.")
         same = bool(written_composition) and written_composition == self.composition
+        if same and self.dose_note:
+            return (f"Possible confusion: {written} looks or sounds similar to {self.display} ({self.composition}). "
+                    f"{self.dose_note} This is a model estimate, not a known error; if in doubt, confirm with "
+                    f"your doctor or pharmacist.")
         what = ("which contains the same ingredient, possibly at a different strength" if same
                 else "a different medicine")
         return (f"Possible confusion: {written} looks or sounds similar to {self.display} ({self.composition}), "
                 f"{what}. This is a model estimate, not a known error; if in doubt, confirm with "
                 f"your doctor or pharmacist.")
+
+
+def fmt_strengths(strengths) -> str:
+    """{'5mg', '10mg'} -> '5/10 mg'; mixed units -> '5 mg/10 ml'; at most 4 values, smallest first."""
+    parsed = []
+    for x in strengths:
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)(\D.*)", str(x))
+        if m:
+            parsed.append((float(m.group(1)), m.group(1), m.group(2)))
+    if not parsed:
+        return ""
+    parsed.sort()
+    more = "…" if len(parsed) > 4 else ""
+    parsed = parsed[:4]
+    units = {u for _, _, u in parsed}
+    if len(units) == 1:
+        return "/".join(n for _, n, _ in parsed) + more + f" {units.pop()}"
+    return "/".join(f"{n} {u}" for _, n, u in parsed) + more
+
+
+def dose_note(strengths_a, strengths_b, high_alert: bool) -> str:
+    """'Same drug, different strength (1 mg vs 5/10 mg).' plus a high-alert sentence if ``high_alert``."""
+    a, b = fmt_strengths(strengths_a), fmt_strengths(strengths_b)
+    out = "Same drug, different strength" + (f" ({a} vs {b})." if a and b and a != b else ".")
+    if high_alert:
+        out += " High-alert medicine: a strength mix-up can cause serious harm."
+    return out
+
+
+def extension_escalation(own: dict, sib: dict, own_display: str = "", sib_display: str = "") -> str:
+    """Reason a brand extension is a full warning instead of a "Check the suffix" note ('' = note).
+
+    ``own``/``sib`` are ``AlertIndex.unit_info`` dicts ('class', 'high_alert'). Escalated when
+    the extension adds a high-alert drug (one product is high-alert and the other is not, or
+    their high-alert categories differ), or when both therapeutic classes are known and differ.
+    The ISMP category names are not shown to the user.
+    """
+    ha_o, ha_s = own.get("high_alert", ""), sib.get("high_alert", "")
+    if ha_s and ha_s != ha_o:
+        return (f"{sib_display or 'The other product'} contains a high-alert medicine, where a mix-up can cause "
+                f"serious harm.")
+    if ha_o and ha_o != ha_s:
+        return f"{own_display or 'This product'} contains a high-alert medicine that the other product does not."
+    co, cs = own.get("class", ""), sib.get("class", "")
+    if co and cs and co != cs:
+        return f"The two products are different types of medicine ({_nice(co)} vs {_nice(cs)})."
+    return ""
+
+
+def _nice(c: str) -> str:
+    """'NEURO CNS' -> 'Neuro CNS' (short words are abbreviations)."""
+    return " ".join(w if len(w) <= 3 else w.title() for w in str(c or "").split())
 
 
 def verdict(likelihood_written: float, partner_display: str = "the other brand") -> str:
@@ -203,6 +278,8 @@ class AlertIndex:
             d["composition"], d["class"] = r["composition"] or "", r["therapeutic_class"] or ""
             if "primary_use" in r.index and r["primary_use"]:
                 d["use"] = r["primary_use"]
+            ha = r["high_alert"] if "high_alert" in r.index else ""
+            d["high_alert"] = ha if isinstance(ha, str) else ""     # '' or NaN: not high-alert
         return d
 
     def stem_units(self, stem: str) -> pd.DataFrame:
@@ -264,7 +341,8 @@ class AlertIndex:
         without a listed composition are left out; one unit per composition, the most common first.
         """
         n = self.cfg.get("max_extension_siblings", 3) if n is None else n
-        own = self.unit_info(stem, variant)["composition"]
+        own_info = self.unit_info(stem, variant)
+        own = own_info["composition"]
         if not own:
             return []
         u = self.stem_units(stem)
@@ -277,19 +355,22 @@ class AlertIndex:
         out = []
         for v in u.variant.head(n):
             i = self.unit_info(stem, v)
+            why = extension_escalation(own_info, i, own_info["display"], i["display"])
             out.append(Partner(stem=stem, variant=v, display=i["display"], composition=i["composition"],
-                               therapeutic_class=i["class"], confusability=math.nan, tier=tiers.get(v, ""),
-                               kind="brand extension", alert_type=EXTENSION, use=i["use"]))
+                               therapeutic_class=i["class"], confusability=math.nan,
+                               tier=tiers.get(v, "") if why else "", kind="brand extension", alert_type=EXTENSION,
+                               use=i["use"], note=not why, escalation=why))
         return out
 
     def stem_info(self, stem: str) -> dict:
         r = self.info.loc[stem] if stem in self.info.index else None
         if r is None:
-            return {"display": stem, "strengths": set(), "forms": set(), "class": "", "composition": "", "use": ""}
+            return {"display": stem, "strengths": set(), "forms": set(), "class": "", "composition": "", "use": "",
+                    "high_alert": ""}
         return {"display": r["display"], "strengths": set(filter(None, str(r["strengths"]).split("|"))),
                 "forms": set(filter(None, str(r["forms"]).split("|"))),
                 "class": r["therapeutic_class"] or "", "composition": r["composition"] or "",
-                "use": r["primary_use"] or ""}
+                "use": r["primary_use"] or "", "high_alert": ""}
 
     def _model_partners(self, stem: str, variant: str) -> list[Partner]:
         """All index partners of (stem, variant), best risk first (index order)."""
@@ -345,10 +426,16 @@ class AlertIndex:
             raise ValueError(f"unknown policy {policy!r}")
         out = known + ext + model
         w = self.stem_info(stem)
+        own = self.unit_info(stem, variant)
         for p in out:
-            p.likelihood_written, p.reasons = context_likelihood(w, self.stem_info(p.stem), strength, form, co_classes)
+            pinfo = self.stem_info(p.stem)
+            p.likelihood_written, p.reasons = context_likelihood(w, pinfo, strength, form, co_classes)
+            pu = self.unit_info(p.stem, p.variant)
             if not p.use:
-                p.use = self.unit_info(p.stem, p.variant)["use"]
+                p.use = pu["use"]
+            if p.alert_type != EXTENSION and own["composition"] and p.composition == own["composition"]:
+                p.dose_note = dose_note(w["strengths"], pinfo["strengths"],
+                                        bool(own["high_alert"] or pu["high_alert"]))
         return out
 
 
