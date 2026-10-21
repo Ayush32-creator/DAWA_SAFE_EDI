@@ -1,0 +1,7 @@
+subset,Critical pairs,main (class unknown 0.7),strict cut-off 0.9
+brand-name pairs,different ingredients (high-alert drug involved),268797,6428
+brand-name pairs,"same ingredients, different dose (high-alert drug)",15715,1332
+brand-name pairs,Critical total,284512,7760
+generic-named pairs,different ingredients (high-alert drug involved),3854,109
+generic-named pairs,"same ingredients, different dose (high-alert drug)",107,21
+generic-named pairs,Critical total,3961,130

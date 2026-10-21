@@ -39,6 +39,16 @@ Colour: the references are a bright royal blue. The request asked for a calm dee
 
 ### Not done / open
 
-- The Google Fonts request needs internet. Offline, the app uses system fonts.
-- The "39%" survey fact has no full reference in CLAUDE.md. It is cited as "Survey of 137 postgraduate residents"; the team should add the full reference.
+- ~~The Google Fonts request needs internet.~~ Fixed in 7.1: Inter is bundled.
+- ~~The "39%" survey fact has no full reference.~~ Removed from the app in 7.1 until the team gives the reference.
 - `app/design_refs/` (third-party website screenshots) is left untracked and not committed.
+
+## Revision 7.1 (2026-10-21, tag `phase-7.1`)
+
+| Request | Done |
+|---|---|
+| Alert fatigue | Brand extensions are a neutral "Check the suffix" note (no tier, not counted in "medicines with a warning"), grouped in one box per medicine. Full warning only when the extension adds a high-alert drug or is in a different therapeutic class (`extension_escalation`). Share of clean synthetic pages with at least one warning: 96.7% with extension alerts counted vs 77.8% with notes not counted (perfect text; Phase 5 policy without extensions 69.5%). Details: `results/app_revision_alert_check.md`. Phase 5 metrics leave extension alerts out (`extensions=False`), stated in `results/phase5_summary.md`. |
+| Medzol / Midzol Critical | Not a same-composition pair: midazolam 1 mg vs 5/10 mg, so "same ingredients, different dose", made Critical by the high-alert rule. Team decision: rule kept. The app now says "Same drug, different strength (1 mg vs 5/10 mg). High-alert medicine: a strength mix-up can cause serious harm." Same-composition pairs shown as Critical or High: 0. The Critical tier is split into different ingredients vs dose only in `results/audit_report.md` and `results/rq4_critical_split.csv`. |
+| 39% fact | Removed from the Home page (three facts remain). |
+| Font | Inter variable font (latin + latin-ext, OFL 1.1, Fontsource 5.2.5) in `app/static/fonts/`, loaded with `[[theme.fontFaces]]` and static serving. No request to Google Fonts. |
+| Phase 5 numbers | The OCR comparison now uses the checker's matching, so both Phase 5 tables give PaddleOCR hard 0.980. |

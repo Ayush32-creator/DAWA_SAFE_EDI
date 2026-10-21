@@ -4,8 +4,12 @@ Metrics, per engine and difficulty (clean / medium / hard):
 - character accuracy on medicine lines: for each printed medicine line, the best-aligned
   substring of any OCR segment (rapidfuzz partial alignment); accuracy = 1 - edit distance /
   length of the printed line (floored at 0). Case-insensitive.
-- brand-match accuracy: share of printed medicines whose catalogue stem is found by the
-  matcher (dawasafe.rx.match) on that page; "unit" also requires the variant (Pan vs Pan-D).
+- brand-match accuracy: share of printed medicines whose catalogue stem is found on that page,
+  pooled over all medicines of a difficulty level; "unit" also requires the variant (Pan vs Pan-D).
+  Matching is the prescription checker's own (matcher with brand-unit suffixes, then
+  ``AlertIndex.resolve_variant``), so these figures equal the brand-match tables of
+  results/phase5_rx_metrics.md (revision 2026-10-21; before, the bare matcher and a per-page
+  mean were used, e.g. PaddleOCR hard 0.970 instead of 0.980).
 - extra matches per page: matched stems that are not on the page (false brand matches).
 - seconds per image (CPU, this laptop; one engine at a time).
 "perfect text" runs the matcher on the printed lines themselves (no OCR): the matcher's ceiling.
@@ -24,6 +28,7 @@ import pandas as pd
 from rapidfuzz import fuzz
 from rapidfuzz.distance import Levenshtein
 
+from dawasafe.rx.alerts import load_alert_index
 from dawasafe.rx.match import BrandMatcher
 from dawasafe.utils import paths
 
@@ -46,28 +51,32 @@ def char_accuracy(truth: str, segments: list[str]) -> float:
     return best
 
 
-def evaluate_page(label: dict, segments: list[dict], matcher: BrandMatcher) -> dict:
+def evaluate_page(label: dict, segments: list[dict], matcher: BrandMatcher, index=None) -> dict:
     meds = label["medicines"]
     texts = [s["text"] for s in segments]
     found = matcher.match_segments(segments)
+    if index is not None:                    # printed suffix -> catalogue unit, as in the checker
+        for m in found:
+            m.variant, _ = index.resolve_variant(m.stem, m.variant)
     stems = {m.stem for m in found}
     units = {(m.stem, m.variant) for m in found}
     truth_stems = {m["stem"] for m in meds}
     return {"char_acc": float(np.mean([char_accuracy(m["line_text"], texts) for m in meds])),
-            "brand_acc": float(np.mean([m["stem"] in stems for m in meds])),
-            "unit_acc": float(np.mean([(m["stem"], m["variant"]) in units for m in meds])),
+            "brand_hits": sum(m["stem"] in stems for m in meds),
+            "unit_hits": sum((m["stem"], m["variant"]) in units for m in meds),
             "extra_matches": len(stems - truth_stems), "n_medicines": len(meds)}
 
 
 def main() -> None:
     ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
-    matcher = BrandMatcher(stems)
+    index = load_alert_index(paths.PROCESSED)
+    matcher = BrandMatcher(stems, index.unit_suffixes())
     rows = []
     for rid in ids:
         label = json.loads((SYN / f"{rid}.json").read_text(encoding="utf-8"))
         perfect = [{"text": m["line_text"]} for m in label["medicines"]]
-        r = evaluate_page(label, perfect, matcher)
+        r = evaluate_page(label, perfect, matcher, index)
         rows.append({"engine": "perfect text (no OCR)", "rx_id": rid, "difficulty": label["difficulty"], **r,
                      "seconds": 0.0})
         for eng in ENGINES:
@@ -76,15 +85,19 @@ def main() -> None:
                 continue
             o = json.loads(f.read_text(encoding="utf-8"))
             rows.append({"engine": eng, "rx_id": rid, "difficulty": label["difficulty"],
-                         **evaluate_page(label, o["segments"], matcher), "seconds": o["seconds"]})
+                         **evaluate_page(label, o["segments"], matcher, index), "seconds": o["seconds"]})
     df = pd.DataFrame(rows)
     df.to_csv(paths.RESULTS / "phase5_ocr_per_image.csv", index=False)
-    agg = {"images": ("rx_id", "count"), "char_acc": ("char_acc", "mean"), "brand_acc": ("brand_acc", "mean"),
-           "unit_acc": ("unit_acc", "mean"), "extra_matches_per_page": ("extra_matches", "mean"),
-           "sec_per_image": ("seconds", "mean")}
+    agg = {"images": ("rx_id", "count"), "char_acc": ("char_acc", "mean"), "brand_hits": ("brand_hits", "sum"),
+           "unit_hits": ("unit_hits", "sum"), "n_medicines": ("n_medicines", "sum"),
+           "extra_matches_per_page": ("extra_matches", "mean"), "sec_per_image": ("seconds", "mean")}
     by = df.groupby(["engine", "difficulty"]).agg(**agg).reset_index()
     tot = df.groupby("engine").agg(**agg).reset_index().assign(difficulty="all")
     res = pd.concat([by, tot]).sort_values(["engine", "difficulty"])
+    res["brand_acc"] = res.brand_hits / res.n_medicines
+    res["unit_acc"] = res.unit_hits / res.n_medicines
+    res = res[["engine", "difficulty", "images", "char_acc", "brand_acc", "unit_acc", "extra_matches_per_page",
+               "sec_per_image"]]
     res.to_csv(paths.RESULTS / "phase5_ocr_comparison.csv", index=False)
 
     def pivot(col):

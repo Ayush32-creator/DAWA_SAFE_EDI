@@ -225,6 +225,16 @@ def main(rescore: bool = False) -> None:
                                             index=pd.Index(class_names, name="class")) \
             .query("count >= 500").sort_values("mean risk", ascending=False)
         crit = sel & (tcode["main"] == 0)
+        # Critical = a high-alert drug and different compositions; split by ingredients vs dose only
+        # (team request 2026-10-21; the danger rule itself is unchanged)
+        dose = rel_code == RC["same_ingredients_diff_dose"]
+        split = {}
+        for name, label in (("main", "main (class unknown 0.7)"), ("strict", f"strict cut-off {STRICT}")):
+            c = sel & (tcode[name] == 0)
+            split[label] = [int((c & ~dose).sum()), int((c & dose).sum()), int(c.sum())]
+        out["critical_split"] = pd.DataFrame(split, index=pd.Index(
+            ["different ingredients (high-alert drug involved)", "same ingredients, different dose (high-alert drug)",
+             "Critical total"], name="Critical pairs"))
         out["critical_items"] = pd.Series(np.r_[ha_items[ia[crit]], ha_items[ib[crit]]]).replace("", np.nan) \
             .dropna().value_counts().rename_axis("ISMP high-alert class/drug").to_frame("critical-pair sides")
         ext_diff = sel & ext & np.isin(rel_code, [RC[c] for c in ("diff_ingredients_same_class",
@@ -300,6 +310,8 @@ def main(rescore: bool = False) -> None:
     S["types"].to_csv(paths.RESULTS / "rq4_confusion_types.csv", index=False)
     S["risk_by_class"].to_csv(paths.RESULTS / "rq4_risk_by_class.csv")
     S["critical_items"].to_csv(paths.RESULTS / "rq4_critical_high_alert_items.csv")
+    pd.concat({"brand-name pairs": S["critical_split"], "generic-named pairs": G["critical_split"]},
+              names=["subset"]).to_csv(paths.RESULTS / "rq4_critical_split.csv")
     G["tier_counts"].to_csv(paths.RESULTS / "rq1_generic_named_tier_counts.csv")
     log("top lists done")
 
@@ -388,6 +400,7 @@ def main(rescore: bool = False) -> None:
 
     # ---------------------------------------------------------------- report
     tcm = S["tier_counts"]
+    cs = S["critical_split"]
     runner_overlap = S["overlaps"][f"runner-up scorer ({sc['runner_up']['scorer']})"]
     strict_row = S["cutoffs"].iloc[-1]
     lines = [
@@ -397,7 +410,8 @@ def main(rescore: bool = False) -> None:
         "## Key findings", "",
         f"1. **Risk tiers (brand-name pairs):** at the declared threshold ({thr_main:.2f}), "
         f"{tcm.iloc[0, 0]:,} Critical (a high-alert drug involved), {tcm.iloc[1, 0]:,} High and "
-        f"{tcm.iloc[2, 0]:,} Moderate pairs.",
+        f"{tcm.iloc[2, 0]:,} Moderate pairs. Of the Critical pairs, {cs.iloc[0, 0]:,} have different ingredients "
+        f"and {cs.iloc[1, 0]:,} have the same ingredients at a different dose (a strength mix-up of a high-alert drug).",
         f"2. **Strict cut-off ({STRICT}):** {int(strict_row['confusable, different compositions']):,} brand-name pairs "
         f"are confusable and contain different drugs, {int(strict_row['with high-alert danger']):,} of them with a "
         "high-alert drug. Counts fall steeply as the threshold rises (figure `results/figures/rq1_threshold_curve.png`), "
@@ -440,6 +454,13 @@ def main(rescore: bool = False) -> None:
         "### Confusion types (overlapping rows)", "", S["types"].round(3).to_markdown(index=False), "",
         "### Classes with the highest mean risk (≥ 500 confusable pair-sides)", "",
         S["risk_by_class"].head(15).round(3).to_markdown(), "",
+        "### Critical tier: different ingredients vs dose only", "",
+        "Under `config/danger.json`, a pair is Critical when either side's composition is on the ISMP high-alert "
+        "list and the two compositions differ. A different dose of the same ingredients counts as different "
+        "(Medzol 1 mg vs Midzol 5/10 mg, both midazolam), because a strength mix-up of a high-alert drug can cause "
+        "serious harm. Pairs with the identical composition are never Critical (danger 0.1, Low). The split below "
+        "does not change the rule or the tier counts (`results/rq4_critical_split.csv`).", "",
+        cs.to_markdown(), "",
         "### ISMP high-alert items behind Critical pairs", "", S["critical_items"].head(15).to_markdown(), "",
         f"### Illustrative examples: the {TOP_N} highest-risk brand-name pairs", "",
         "**These are examples, not a definitive ranking.** Many pairs score close to the maximum, so their order is "

@@ -17,19 +17,19 @@ Engines: Tesseract 5.4 (pytesseract, page segmentation mode 3); EasyOCR 1.7.2 (E
 
 | engine                |   clean |   medium |   hard |   all |
 |:----------------------|--------:|---------:|-------:|------:|
-| easyocr               |   0.795 |    0.749 |  0.161 | 0.57  |
-| paddleocr             |   1     |    1     |  0.97  | 0.99  |
+| easyocr               |   0.816 |    0.752 |  0.154 | 0.568 |
+| paddleocr             |   1     |    1     |  0.98  | 0.993 |
 | perfect text (no OCR) |   1     |    1     |  1     | 1     |
-| tesseract             |   1     |    0.958 |  0.085 | 0.684 |
+| tesseract             |   1     |    0.959 |  0.101 | 0.678 |
 
 ## Brand-match accuracy including the variant (stem + variant)
 
 | engine                |   clean |   medium |   hard |   all |
 |:----------------------|--------:|---------:|-------:|------:|
-| easyocr               |   0.748 |    0.692 |  0.129 | 0.525 |
-| paddleocr             |   1     |    1     |  0.938 | 0.98  |
+| easyocr               |   0.759 |    0.697 |  0.128 | 0.522 |
+| paddleocr             |   1     |    1     |  0.946 | 0.982 |
 | perfect text (no OCR) |   1     |    1     |  1     | 1     |
-| tesseract             |   0.96  |    0.93  |  0.067 | 0.655 |
+| tesseract             |   0.957 |    0.938 |  0.081 | 0.651 |
 
 ## False brand matches per page
 

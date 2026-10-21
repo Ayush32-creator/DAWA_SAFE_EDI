@@ -31,6 +31,7 @@ Synthetic set: 1000 prescriptions (334 clean / 333 medium / 333 hard; 6 template
 - Memory: the first PaddleOCR run was stopped by the system at 58/100 images because the laptop ran low on memory. The remaining 42 were run alone, in separate processes of 10 images each, and completed. All three engines cover the same 100 pages.
 - Bug fixed before the final run: the pattern that trims dosing and price columns from a medicine line had literal backspace characters in place of its `\b` word boundaries. With the fix, Tesseract stem + variant accuracy on clean pages rose from 0.66 to 0.96. "Nasal Spray <brand>" lines are now also read.
 - Re-run 2026-10-20 after the app revision fixed variant matching (a printed suffix is now matched to the catalogue unit ignoring release codes, "Pan D" -> "Pan-D Capsule PR", and "PanD" written without a space is split into Pan + D instead of being fuzzy-matched to another brand). Effect on these tables: PaddleOCR brand match on hard pages 0.973 -> 0.980 (all 0.991 -> 0.993; stem + variant 0.979 -> 0.982), Tesseract stem + variant 0.648 -> 0.651, EasyOCR 0.520 -> 0.522. Under the old "before" policy, PaddleOCR hard pages get slightly more partner alerts per page (10.55 -> 10.82) because more medicines are matched; no figure under the current (after) policy and no recall, precision or false-alarm figure in section 3 changed. Full tables: `results/phase5_rx_metrics.md`.
+- Revision 2026-10-21: `scripts/phase5_ocr_eval.py` now matches brands exactly as the checker does (matcher with brand-unit suffixes, then variant resolution) and pools brand-match accuracy over all medicines of a difficulty level. `results/phase5_ocr_comparison.md` therefore gives the same brand-match figures as `results/phase5_rx_metrics.md` (PaddleOCR hard 0.980, all 0.993; stem + variant 0.982). Before, it used the bare matcher and a per-page mean (PaddleOCR hard 0.970). Use these updated figures in the paper.
 
 ## 3. Alerts (5c)
 
@@ -40,6 +41,7 @@ Synthetic set: 1000 prescriptions (334 clean / 333 medium / 333 hard; 6 template
 - **Possible confusion** (model): Phase 4 partners with score ≥ 0.9 (and brand extensions with different drugs), **Critical tier only, at most 2 per medicine**, with softer wording ("a model estimate, not a known error").
 - Settings in `config/rx_alerts.json`. **Nothing was tuned on the synthetic pages.** The final app cutoff will be set from the Phase 6 pharmacist ratings.
 - *Before* = every partner in the index plus the known pairs (the policy before this decision), reported for comparison.
+- **Brand-extension alerts are not part of these metrics.** The evaluation runs with `extensions=False`. The app's brand-extension alerts, both the soft "Check the suffix" notes and the escalated extension warnings (team decision 2026-10-21), are app-only. Their effect on clean synthetic pages is reported separately in `results/app_revision_alert_check.md`.
 
 ### Results (perfect text = printed lines without OCR, all 1000 pages; PaddleOCR = 100 benchmark pages)
 
