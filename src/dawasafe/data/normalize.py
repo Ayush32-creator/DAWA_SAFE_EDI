@@ -95,6 +95,7 @@ INGREDIENT_SYNONYMS = {
     "cephalexin": "cefalexin",
     # US names (USAN) -> INN
     "acetaminophen": "paracetamol",
+    "paracetamol/acetaminophen": "paracetamol",   # A-Z spelling (data_issues row 50)
     "albuterol": "salbutamol",
     "levalbuterol": "levosalbutamol",
     "glyburide": "glibenclamide",

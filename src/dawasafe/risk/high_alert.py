@@ -9,8 +9,8 @@ class examples are read at runtime from data/ground_truth/ismp_high_alert.csv
   flags injectable products (form contains injection/infusion/...).
 
 A product is high-alert if
-1. one of its ingredients matches an ISMP specific drug or a class example
-   (all words of the ISMP name occur in the ingredient name), or
+1. one of its ingredients matches an ISMP specific drug, a class example or a
+   CLASS_INGREDIENTS entry (all words of the name occur in the ingredient name), or
 2. its action/chemical class matches a CLASS_PATTERNS entry, or
 3. it is in therapeutic class ANTI NEOPLASTICS (ISMP "chemotherapeutic agents").
 Route restrictions apply to all three.
@@ -49,6 +49,20 @@ CLASS_PATTERNS = {
     "anesthetic agents": r"general anaesthetic",
     "moderate sedation agents": r"^benzodiazepines$|alpha 2-adrenoceptor agonists \(anaesthetic\)",
 }
+# ISMP class item -> ingredient names that belong to it. Needed because the class
+# pattern above only sees the 250k action class, and combination products
+# (paracetamol + tramadol, chlorpheniramine + codeine) have none in the 250k join
+# (data_issues row 49, fixed 2026-10-22). The list is every A-Z ingredient whose
+# single-ingredient products carry an "opioids" action class under CLASS_PATTERNS;
+# it is not an extra clinical judgement. Not included because no product has an
+# opioid action class in the 250k table: dextromethorphan, pholcodine, noscapine
+# (antitussives), loperamide, diphenoxylate (antidiarrhoeals), naloxone, naltrexone
+# (antagonists).
+CLASS_INGREDIENTS = {
+    "opioids": ["buprenorphine", "butorphanol", "codeine", "dextropropoxyphene", "ethylmorphine",
+                "fentanyl", "morphine", "nalbuphine", "pentazocine", "pethidine", "tapentadol",
+                "tramadol"],
+}
 INJECTABLE_FORM = re.compile(r"injection|infusion|vial|syringe|pfs|cartridge|penfill|\bpen\b")
 _ROUTE_INJECTION = re.compile(r"\b(iv|im|subcutaneous|intraosseous|injection)\b")
 # A name match through an ISMP class example is skipped when the product's own
@@ -85,6 +99,9 @@ def load_rules(csv_path=None) -> pd.DataFrame:
             rows.append({"kind": "name", "key": normalize_ingredient(ex), "item": r.item, "route": route})
         if r.type == "class" and r.item in CLASS_PATTERNS:
             rows.append({"kind": "class", "key": CLASS_PATTERNS[r.item], "item": r.item, "route": route})
+        if r.type == "class":
+            for ing in CLASS_INGREDIENTS.get(r.item, []):
+                rows.append({"kind": "name", "key": ing, "item": r.item, "route": route})
     return pd.DataFrame(rows).drop_duplicates(["kind", "key", "route"]).reset_index(drop=True)
 
 

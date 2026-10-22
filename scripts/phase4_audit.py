@@ -20,8 +20,10 @@ the count depends on the threshold, and presents the top 25 as illustrative exam
 
 Decision support and research only, not medical advice.
 
-Run:  python scripts/phase4_audit.py [--rescore]
-      (--rescore recomputes the 9.59M scores; otherwise the saved scores are reused)
+Run:  python scripts/phase4_audit.py [--rescore | --relabel]
+      (--rescore recomputes the 9.59M scores; otherwise the saved scores are reused.
+       --relabel keeps the saved scores and refreshes the composition and high-alert
+       labels from pair_features.parquet, e.g. after the data_issues 49/50 fix)
 """
 from __future__ import annotations
 
@@ -102,7 +104,38 @@ def score_pairs(sc: dict, log) -> pd.DataFrame:
     return d
 
 
-def main(rescore: bool = False) -> None:
+def relabel_scores(log) -> pd.DataFrame:
+    """Saved scores with relation and either_high_alert re-read from pair_features.parquet.
+
+    Rows are in the same order in both files (both follow candidate_pairs.parquet);
+    the pair ids are checked before the labels are replaced. Scores are not touched.
+    """
+    d = pd.read_parquet(SCORES)
+    ids = ["pair_type", "stem_id_a", "stem_id_b", "variant_a", "variant_b"]
+    rel, ha, i = [], [], 0
+    src = pq.ParquetFile(paths.PROCESSED / "pair_features.parquet")
+    for batch in src.iter_batches(batch_size=BATCH, columns=ids + ["label_relation", "label_either_high_alert"]):
+        f = batch.to_pandas()
+        n = len(f)
+        for c in ids:
+            if not (d[c].iloc[i:i + n].astype(str).to_numpy() == f[c].astype(str).to_numpy()).all():
+                raise ValueError(f"pair order differs between saved scores and pair_features ({c})")
+        rel.append(f["label_relation"].astype(str).astype("category"))
+        ha.append(f["label_either_high_alert"].to_numpy(np.uint8))
+        i += n
+        del f, batch
+    if i != len(d):
+        raise ValueError("saved scores and pair_features have different lengths")
+    d["relation"] = pd.Categorical(union_categoricals(rel))
+    d["either_high_alert"] = np.concatenate(ha)
+    del rel, ha
+    gc.collect()
+    d.to_parquet(SCORES, index=False)
+    log(f"relabelled {len(d):,} saved pairs (scores unchanged)")
+    return d
+
+
+def main(rescore: bool = False, relabel: bool = False) -> None:
     t0 = time.time()
     log = lambda m: print(f"[{time.time() - t0:5.0f}s] {m}", flush=True)  # noqa: E731
     cfg = load_config()
@@ -111,7 +144,7 @@ def main(rescore: bool = False) -> None:
     if rescore or not SCORES.exists():
         d = score_pairs(sc, log)
     else:
-        d = pd.read_parquet(SCORES)
+        d = relabel_scores(log) if relabel else pd.read_parquet(SCORES)
         for c in ("pair_type", "variant_a", "variant_b", "relation"):
             d[c] = d[c].astype("category")
         log(f"loaded saved scores for {len(d):,} pairs (use --rescore to recompute)")
@@ -495,4 +528,4 @@ def main(rescore: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    main(rescore="--rescore" in sys.argv)
+    main(rescore="--rescore" in sys.argv, relabel="--relabel" in sys.argv)

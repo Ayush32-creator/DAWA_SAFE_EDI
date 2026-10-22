@@ -1,5 +1,5 @@
 confusion type,candidate pairs,confusable,Critical,High,Moderate,Low,share Critical+High
-"brand extension (same stem, different variant)",111573,111573,6268,24191,73329,7785,0.27299615498373264
-"different stems, same company",124007,65855,4737,48112,12062,944,0.8025055045175006
-"different stems, different companies",9261027,4399291,273507,2611129,1086173,428482,0.6557047487879297
-"strength variant (same ingredients, different dose)",576115,375627,15715,0,359912,0,0.041836715678052964
+"brand extension (same stem, different variant)",111573,111573,7015,23920,72847,7791,0.277262420119563
+"different stems, same company",124007,65855,5424,47519,11967,945,0.8039328828486827
+"different stems, different companies",9261027,4399291,322505,2570996,1076691,429099,0.6577198462206751
+"strength variant (same ingredients, different dose)",577035,376241,17304,0,358937,0,0.04599179781044596

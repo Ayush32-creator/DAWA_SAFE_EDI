@@ -41,7 +41,7 @@ def test_every_page_runs_with_disclaimer_and_no_strip_placeholder():
 
 def test_home_numbers_come_from_the_exported_results():
     text = _all_text(_app())
-    for n in ("138,395", "7,760", "27,581", "2,187"):
+    for n in ("138,373", "9,454", "27,579", "2,186"):      # after the 2026-10-23 high-alert fix
         assert n in text
     assert "Olvance" in text and "Oleanz" in text
     assert "39%" not in text and "137 postgraduate" not in text      # removed until the full reference is given

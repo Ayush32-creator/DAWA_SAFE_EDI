@@ -461,7 +461,7 @@ hydrox,Hydrox 25mg Tablet,4,hydroxyzine | hydroxyurea,Monichem Healthcare Pvt Lt
 hysin,Hysin 2 mg/275 mg Syrup,4,cyproheptadine + tricholine | betahistine,Dr. Johns Laboratories Pvt Ltd | Texas Pharmaceuticals,True
 imcan,Imcan 500mg Injection,4,amikacin | fluconazole,Integrated Laboratories Pvt Ltd | Labcorp India Pvt Ltd,True
 inac,Inac 75mg Injection,4,diclofenac | nepafenac,Appasamy Ocular Device Pvt Ltd | Zydus Cadila,True
-inmax,Inmax 375mg/37.5mg Tablet,4,paracetamol/acetaminophen + tramadol | serratiopeptidase,Ginsburg Drugs Formulation Pvt Ltd | Surge Biotech Pvt Ltd,True
+inmax,Inmax 375mg/37.5mg Tablet,4,paracetamol + tramadol | serratiopeptidase,Ginsburg Drugs Formulation Pvt Ltd | Surge Biotech Pvt Ltd,True
 isox,Isox 10mg Tablet,4,ritodrine | isoxsuprine,Mefro Pharmaceuticals Pvt Ltd | Stanmark Pharmaceuticals | Surge Biotech Pvt Ltd,True
 ister,Ister 0.025% Cream,4,tretinoin | isotretinoin,Biovalence Skin Care,True
 itr,ITR Eye Drops,4,hydroxypropylmethylcellulose | itraconazole,Aeon Remedies | Opticarma India SMC Pvt Ltd | Safe Life Care | Salve Pharmaceuticals Pvt Ltd,True
@@ -1722,7 +1722,6 @@ dmt,Dmt Tablet,2,domperidone | doxycycline,Alde Medi Impex Ltd | Thrift Pharmace
 do,Do 75mg Injection,2,diclofenac | dosulepin,Beulah Biomedics Ltd | East West Pharma,True
 doff,Doff 200mg Tablet,2,ofloxacin | diclofenac + paracetamol,DS Pharma | PHC Healthcare Pvt Ltd,True
 dolex,Dolex 50mg Injection,2,tramadol | aceclofenac,Litaka Pharmaceuticals Ltd | Zodley Pharmaceuticals Pvt Ltd,True
-dolexp,Dolex P 100 mg/500 mg Tablet,2,aceclofenac + paracetamol | paracetamol/acetaminophen + tramadol,Litaka Pharmaceuticals Ltd | Zodley Pharmaceuticals Pvt Ltd,True
 dolfed,Dolfed 250mg Oral Suspension,2,paracetamol | diclofenac,Garwyn Remedies,True
 dolsten,Dolsten 500mg Tablet,2,univestin | diclofenac,Stenzer Healthcare | Zuventus Healthcare Ltd,True
 doly,Doly 200mg Tablet,2,nimesulide | cefadroxil,Maya Drugs & Antibiotics | Total Healthcare,True
@@ -2336,7 +2335,7 @@ prosec,Prosec 40mg Tablet,2,pantoprazole | omeprazole,Aristo Pharmaceuticals Pvt
 prostal,Prostal Injection,2,alprostadil | domperidone + omeprazole,Celon Laboratories Ltd | Psychotropics India Ltd,True
 proxy,Proxy 10mg Tablet,2,medroxyprogesterone | piroxicam,Best Biotech | Cure Quick Pharmaceuticals,True
 proz,Proz 25mg Tablet,2,promethazine | omeprazole,Lancer Health Care Pvt Ltd | Tripada Biotec Pvt Ltd,True
-pt,PT 325mg/37.5mg Tablet,2,paracetamol/acetaminophen + tramadol | piperacillin + tazobactam,Akumentis Healthcare Ltd | Apex Laboratories Pvt Ltd,True
+pt,PT 325mg/37.5mg Tablet,2,paracetamol + tramadol | piperacillin + tazobactam,Akumentis Healthcare Ltd | Apex Laboratories Pvt Ltd,True
 qceph,Qceph 200mg Tablet,2,cefixime | cefadroxil,Emcure Pharmaceuticals Ltd,True
 qril,Qril Tablet,2,cetirizine + paracetamol | bromhexine + guaifenesin,Egis Healthcare | Himalaya Meditek Pvt Ltd,True
 qspam,Qspam 20mg/325mg Tablet,2,dicyclomine + paracetamol | tranexamic acid,Cubit Healthcare,True
@@ -2527,7 +2526,7 @@ tribest,Tribest 25mg Tablet,2,trioxasalen | cyproheptadine + tricholine,Biochemi
 tricit,Tricit Syrup,2,tricholine | cetirizine,Adley Formulations | Astonea Labs Private Limited,True
 triflame,Triflame 400mg/325mg/10mg Tablet,2,ibuprofen + paracetamol | bromelain + rutoside,Lincoln Pharmaceuticals Ltd,True
 trim,Trim 250mg Tablet,2,cefuroxime | tranexamic acid,Anikem Laboratories | Trident Pharma,True
-trimplus,Trim Plus 500mg/250mg Tablet,2,mefenamic acid + tranexamic acid | paracetamol/acetaminophen + tramadol,Anikem Laboratories | Arika Healthcare,True
+trimplus,Trim Plus 500mg/250mg Tablet,2,mefenamic acid + tranexamic acid | paracetamol + tramadol,Anikem Laboratories | Arika Healthcare,True
 triocin,Triocin 650mg Tablet,2,paracetamol | triamcinolone,Tridev Pharmaceutical | Vanshita Lifecare,True
 triota,Triota 25mg Tablet,2,trioxasalen | alprazolam,Serve Pharmaceuticals | Trio Pharmaceuticals Pvt Ltd,True
 triptogesic,Triptogesic Tablet,2,diclofenac + paracetamol | diclofenac diethylamine + linseed oil,Neuborn Life Science,True
@@ -2689,7 +2688,7 @@ pancid,Pancid 40mg Tablet,5,pantoprazole | domperidone + pantoprazole,Auroma Lif
 paraxin,Paraxin Suspension,5,chloramphenicol | chloramphenicol + dexamethasone,Abbott,False
 sulbacef,Sulbacef 1000 mg/500 mg Injection,5,cefoperazone + sulbactam | ceftriaxone + sulbactam,Biochem Pharmaceutical Industries | Medial Pharma Ltd,False
 tdol,T Dol 37.5mg/325mg Tablet,5,paracetamol + tramadol | tramadol,Man Serve Pharma | SPM Drugs Pvt Ltd | Talson Pharmaceuticals | Troikaa Pharmaceuticals Ltd,False
-tramp,Tram P 325 mg/37.5 mg Tablet,5,paracetamol/acetaminophen + tramadol | tramadol | paracetamol + tramadol,Alchemist Life Science Ltd | Nexus Biotech | Skiptuit Healthcare,False
+tramp,Tram P 325 mg/37.5 mg Tablet,5,paracetamol + tramadol | tramadol,Alchemist Life Science Ltd | Nexus Biotech | Skiptuit Healthcare,False
 zenof,Zenof 200mg Tablet,5,ofloxacin | lactobacillus + ofloxacin,Izen Pharmaceuticals Pvt Ltd | Zenon Healthcare Ltd,False
 zonet,Zonet 1000mg Injection,5,ceftriaxone | ceftriaxone + tazobactam,Linnet Life Sciences | Nordic Formulations Pvt Ltd,False
 a2,A2  Tablet,4,atenolol + atorvastatin | amlodipine + atorvastatin | amlodipine + atenolol,Medley Pharmaceuticals | Patson Laboratories Pvt  Ltd | Zydus Cadila,False
@@ -2768,7 +2767,7 @@ ofdex,Ofdex Eye/Ear Drops,4,dexamethasone + ofloxacin | ofloxacin,Capri Pharmace
 ofor,OF & OR Tablet,4,ofloxacin + ornidazole | ofloxacin,Mark Remedies Pvt  Ltd | Worth Medicines Pvt Ltd,False
 powercorts,Powercort-S 3% Ointment,4,clobetasol + lactic acid + salicylic acid + urea | clobetasol + salicylic acid,Glenmark Pharmaceuticals Ltd,False
 pronol,Pronol 10mg Tablet,4,propranolol | alprazolam + propranolol,East West Pharma | Knoll Pharmaceuticals Ltd | Shatayushi Healthcare Pvt Ltd,False
-ramcet,Ramcet Tablet,4,paracetamol/acetaminophen + tramadol | tramadol,Sundyota Numandis Probioceuticals Pvt Ltd,False
+ramcet,Ramcet Tablet,4,paracetamol + tramadol | tramadol,Sundyota Numandis Probioceuticals Pvt Ltd,False
 scabalp,Scabal P Lotion,4,permethrin | cetrimide + permethrin,Alive Pharmaceutical Pvt Ltd,False
 scold,S-Cold 2mg/500mg/5mg Tablet,4,chlorpheniramine + paracetamol | paracetamol + phenylpropanolamine,Sarb Pharmaceuticals | Stallion Laboratories Pvt Ltd | Yuventis Pharmaceuticals,False
 spas,Spas 20 mg/500 mg Tablet,4,dicyclomine + paracetamol | dicyclomine | dicyclomine + dimethicone,Mercury Laboratories Ltd | Torque Pharmaceuticals Pvt Ltd,False
@@ -2999,10 +2998,9 @@ tambac,Tambac 50mg Suspension,3,cefpodoxime | cefpodoxime + lactobacillus,Cadila
 telminita,Telminita 40mg/12.5mg Tablet,3,hydrochlorothiazide + telmisartan | telmisartan,Ednita Healthcare,False
 tensfree,Tensfree 0.5mg Tablet,3,alprazolam | alprazolam + propranolol,Apple Biotech | Donnel Healthcare Pvt Ltd,False
 topspas,Topspas 20 mg/500 mg/37.5 mg Tablet,3,dicyclomine + paracetamol | dicyclomine + dimethicone,Psychotropics India Ltd,False
-tramacet,Tramacet 325 mg/37.5 mg Tablet,3,paracetamol/acetaminophen + tramadol | paracetamol + tramadol,Intas Pharmaceuticals Ltd | Magbro Healthcare Pvt Ltd | Psycormedies,False
 tramopin,Tramopin 37.5mg/325mg Tablet,3,paracetamol + tramadol | tramadol,Pinarc Life Sciences,False
 triben,Triben Ear Drop,3,clotrimazole + lidocaine | clotrimazole,Jenburkt Pharmaceuticals Ltd,False
-tricare,Tricare Tablet,3,paracetamol/acetaminophen + tramadol | tramadol,Leeford Healthcare Ltd,False
+tricare,Tricare Tablet,3,paracetamol + tramadol | tramadol,Leeford Healthcare Ltd,False
 tripnor,Tripnor 0.5 mg/10 mg Tablet,3,fluphenazine + nortriptyline | nortriptyline + pregabalin,L&M Pharmaceutical Pvt Ltd | Somatec Pharmaceuticals Pvt Ltd | Sunwin Healthcare,False
 tritum,Tritum 250mg/125mg Injection,3,ceftriaxone + sulbactam | ceftriaxone,Saffron Medicare Pvt Ltd,False
 troma,Troma Tablet,3,paracetamol + tramadol | tramadol,Meridian Medicare Ltd | Silicon Pharma,False
@@ -3124,7 +3122,7 @@ befsul,Befsul 1.5gm Injection,2,cefepime + sulbactam | cefoperazone + sulbactam,
 belic,Belic 10 mg/325 mg Tablet,2,hyoscine + paracetamol | hyoscine,Alchem Phytoceuticals Ltd,False
 beltuss,Beltuss Syrup,2,bromhexine + guaifenesin | bromhexine + chlorpheniramine,Fawn Incorporation,False
 beplexforte,BEPLEX FORTE INJECTION,2,thiamine + vitamin b2 | d-panthenol + thiamine,Anglo-French Drugs & Industries Ltd,False
-bestodol,Bestodol Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,BestoChem Formulations  India  Ltd,False
+bestodol,Bestodol Tablet,2,paracetamol + tramadol | tramadol,BestoChem Formulations  India  Ltd,False
 betan,Beta N Eye/Ear Drops,2,betamethasone + neomycin | betamethasone,Anikem Laboratories | Oscar Remedies Pvt Ltd,False
 betanex,Betanex Lotion,2,betamethasone | betamethasone + zinc,Gary Pharmaceuticals Pvt Ltd,False
 betasalics,Betasalic S Lotion,2,clobetasol + salicylic acid | betamethasone + salicylic acid,Alive Pharmaceutical Pvt Ltd | Omega Pharmaceuticals Pvt Ltd,False
@@ -3244,7 +3242,7 @@ coligan,Coligan 20mg/325mg Tablet,2,dicyclomine + paracetamol | dicyclomine + me
 coliza,Coliza 10mg/250mg Tablet,2,dicyclomine + mefenamic acid | dicyclomine,DWD Pharmaceuticals Ltd,False
 colonext,Colonext Oral Drops,2,dicyclomine + dimethicone | dicyclomine + simethicone,Best Biotech,False
 colvaxy,Colvaxy Oral Suspension,2,chlorpheniramine + paracetamol | cetirizine + paracetamol,Pharvax Biosciences,False
-combitram,Combitram 325mg/37.5mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Plenus Pharmaceuticals Pvt Ltd,False
+combitram,Combitram 325mg/37.5mg Tablet,2,paracetamol + tramadol | tramadol,Plenus Pharmaceuticals Pvt Ltd,False
 comclin,Comclin 300mg Capsule,2,clindamycin | clindamycin + clotrimazole,Murentia Pharmaceuticals,False
 coolcuf,Cool Cuf Syrup,2,paracetamol + phenylephrine | chlorpheniramine + paracetamol,SBS Biosciences,False
 coriza,Coriza Suspension,2,paracetamol + phenylephrine | cetirizine + paracetamol,Saksham Pharmaceuticals India Ltd,False
@@ -3271,7 +3269,7 @@ cylipp,Cylip P Syrup,2,cyproheptadine + sorbitol + tricholine | cyproheptadine +
 cymefspas,Cymef Spas Syrup,2,dicyclomine + simethicone | dicyclomine + mefenamic acid,Medcure Pharma,False
 cypl,CYP-L Oral Solution,2,cyproheptadine + sorbitol + tricholine | cyproheptadine + tricholine,Albert David Ltd,False
 cyposung,Cyposung Syrup,2,cyproheptadine + tricholine | cyproheptadine,Neoliva Formulations,False
-cypremal,Cypremal Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Staunch Health Care Pvt Ltd,False
+cypremal,Cypremal Tablet,2,paracetamol + tramadol | tramadol,Staunch Health Care Pvt Ltd,False
 cyprogen,Cyprogen Syrup,2,cyproheptadine + tricholine | cyproheptadine,Geneda Pharma | Newgen Biotech Pvt. Ltd.,False
 cyproliv,Cyproliv Syrup,2,cyproheptadine | cyproheptadine + tricholine,Mandlive Healthcare Pvt Ltd | Sbeed Pharmaceuticals,False
 cyptone,Cyp Tone Syrup,2,cyproheptadine + tricholine | cyproheptadine,Bayberry Pharmaceuticals Pvt Ltd | Meddox Formulations,False
@@ -3322,6 +3320,7 @@ dimef,Dimef 20mg/250mg Tablet,2,dicyclomine + mefenamic acid | mefenamic acid + 
 diprobay,Diprobay Lotion,2,beclometasone | beclometasone + neomycin,Leeford Healthcare Ltd,False
 disocain,Disocain Syrup,2,aluminium hydroxide + milk of magnesia | aluminium hydroxide + oxetacaine,Concept Pharmaceuticals Ltd,False
 dmspas,Dm Spas 10mg/250mg Tablet,2,dicyclomine + mefenamic acid | drotaverine + mefenamic acid,Mclain Laboratories | Unimarck Healthcare Ltd,False
+dolexp,Dolex P 100 mg/500 mg Tablet,2,aceclofenac + paracetamol | paracetamol + tramadol,Litaka Pharmaceuticals Ltd | Zodley Pharmaceuticals Pvt Ltd,False
 dolocold,Dolo Cold 500mg/30mg/10mg Tablet,2,caffeine + paracetamol | chlorpheniramine + paracetamol,Micro Labs Ltd,False
 dololifeplus,Dololife-Plus Tablet,2,caffeine + chlorpheniramine | chlorpheniramine + paracetamol,Novalife Healthcare,False
 dolomec,Dolomec Tablet,2,ibuprofen + methionine | ibuprofen + paracetamol,McW Healthcare,False
@@ -3457,7 +3456,7 @@ hiscobnt,Hiscob NT 75mg/10mg/1500mcg Tablet,2,nortriptyline + pregabalin | gabap
 histadol,Histadol 5mg/500mg/5mg Tablet,2,cetirizine + paracetamol | chlorpheniramine + paracetamol,Dynamed Pharmaceuticals Pvt Ltd,False
 histarine,Histarine Tablet,2,caffeine + chlorpheniramine | chlorpheniramine + paracetamol,Kentreck Laboratories Pvt Ltd,False
 iboric,I Boric Eye Drop,2,naphazoline + phenylephrine | camphor + menthol + naphazoline + phenylephrine,Entod Pharmaceuticals Ltd,False
-ibudol,Ibudol 400 mg/50 mg Tablet,2,ibuprofen + tramadol | paracetamol/acetaminophen + tramadol,Stedman Pharmaceuticals Pvt Ltd,False
+ibudol,Ibudol 400 mg/50 mg Tablet,2,ibuprofen + tramadol | paracetamol + tramadol,Stedman Pharmaceuticals Pvt Ltd,False
 ibukindplus,Ibukind Plus 100 mg/162.5 mg Suspension,2,ibuprofen + paracetamol | famotidine + paracetamol,Mankind Pharma Ltd,False
 icerfastp,Icerfast P Tablet,2,paracetamol + tramadol | tramadol,Wellmark Lifesciences Private Limited,False
 iffcold,Iffcold Tablet,2,caffeine + paracetamol | chlorpheniramine + paracetamol,Elcliff Formulations Pvt Ltd,False
@@ -3547,7 +3546,6 @@ medcefdt,Medcef 200mg Tablet DT,2,cefixime + lactobacillus | cefixime,Medfe,Fals
 medidrotmf,Medidrot MF 80mg/250mg Tablet,2,drotaverine + mefenamic acid | mefenamic acid + tranexamic acid,Mediclove Biotech Pvt Ltd,False
 medineuronplus,Medineuron Plus Injection,2,methylcobalamin + vitamin b6 | methylcobalamin + niacinamide,MMC Healthcare Ltd,False
 medolp,Medol P 50mg/325mg Tablet,2,paracetamol + tramadol | aceclofenac + paracetamol,Mclain Laboratories | Medbionic Healthcare,False
-medolplus,Medol-Plus Tablet,2,paracetamol + tramadol | paracetamol/acetaminophen + tramadol,Medico Healthcare | Mediez Pharma,False
 mefa,Mefa Tablet,2,dicyclomine + mefenamic acid | mefenamic acid + paracetamol,Franklin Laboratories India Pvt Ltd | Wonder Healthcare,False
 mefate,Mefate Oral Drops,2,dicyclomine + dimethicone | dicyclomine + mefenamic acid,Hamswell Lifecare,False
 mefcolic,Mefcolic Drop,2,dicyclomine + simethicone | dicyclomine + mefenamic acid,Green Cross Remedies,False
@@ -3688,8 +3686,7 @@ oncetcf,Oncet-CF  Tablet,2,cetirizine + paracetamol | chlorpheniramine + paracet
 oncoldd,Oncold-D Tablet,2,cetirizine + paracetamol | chlorpheniramine + paracetamol,Hamswell Lifecare,False
 onmol,Onmol Syrup,2,paracetamol | domperidone + paracetamol,Fitwel Pharmaceuticals Private Limited | Human Lifesciences,False
 onn,ON N Syrup,2,nitazoxanide + ofloxacin | ofloxacin,Pharma Drugs & Chemicals,False
-opidolp,Opidol P 500mg/50mg Tablet,2,paracetamol/acetaminophen + tramadol | paracetamol + tramadol,Mediquest Inc. | Solace Biotech Ltd,False
-opiot,Opi OT 500 mg/50 mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Elder Pharmaceuticals Ltd,False
+opiot,Opi OT 500 mg/50 mg Tablet,2,paracetamol + tramadol | tramadol,Elder Pharmaceuticals Ltd,False
 oraxin,Oraxin Syrup,2,cyproheptadine + sorbitol + tricholine | cyproheptadine + tricholine,Centaur Pharmaceuticals Pvt Ltd,False
 orcerin,Orcerin Capsule,2,diacerein | diacerein + glucosamine,Macleods Pharmaceuticals Pvt Ltd,False
 ordic,Ordic Gel,2,diclofenac + linseed oil | diclofenac,Orange Biotech Pvt Ltd,False
@@ -3733,7 +3730,7 @@ rabed,Rabe D 10 mg/20 mg Tablet,2,domperidone + rabeprazole | rabeprazole,Jasco 
 rabibit,Rabibit 20mg Tablet,2,rabeprazole | itopride + rabeprazole,Cubit Healthcare | JV Healthcare,False
 rabicord,Rabicor D 10mg/20mg Tablet,2,domperidone + rabeprazole | rabeprazole,Cordial Lifesciences Pvt Ltd | Corvin Pharmaceuticals,False
 rabio,Rabio 20mg Tablet,2,rabeprazole | domperidone + rabeprazole,Bennet Pharmaceuticals Limited | Bioworld Pharma,False
-ramfast,Ramfast 325 mg/37.5 mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Sundyota Numandis Probioceuticals Pvt Ltd,False
+ramfast,Ramfast 325 mg/37.5 mg Tablet,2,paracetamol + tramadol | tramadol,Sundyota Numandis Probioceuticals Pvt Ltd,False
 ramirace5,Rami Race 5 Tablet,2,ramipril | amlodipine + ramipril,Cipla Ltd | Knoll Pharmaceuticals Ltd,False
 ramxone,Ramxone 1000mg/500mg Injection,2,ceftriaxone + sulbactam | ceftriaxone,Rampton Healthcare,False
 rancold,Rancold Drop,2,paracetamol + pseudoephedrine | chlorpheniramine + paracetamol,Sun Pharmaceutical Industries Ltd,False
@@ -3871,20 +3868,16 @@ torex,Torex Tablet,2,bromhexine + chlorpheniramine + dextromethorphan + guaifene
 toward,Toward 50mg/500mg Tablet,2,paracetamol + tramadol | tramadol,Ascent Therapeuticals,False
 trab,T Rab 20mg Tablet,2,rabeprazole | domperidone + rabeprazole,Blubell Pharma | Tetramed Biotek Pvt Ltd,False
 tralate,Tralate Tablet,2,ethamsylate + tranexamic acid | tranexamic acid,Accilex Nutricorp,False
-tramabitp,Tramabit P Tablet,2,paracetamol/acetaminophen + tramadol | paracetamol + tramadol,Cubit Healthcare,False
 tramacop,Tramacop Tablet,2,paracetamol + tramadol | tramadol,Shakam Lifesciences,False
-tramaford,Tramaford Tablet,2,paracetamol + tramadol | paracetamol/acetaminophen + tramadol,Oxford Pharmaceuticals Pvt Ltd | Oxpro Pharma Private Limited,False
-tramagesicplus,Tramagesic Plus 37.5mg/325mg Tablet,2,paracetamol + tramadol | paracetamol/acetaminophen + tramadol,Hanburys Health Care Pvt Ltd,False
 tramazest,Tramazest Tablet,2,paracetamol + tramadol | tramadol,Giriraj Healthcare,False
-tramdop,Tramdop 325mg/50mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Globus Remedies Ltd,False
+tramdop,Tramdop 325mg/50mg Tablet,2,paracetamol + tramadol | tramadol,Globus Remedies Ltd,False
 tramopact,Tramopact 100mg Injection,2,tramadol | paracetamol + tramadol,Avonic Life Sciences,False
-tramproxyvon,Tram Proxyvon 325 mg/37.5 mg Capsule,2,paracetamol/acetaminophen + tramadol | tramadol,Wockhardt Ltd,False
+tramproxyvon,Tram Proxyvon 325 mg/37.5 mg Capsule,2,paracetamol + tramadol | tramadol,Wockhardt Ltd,False
 tranvol,Tranvol 100mg Injection,2,tranexamic acid | mefenamic acid + tranexamic acid,Volus Pharma Pvt Ltd,False
-trapidol,Trapidol 325 mg/37.5 mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Jenburkt Pharmaceuticals Ltd,False
+trapidol,Trapidol 325 mg/37.5 mg Tablet,2,paracetamol + tramadol | tramadol,Jenburkt Pharmaceuticals Ltd,False
 trapzol,Trapzol 50mg Injection,2,tramadol | paracetamol + tramadol,Farlex Pharmaceuticals Pvt Ltd,False
 traumanil,Traumanil 1% Gel,2,diclofenac | diclofenac + serratiopeptidase,Rusi Remedies P  Ltd,False
-trax,Trax 500 mg/50 mg Injection,2,paracetamol/acetaminophen + tramadol | tramadol,DWD Pharmaceuticals Ltd | Divine Lifecare Pvt Ltd,False
-traxp,Trax P 325 mg/37.5 mg Tablet,2,paracetamol/acetaminophen + tramadol | paracetamol + tramadol,Accuminn Labs | Divine Lifecare Pvt Ltd,False
+trax,Trax 500 mg/50 mg Injection,2,paracetamol + tramadol | tramadol,DWD Pharmaceuticals Ltd | Divine Lifecare Pvt Ltd,False
 tresivacvaccine,Tresivac PFS Vaccine,2,measles vaccine + mumps virus vaccine | measles vaccine + mumps virus vaccine + rubella vaccine,Serum Institute Of India Ltd,False
 triaminicplus,Triaminic Plus Tablet,2,chlorpheniramine + pseudoephedrine | chlorpheniramine + paracetamol,Wanbury Ltd,False
 trich,Trich 1 mg/10 mg Tablet,2,chlordiazepoxide + trifluoperazine | amitriptyline + chlordiazepoxide,Baroque Pharmaceuticals Pvt Ltd | D D Pharmaceuticals,False
@@ -3894,10 +3887,9 @@ trigenic,Trigenic Eye Drop,2,chlorpheniramine | chlorpheniramine + phenylephrine
 triomune,Triomune 150mg/30mg/200mg Tablet,2,lamivudine + nevirapine + stavudine | lamivudine + stavudine,Cipla Ltd,False
 tripox,Tripox 12.5 mg/5 mg Tablet,2,amitriptyline + chlordiazepoxide | chlordiazepoxide + trifluoperazine,Triton Healthcare Pvt Ltd | Wells Biosciences,False
 tromanilplus,Tromanil Plus 100 mg/500 mg Tablet,2,nimesulide + paracetamol | mefenamic acid + paracetamol,Psychotropics India Ltd,False
-tromap,Troma P 500 mg/50 mg Tablet,2,paracetamol/acetaminophen + tramadol | paracetamol + tramadol,Delwis Healthcare Pvt Ltd | Meridian Medicare Ltd,False
 tropenor,Tropenor 100mg/125mg Suspension,2,ciprofloxacin + metronidazole | ciprofloxacin + tinidazole,Moraceae Pharmaceuticals Pvt Ltd,False
-trp,TRP 325mg/37.5mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Embiotic Laboratories Pvt Ltd | Med Manor Organics Pvt Ltd,False
-trugesic,Trugesic 50mg Capsule,2,tramadol | paracetamol/acetaminophen + tramadol,Medreich Lifecare Ltd | Synokem Pharmaceuticals Ltd,False
+trp,TRP 325mg/37.5mg Tablet,2,paracetamol + tramadol | tramadol,Embiotic Laboratories Pvt Ltd | Med Manor Organics Pvt Ltd,False
+trugesic,Trugesic 50mg Capsule,2,tramadol | paracetamol + tramadol,Medreich Lifecare Ltd | Synokem Pharmaceuticals Ltd,False
 trumox,Trumox 500mg Capsule,2,amoxicillin | amoxicillin + lactobacillus,Ikon Remedies Pvt Ltd | Remed Health Care Pvt Ltd,False
 trumoxdt,Trumox 250mg Tablet DT,2,amoxicillin | amoxicillin + lactobacillus,Ikon Remedies Pvt Ltd | Remed Health Care Pvt Ltd,False
 turblox,Turblox 250mg Tablet,2,terbinafine | clobetasol + terbinafine,Vsaar Pharma Pvt Ltd,False
@@ -3908,9 +3900,9 @@ tye,Tye 325mg/20mg Tablet,2,paracetamol + piroxicam | piroxicam,Bennet Mypher Ph
 tyrodin,Tyrodin Cream,2,kojic acid + tranexamic acid | tranexamic acid,Canixa Life Sciences Pvt,False
 udimarin,Udimarin Tablet,2,ursodeoxycholic acid | silymarin + ursodeoxycholic acid,Fourrts India Laboratories Pvt Ltd,False
 ugcold,Ugcold Tablet,2,levocetirizine + paracetamol | chlorpheniramine + paracetamol,Megnesia Neurocare,False
-ultram,Ultram 325 mg/37.5 mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Micro Labs Ltd,False
-ultramed,Ultramed Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Pharmed Ltd,False
-ultramol,Ultramol 325 mg/37.5 mg Tablet,2,paracetamol/acetaminophen + tramadol | tramadol,Aristo Pharmaceuticals Pvt Ltd,False
+ultram,Ultram 325 mg/37.5 mg Tablet,2,paracetamol + tramadol | tramadol,Micro Labs Ltd,False
+ultramed,Ultramed Tablet,2,paracetamol + tramadol | tramadol,Pharmed Ltd,False
+ultramol,Ultramol 325 mg/37.5 mg Tablet,2,paracetamol + tramadol | tramadol,Aristo Pharmaceuticals Pvt Ltd,False
 ultravin,Ultravin 37.5mg/325mg Tablet,2,paracetamol + tramadol | tramadol,Vintas Pharmaceuticals Pvt. Ltd.,False
 umoxd,Umox D 250mg/250mg Capsule,2,amoxicillin + clavulanic acid | amoxicillin + dicloxacillin,Unigrow Pharmaceuticals | Unison Laboratories,False
 uneek,Uneek Tablet,2,lactobacillus + ofloxacin | ofloxacin,Ozone Pharmaceuticals Ltd,False

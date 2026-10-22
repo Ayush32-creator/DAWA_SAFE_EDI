@@ -5,7 +5,7 @@ content" (29,998 at the time; 30,292 after the stem-audit parser fixes). That
 rule is loose: it only asks for >1 variant and >1 base-drug set anywhere under
 the stem. This script
 
-1. draws 30 such stems at random (seed 42) and writes each stem's products to
+1. draws 30 such stems at random (seed 42; the hand-checked draw is kept fixed) and writes each stem's products to
    results/phase2_extension_audit.csv, with the manual verdicts kept in
    VERDICTS below (checked by reading every product of the stem);
 2. computes stricter counts over the whole population:
@@ -85,7 +85,11 @@ def main() -> None:
         b[c] = b[c].astype(str)
     g = b.groupby("stem").agg(nv=("variant", "nunique"), nb=("base_ingredients", "nunique"))
     pop = g[(g.nv > 1) & (g.nb > 1)].index
-    sample = pd.Index(pop).to_series().sample(N, random_state=SEED).tolist()
+    # The sample was drawn on 2026-10-18 (seed 42) and checked by hand; VERDICTS keeps it in draw
+    # order. Later data fixes change the population (data_issues row 50 removed 4 stems), and a
+    # fresh draw would replace the hand-checked stems, so the checked sample is kept while all of
+    # its stems are still in the population.
+    sample = list(VERDICTS) if set(VERDICTS) <= set(pop) else         pd.Index(pop).to_series().sample(N, random_state=SEED).tolist()
 
     # stricter counts over the whole population
     p = b[b.stem.isin(pop)]

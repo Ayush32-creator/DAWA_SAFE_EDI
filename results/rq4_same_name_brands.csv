@@ -39,7 +39,7 @@ cantop,,4,False,CFPL Healthcare: pantoprazole | Candrin Pharma Pvt Ltd: pantopra
 emcort,,4,False,Captab Biotec: methylprednisolone | East West Pharma: mometasone | Lemford Biotech Pvt Ltd: methylprednisolone | Med Manor Organics Pvt Ltd: mometasone
 tcef,,4,False,Algen Healthcare Limited: cefixime | Eden Healthcare Pvt Ltd: ceftriaxone | Sifam Healthcare Pvt Ltd: cefixime | Talson Pharmaceuticals: ceftazidime
 fax,,4,False,Astron Healthcare: cefixime | RSR Healthcare: fexofenadine | SAC Pharmaceuticals: fexofenadine | Secure Healthcare India Pvt Ltd: cefixime
-gastro,,4,False,Biometrix Pharma: pantoprazole | Cipla Ltd: cisapride | Healthkind Labs Pvt Ltd: omeprazole | Neuborn Life Science: rabeprazole
+broxin,,4,False,Acron Pharmaceuticals: cefalexin | Astonea Labs Private Limited: acebrophylline | Drakt Pharmaceutical Pvt Ltd: cefalexin | Medicraft Group: bromhexine + chlorpheniramine
 fox,,4,False,Ebx Healthcare Llp: etoricoxib | Man Serve Pharma: fexofenadine | Protech Telelinks: ofloxacin | Vardhman Biotech Pvt Ltd: ofloxacin
 cefox,,4,False,Delwis Healthcare Pvt Ltd: cefuroxime | Health Care Formulations Pvt Ltd: cefixime | Jackson Laboratories Pvt Ltd: cefotaxime | Oscar Remedies Pvt Ltd: cefotaxime
 deficort,,4,False,Cure Tech Skincare: deflazacort | Ridhima Biocare: triamcinolone | Sycap Pharma: deflazacort | Uni-Pex Pharmaceuticals Pvt Ltd: deflazacort
@@ -47,9 +47,9 @@ d,,4,False,AXA Parenterals Ltd: dextrose | Austin Health Care : domperidone + om
 dec,,4,False,Atishya Biotech: nandrolone | Commonwealth Pharmaceuticals: chlorpheniramine + diethylcarbamazine + guaifenesin | Deon Healthcare: nandrolone | Shrinivas Gujarat Laboratories Pvt Ltd: diethylcarbamazine
 cortina,,4,False,Anikem Laboratories: triamcinolone | F C Remedies: deflazacort | Hamax Pharmaceuticals: dexamethasone | Lupin Ltd: mometasone
 control,,4,False,A V Gupta & Co. Pvt Ltd: clonazepam | Lark Laboratories Ltd: caffeine + chlorpheniramine | Servocare Lifesciences Pvt Ltd: pantoprazole | Talin Remedies: clonazepam
+acer,,4,False,Arika Healthcare: diacerein | Mefro Pharmaceuticals Pvt Ltd: cefadroxil | Vision Medilink: omeprazole | Yester Pharma Pvt Ltd: aceclofenac
 zoom,,4,False,Active Healthcare: omeprazole | Laborate Pharmaceuticals India Ltd: diclofenac | Laxian Healthcare: pantoprazole | Themis Medicare Ltd: cefepime + tazobactam
 acin,,4,False,Domagk Pharma: amikacin | Mittal Remedies: azithromycin | Novazing Pharma Pvt Ltd: azithromycin | Stride Healthcare: amikacin
-zin,,4,False,Biosmith Laboratories: cetirizine | Herbotics Research Inc: azithromycin | Laborate Pharmaceuticals India Ltd: cetirizine | Radicura Pharma pvt ltd: pyrazinamide
 cfd,,4,False,CFPL Healthcare: deflazacort | Gracure Pharmaceuticals Ltd: cefadroxil | Indchemie Health Specialities Pvt Ltd: cefadroxil | Tresco Lab: cefpodoxime
 ceftop,,4,False,Gnosis Pharmaceuticals Pvt Ltd: ceftriaxone + sulbactam | Ind Swift Laboratories Ltd: cefalexin | Intel Pharmaceuticals: cefoperazone + sulbactam | Sun Pharmaceutical Industries Ltd: cefalexin
 al,,4,False,Acron Pharmaceuticals: albendazole | Avancer Labs Pvt Ltd: levocetirizine | Pan Pharmaceuticals Ltd: ampicillin + lactobacillus | Radicura Pharma pvt ltd: albendazole
@@ -67,7 +67,7 @@ glimin,,4,False,Acekinetics Healthcare Pvt Ltd: glimepiride | Diacardus Pharmacy
 gflox,,4,False,GLS Pharma Ltd.: ofloxacin | Intas Pharmaceuticals Ltd: gatifloxacin | MRG Pharmaceuticals: ofloxacin | Shrinivas Gujarat Laboratories Pvt Ltd: gatifloxacin
 gecort,,4,False,Geo Pharma Pvt Ltd: mometasone | Geolife Sciences: mometasone | Incepta Pharma: deflazacort | Lemford Biotech Pvt Ltd: methylprednisolone
 bioxime,,4,False,Assure Pharma: cefixime | Biocare Remedies: cefuroxime | Biosmith Laboratories: cefixime | Quick Heal Life Sciences: cefixime
-broxin,,4,False,Acron Pharmaceuticals: cefalexin | Astonea Labs Private Limited: acebrophylline | Drakt Pharmaceutical Pvt Ltd: cefalexin | Medicraft Group: bromhexine + chlorpheniramine
+gastro,,4,False,Biometrix Pharma: pantoprazole | Cipla Ltd: cisapride | Healthkind Labs Pvt Ltd: omeprazole | Neuborn Life Science: rabeprazole
 flox,,4,False,Ahlcon Parenterals  India  Limited: norfloxacin | Caldern Pharmaceuticals Ltd: ofloxacin | Lark Laboratories Ltd: norfloxacin | VGR Bio Lab: fluoxetine
 best,,4,False,BestoChem Formulations  India  Ltd: aceclofenac + paracetamol | Capital Pharma: betahistine | Organic Laboratories: ebastine | Orison Pharmaceuticals: diclofenac + trisilicate
 levonox,,4,False,Fitwel Pharmaceuticals Private Limited: levofloxacin | Innovexia Life Sciences Pvt Ltd: levofloxacin | Magma Allianz Laboratories Ltd: levofloxacin | Wannock Pharmaceuticals: levocetirizine
@@ -78,31 +78,31 @@ azole,,4,False,Dial Pharmaceuticals Pvt Ltd: albendazole | Dr. Johns Laboratorie
 nex,,4,False,KAINOSIS PHARMACEUTICALS: methylcobalamin + niacinamide | Neon Laboratories Ltd: naloxone | Nexus India: isoniazid + rifampicin | Sumac Pharma Pvt Ltd: nimesulide
 nid,,4,False,Apostle Remedies: nimesulide | Elite Pharma Pvt Ltd: nimesulide | Logos Pharma: nimesulide | Viilbery Healthcare Pvt Ltd: iron sucrose
 avcort,,4,False,Afive Pharma: deflazacort | Arvincare Pharma: triamcinolone | Aventura Healthcare Pvt Ltd: deflazacort | H & I Critical Care: hydrocortisone
-amitel,,4,False,Aminus Remedies: amlodipine + telmisartan | Mandevis Pharma: telmisartan | Sarthi Life Sciences: amlodipine + telmisartan | Tweet India Pharmaceuticals Pvt Ltd: amisulpride
 roxin,,4,False,Hallmark Formulations Pharmaceuticals: roxithromycin | Instant Remedies Pvt Ltd: roxithromycin | Marc Laboratories Pvt Ltd: roxithromycin | Zydus Cadila: levothyroxine
 safex,,4,False,NG Life Sciences Pvt Ltd: cefixime | Thrift Pharmaceuticals: cefixime | Vintage Labs Pvt Ltd: cefuroxime | Zee Laboratories: lactulose
+axcef,,4,False,Axter Pharmaceuticals Pvt Ltd: azithromycin + cefixime | Midas Biotek Pvt Ltd: cefuroxime | Oyster Labs Ltd: cefuroxime + lactobacillus | Starzac Formulations: cefoperazone + sulbactam
 bestin,,4,False,Dorris Pharmaceutical Pvt Ltd: betahistine | Mediqas Pharmaceuticals: bepotastine | Morecare Pharmatec Pvt Ltd: betahistine | Wood Cross Health Care: betahistine
 betacort,,4,False,Betamax Remedies: deflazacort | Overseas Healthcare Pvt Ltd: betamethasone | Overseas Pharma Pvt Ltd: betamethasone | Paksons Pharmaceuticals Pvt Ltd: betamethasone
 mcin,,4,False,Duken Pharmaceuticals: mupirocin | Lupin Ltd: moxifloxacin | Medfe: clindamycin | Parenteral Drugs India Ltd: amikacin
 maxim,,4,False,His Eyeness Ophthalmics Pvt Ltd: moxifloxacin | Meridian Medicare Ltd: cefuroxime | Pharma India: cefixime | Vision Biotech: cefixime + ofloxacin
 levocin,,4,False,Biocin Genetics & Pharma: levofloxacin | Cinerea Biotech Pvt Ltd: levocetirizine | Dutech Remedies Pvt Ltd: levofloxacin | East West Pharma: levofloxacin
 set,,4,False,NPS Pharmaceuticals: cetirizine | Osvel Pharma: levocetirizine | PJ Pharmaceuticals: sertraline | Priyanka Pharma: sertraline
+ond,,4,False,BestoChem Formulations  India  Ltd: ondansetron | Cure Kelvin: ondansetron | Otik Biotec: nandrolone | West-Coast Pharmaceutical Works Ltd: ondansetron
 at,,4,False,Alika Healthcare Pvt Ltd: amitriptyline | Atopic Laboratories: atenolol | Dr. Edwin Lab: atenolol | Park Pharmaceuticals: atenolol
 ofex,,4,False,Antiseptic Pharmaceuticals: ofloxacin | Bio Swizz Pharmaceuticals: fexofenadine | Kentreck Laboratories Pvt Ltd: ofloxacin | Multilax Pharmaceuticals Pvt Ltd: ofloxacin
 ocef,,4,False,Gujarat Terce Laboratories Ltd: cefuroxime | Oscar Remedies Pvt Ltd: cefuroxime | Oyster Labs Ltd: cefalexin | SBS Biosciences: ceftriaxone
 nudol,,4,False,Nusearch Organic: haloperidol | Regenix Drugs Ltd: nimesulide + paracetamol | Seamac Formulations Pvt Ltd: nimesulide + paracetamol | Unimarck Healthcare Ltd: tapentadol
 nucid,,4,False,Dr Alson Laboratories Pvt Ltd: rabeprazole | Helios Pharmaceuticals: aluminium hydroxide + magnesium | Nuclear Pharmaceuticals Pvt Ltd: omeprazole | Teblik Drugs Pvt Ltd: aluminium hydroxide + magnesium
-axcef,,4,False,Axter Pharmaceuticals Pvt Ltd: azithromycin + cefixime | Midas Biotek Pvt Ltd: cefuroxime | Oyster Labs Ltd: cefuroxime + lactobacillus | Starzac Formulations: cefoperazone + sulbactam
+ancid,,4,False,Alpha Drugs & Pharmaceuticals: ranitidine | Angeas Healthcare Ltd: ranitidine | Biosys Medisciences: magaldrate + simethicone | Pifer Pharmaceuticals Pvt Ltd: ranitidine
 art,,4,False,Aingo Pharma Pvt Ltd: artesunate | Appasamy Ocular Device Pvt Ltd: carboxymethylcellulose | Dolphar Life Care Pvt Ltd: artemether | Serve Pharmaceuticals: chondroitin + glucosamine
-ond,,4,False,BestoChem Formulations  India  Ltd: ondansetron | Cure Kelvin: ondansetron | Otik Biotec: nandrolone | West-Coast Pharmaceutical Works Ltd: ondansetron
 restin,,4,False,Ciron Drugs & Pharmaceuticals Pvt Ltd: chlorpheniramine + dextromethorphan | Cure Quick Pharmaceuticals: alprazolam | Dorris Pharmaceutical Pvt Ltd: zolpidem | Robin Pharmaceuticals Ltd: betahistine
 andep,,4,False,Aan Pharma Pvt Ltd: chlorpromazine + trihexyphenidyl | Medinova Labs: chlordiazepoxide + trifluoperazine | Ravian Pharmaceuticals Ltd: metamizole | Rax Health Care Pvt Ltd: chlordiazepoxide + trifluoperazine
-ancid,,4,False,Alpha Drugs & Pharmaceuticals: ranitidine | Angeas Healthcare Ltd: ranitidine | Biosys Medisciences: magaldrate + simethicone | Pifer Pharmaceuticals Pvt Ltd: ranitidine
 ox,,4,False,Cipla Ltd: ofloxacin | Sandika Pharmaceuticals Pvt Ltd: chlorhexidine + ornidazole | Sunwin Healthcare: ofloxacin | Themis Medicare Ltd: cefixime + ofloxacin
+amitel,,4,False,Aminus Remedies: amlodipine + telmisartan | Mandevis Pharma: telmisartan | Sarthi Life Sciences: amlodipine + telmisartan | Tweet India Pharmaceuticals Pvt Ltd: amisulpride
 oxin,,4,False,Catholicon Pharmaceuticals Pvt Ltd: levofloxacin | Oyster Labs Ltd: ofloxacin | Skiptuit Healthcare: ofloxacin | Synokem Pharmaceuticals Ltd: nimesulide
 oxy,,4,False,Brance Biotech: ofloxacin | Dr. Johns Laboratories Pvt Ltd: ceftriaxone | Evans Pharma: amoxicillin | Pfizer Ltd: oxytetracycline
-open,,4,False,Helios Pharmaceuticals: ofloxacin | Hinglaj Laboratories: ofloxacin | Optho Life Sciences Pvt Ltd: cyclopentolate | Welgenic Pharma: ofloxacin
 opel,,4,False,Gufic Bioscience Ltd: omeprazole | Medopharm: omeprazole | Organic Laboratories: nimesulide + paracetamol | Stanford Biotech Pvt Ltd: omeprazole
+open,,4,False,Helios Pharmaceuticals: ofloxacin | Hinglaj Laboratories: ofloxacin | Optho Life Sciences Pvt Ltd: cyclopentolate | Welgenic Pharma: ofloxacin
 pace,,4,False,Commonwealth Pharmaceuticals: aceclofenac | Rasco Life Sciences Pvt Ltd: hydroxyprogesterone | Universal Micro Sciences: paracetamol | Welbe Life Sciences: aceclofenac + paracetamol
 oz,,4,False,Bindlysh Biotec Ltd: omeprazole | Hiral Labs Ltd: omeprazole | Marc Laboratories Pvt Ltd: ornidazole | Medley Pharmaceuticals: ofloxacin + ornidazole
 pepzol,,4,False,Alembic Pharmaceuticals Ltd: serratiopeptidase | Consern Pharma Limited: lansoprazole | DS Pharma: pantoprazole | GR Healthcare Laboratories: omeprazole
@@ -111,7 +111,7 @@ qucef,,4,False,Baroque Pharmaceuticals Pvt Ltd: cefpodoxime | Dr Cure Pharmaceut
 quit,,4,False,Cure Quick Pharmaceuticals: citric acid + diphenhydramine | Ind Swift Laboratories Ltd: alprazolam | Nukind Healthcare Pvt Ltd: disulfiram | The Pharmed Research Lab Pvt Ltd: quinine
 raz,,4,False,Chemonix India Ltd: omeprazole | Excella Life Sciences Pvt Ltd: rabeprazole | Pan Pharmaceuticals Ltd: omeprazole | Symet Drugs Ltd: omeprazole
 pg,,4,False,Alka Pharma: pregabalin | Aminus Remedies: pioglitazone | Ordain Health Care Global Pvt Ltd: pioglitazone | Senechio Pharma Pvt Ltd: pregabalin
-acer,,4,False,Arika Healthcare: diacerein | Mefro Pharmaceuticals Pvt Ltd: cefadroxil | Vision Medilink: omeprazole | Yester Pharma Pvt Ltd: aceclofenac
+zin,,4,False,Biosmith Laboratories: cetirizine | Herbotics Research Inc: azithromycin | Laborate Pharmaceuticals India Ltd: cetirizine | Radicura Pharma pvt ltd: pyrazinamide
 coldfree,,4,False,Nilrise Pharmaceuticals Pvt Ltd: cetirizine + paracetamol | Prompt Cure Pharm Pvt Ltd: cetirizine + paracetamol | Safe Life Care: cetirizine + paracetamol | Sun Life Sciences Pvt Ltd: chlorpheniramine + phenylephrine
 cona,,4,False,Alpha Pharmaceuticals: fluconazole | Bendic Healthcare Pvt Ltd: fluconazole | Fitwel Pharmaceuticals Private Limited: ketoconazole | Monokem Labs: fluconazole
 vivo,,4,False,Ben Pharmaceuticals: lomefloxacin | Exotic Laboratories Pvt Ltd: lomefloxacin | Prevego Healthcare & Research Private Limited: diclofenac diethylamine + linseed oil | Sygnus Biotech: diclofenac + paracetamol
@@ -127,8 +127,8 @@ zap,,3,False,Indoco Remedies Ltd: domperidone + pantoprazole | Intas Pharmaceuti
 xtra,,3,False,Alpic Biotech Ltd: aceclofenac | Biowin Healthcare: ceftriaxone | Zee Laboratories: aceclofenac
 cefton,,3,False,Crompton Pharma Pvt Ltd: ceftriaxone | San Boston Life Sciences: ceftriaxone | Totem Biotech Pvt Ltd: cefixime
 ceftor,,3,False,Apcon Remedies: ceftriaxone + sulbactam | Coral Pharmaceuticals P Ltd: ceftazidime | Senate Laboratories: cefixime
+aim,,3,False,Calix Health Care: azithromycin | Meddox Formulations: azithromycin | Peerage Pharma Pvt Ltd: cefixime
 alcet,,3,False,Acron Pharmaceuticals: cetirizine | Alliaance Biotech: cetirizine | Prism Life Sciences Ltd: levocetirizine
-tp,,3,False,Alkem Laboratories Ltd: telmisartan | Avrohn Pharma I Limited: piperacillin + tazobactam | Rasco Life Sciences Pvt Ltd: telmisartan
 trac,,3,False,Anikem Laboratories: tramadol | Macleods Pharmaceuticals Pvt Ltd: isoniazid + rifampicin | Medivision Pharm: chloramphenicol + sulfacetamide
 tramax,,3,False,Axodin Pharmaceuticals Pvt. Ltd.: paracetamol + tramadol | Hamax Pharmaceuticals: mefenamic acid + tranexamic acid | Pex-care Biotech: paracetamol + tramadol
 trap,,3,False,Antiseptic Pharmaceuticals: paracetamol + tramadol | Ascent Corporations: paracetamol + tramadol | Relief Formulations Pvt Ltd: pantoprazole
@@ -173,22 +173,23 @@ pl,,3,False,Aelida Healthcare: paracetamol | Elikem Pharmaceuticals Pvt Ltd: pro
 pop,,3,False,Gentech Healthcare Pvt Ltd: propranolol | Hollyhock Health Care Pvt Ltd: pantoprazole | Winsome Laboratories Pvt Ltd: pantoprazole
 pox,,3,False,Cortina Laboratories Pvt Ltd: pantoprazole | Exotic Laboratories Pvt Ltd: ciprofloxacin | Vee Remedies: cefpodoxime
 praz,,3,False,Antiseptic Pharmaceuticals: pantoprazole | Eden Healthcare Pvt Ltd: omeprazole | Mefro Pharmaceuticals Pvt Ltd: rabeprazole
+oncef,,3,False,Human Lifesciences: ceftriaxone | Plus Pharma: ceftriaxone | Southshourne Corporation India: cefixime
 onpride,,3,False,Masson Healthcare Pvt Ltd: amisulpride | Pride Healthcare: ondansetron | Pride Pharma: ondansetron
 artee,,3,False,Med Manor Organics Pvt Ltd: arteether | Nitfit Remedies Pvt Ltd: alpha-beta arteether | Nutramedica Inc.: alpha-beta arteether
-anol,,3,False,Lanark Laboratories Pvt Ltd: propranolol | Lincoln Pharmaceuticals Ltd: atenolol | Psycormedies: atenolol
 recort,,3,False,Apcon Remedies: hydrocortisone | Rekindletech Pharmaceuticals Private Limited: deflazacort | Remark Healthcare: deflazacort
+anol,,3,False,Lanark Laboratories Pvt Ltd: propranolol | Lincoln Pharmaceuticals Ltd: atenolol | Psycormedies: atenolol
 relief,,3,False,Allergan India Pvt Ltd: carboxymethylcellulose | Austro Labs: diclofenac + paracetamol | Laborate Pharmaceuticals India Ltd: ibuprofen + paracetamol
 reset,,3,False,Greenray Pharmaceuticals: ondansetron | Madhav Biotech Pvt. Ltd: diacerein | Windlas Biotech Ltd: mifepristone + misoprostol
 retain,,3,False,Idol Biotech: aceclofenac + paracetamol | Overseas Healthcare Pvt Ltd: progesterone | Symbiosis Lab: progesterone
 rexim,,3,False,Guard Ever Life Sciences: cefixime + lactobacillus | RP Healthcare Pvt. Ltd.: cefixime | Reantis Pharmaceuticals Pvt. Ltd.: cefuroxime
-rizole,,3,False,Connote Healthcare: clotrimazole | R B Pharmaceuticals: pantoprazole | Rishab Healthcare pvt. Ltd.: magaldrate + simethicone
-rmol,,3,False,Matish Healthcare: paracetamol | RSR Healthcare: chlorpheniramine + paracetamol | Verrmont Healthcare Pvt Ltd: rabeprazole
-rocef,,3,False,Glenmark Pharmaceuticals Ltd: ceftriaxone | Rollick Healthcare Pvt Ltd: cefpodoxime | Total Healthcare: cefuroxime
 amit,,3,False,Ambromide Pharma Private Limited: itraconazole | Mano Pharma Pvt Ltd: amitriptyline | Orchid Chemicals & Pharmaceuticals Ltd: amitriptyline
+amitop,,3,False,Tas Med India Pvt Ltd: amitriptyline | Thrift Pharmaceuticals: amikacin | Veliko Pharmacls: amikacin
+amity,,3,False,Chemo Healthcare Pvt Ltd: amitriptyline | Ethix Healthcare: azithromycin | Hinglaj Laboratories: amitriptyline
 arth,,3,False,Minot Pharma Pvt Ltd: alpha-beta arteether | Plus India: artesunate | Zuventus Healthcare Ltd: chondroitin + glucosamine
 artin,,3,False,Arvind Laboratories Pvt Ltd: penicillamine | Instant Remedies Pvt Ltd: alpha-beta arteether | Shalman Pharma Pvt Ltd: betahistine
 asclin,,3,False,Aspo Healthcare: clindamycin | Aster Pharma: clindamycin | Linux Laboratories: aceclofenac
 optimox,,3,False,Aristo Pharmaceuticals Pvt Ltd: moxifloxacin | East India Pharmaceutical Works Ltd: amoxicillin + clavulanic acid | Troikaa Pharmaceuticals Ltd: amoxicillin
+nine,,3,False,BestoChem Formulations  India  Ltd: chlorpheniramine + paracetamol | P R G Pharma Pvt Ltd: quinine | Skymax Laboratories Pvt Ltd: quinine
 nitra,,3,False,Micro Labs Ltd: monofluorophosphate + potassium nitrate | Nascent Life Sciences: itraconazole | Nitro Organics: itraconazole
 nocid,,3,False,Nac International: omeprazole | TOSC International Pvt Ltd: famotidine | Zee Laboratories: omeprazole
 nodep,,3,False,Betamax Remedies: fluoxetine | Life Vision Medicare Pvt Ltd: chlordiazepoxide + trifluoperazine | S H Pharmaceuticals Ltd: fluoxetine
@@ -204,11 +205,11 @@ olip,,3,False,Godetia Healthcare: olanzapine | PJ Pharmaceuticals: olanzapine | 
 om,,3,False,Men-Care Pharmaceuticals: metronidazole + ofloxacin | Pharma Drugs & Chemicals: omeprazole | Zoic Lifesciences: chlordiazepoxide + trifluoperazine
 omcef,,3,False,Aristo Pharmaceuticals Pvt Ltd: cefixime + ofloxacin | Instant Remedies Pvt Ltd: cefixime | OM Healthcare: ceftriaxone
 omni,,3,False,Mayflower India: omeprazole | OM Healthcare: chlorpheniramine + phenylephrine | Universal Micro Sciences: omeprazole
-oncef,,3,False,Human Lifesciences: ceftriaxone | Plus Pharma: ceftriaxone | Southshourne Corporation India: cefixime
-amitop,,3,False,Tas Med India Pvt Ltd: amitriptyline | Thrift Pharmaceuticals: amikacin | Veliko Pharmacls: amikacin
-amity,,3,False,Chemo Healthcare Pvt Ltd: amitriptyline | Ethix Healthcare: azithromycin | Hinglaj Laboratories: amitriptyline
 amol,,3,False,Aan Pharma Pvt Ltd: paracetamol | Idol Biotech: amoxicillin + clavulanic acid | Torrent Pharmaceuticals Ltd: paracetamol
 amt,,3,False,Mahendra Labs Private Limited: amitriptyline | Shinto Organics (P) Limited: alpha-beta arteether | Tas Med India Pvt Ltd: amlodipine + atenolol
+rizole,,3,False,Connote Healthcare: clotrimazole | R B Pharmaceuticals: pantoprazole | Rishab Healthcare pvt. Ltd.: magaldrate + simethicone
+rmol,,3,False,Matish Healthcare: paracetamol | RSR Healthcare: chlorpheniramine + paracetamol | Verrmont Healthcare Pvt Ltd: rabeprazole
+rocef,,3,False,Glenmark Pharmaceuticals Ltd: ceftriaxone | Rollick Healthcare Pvt Ltd: cefpodoxime | Total Healthcare: cefuroxime
 rolox,,3,False,Albia Biocare: ciprofloxacin | Kyna Pharmaceuticals: ciprofloxacin | Royal Pharma: ofloxacin
 rox,,3,False,Micro Labs Ltd: piroxicam | Sarthi Life Sciences: cefuroxime | Symet Drugs Ltd: piroxicam
 ruby,,3,False,Abbott: rabeprazole | Neuro Pharma GmbH: diclofenac | Safetech Formulation: rabeprazole
@@ -220,7 +221,6 @@ amc,,3,False,Cure Kelvin: amoxicillin + clavulanic acid | La Med India: azithrom
 avocef,,3,False,Avrohn Pharma I Limited: cefuroxime | Avron Pharma Pvt Ltd: cefuroxime | Shreeyam Healthcare: cefalexin
 axicef,,3,False,Numera Life Sciences: ceftriaxone | Reliance Formulation Pvt Ltd: cefuroxime | Stellar Bio-Labs: cefuroxime
 axn,,3,False,Anthus Pharmaceuticals Pvt Ltd: amoxicillin | Esquire Drug House: chlorpheniramine + phenylpropanolamine | Lanark Laboratories Pvt Ltd: atorvastatin
-nine,,3,False,BestoChem Formulations  India  Ltd: chlorpheniramine + paracetamol | P R G Pharma Pvt Ltd: quinine | Skymax Laboratories Pvt Ltd: quinine
 mf,,3,False,Incus Pharmaceuticals Pvt Ltd: moxifloxacin | Pan Pharmaceuticals Ltd: mefenamic acid | Psychotropics India Ltd: metformin
 mfx,,3,False,EG Lifecare Services Pvt Ltd: fexofenadine + montelukast | Marsha Pharma Pvt Ltd: moxifloxacin | Skymax Life Science Pvt Ltd: moxifloxacin
 miz,,3,False,Dynamed Pharmaceuticals Pvt Ltd: omeprazole | Tripada Biotec Pvt Ltd: mirtazapine | Vatican Life Sciences Pvt Ltd: amikacin
@@ -320,13 +320,13 @@ brace,,3,False,Allien Pharmaceuticals: aceclofenac + paracetamol | General Pharm
 fluxit,,3,False,Alpic Remedies Ltd: fluoxetine | Servocare Lifesciences Pvt Ltd: fluoxetine | Tripada Biotec Pvt Ltd: flupentixol + melitracen
 fstat,,3,False,Aarav Pharmaceuticals: fluconazole | Asian Pharmaceuticals Pvt Ltd: febuxostat | Quantaas Enterprises: febuxostat
 fungi,,3,False,Lemford Biotech Pvt Ltd: fluconazole | Signova Pharma Pvt Ltd: fluconazole | Yash Pharma Laboratories Pvt Ltd: clotrimazole
-fungirap,,3,False,Rapid Life Drugs & Healthcare: fluconazole | Rapidchem Healthcare: luliconazole | Raptam Healthcare: itraconazole
-fusy,,3,False,Biosys Medisciences: cefuroxime | Prayas Pharmaceuticals: fusidic acid | Shatayushi Healthcare Pvt Ltd: fluconazole
-fx,,3,False,Finecure Pharmaceuticals Ltd.: fluoxetine | Hetero Drugs Ltd: fexofenadine | Protech Telelinks: fexofenadine
 brocin,,3,False,Bhavishya Pharmaceuticals Pvt Ltd: paracetamol | Candor Biotech Ltd: ambroxol + guaifenesin | Magbro Healthcare Pvt Ltd: roxithromycin
 brofil,,3,False,ANT Pharmaceuticals Pvt Ltd: bromfenac | JV Healthcare: acebrophylline | Saturn Formulations Pvt Ltd: acebrophylline
 broxine,,3,False,Bennet Pharmaceuticals Limited: ambroxol + guaifenesin | Healthy Life Pharma Pvt Ltd: bromhexine + salbutamol | The Pharmed Research Lab Pvt Ltd: bromhexine
 broxy,,3,False,Brooks Pharmaceuticals: hydroxyprogesterone | Kioxy Healthcare: acebrophylline | Pharmindia: amoxicillin + bromhexine
+fungirap,,3,False,Rapid Life Drugs & Healthcare: fluconazole | Rapidchem Healthcare: luliconazole | Raptam Healthcare: itraconazole
+fusy,,3,False,Biosys Medisciences: cefuroxime | Prayas Pharmaceuticals: fusidic acid | Shatayushi Healthcare Pvt Ltd: fluconazole
+fx,,3,False,Finecure Pharmaceuticals Ltd.: fluoxetine | Hetero Drugs Ltd: fexofenadine | Protech Telelinks: fexofenadine
 gesto,,3,False,Morecare Pharmatec Pvt Ltd: granisetron | Oasis Laboratories Pvt Ltd: progesterone | Yester Pharma Pvt Ltd: progesterone
 gmet,,3,False,Cell Cure Pharmaceuticals Llp: glimepiride + metformin | Emcure Pharmaceuticals Ltd: metronidazole + ofloxacin | Euphoric Pharmaceuticals Pvt Ltd: gliclazide + metformin
 gmp,,3,False,Aretaeus Pharmaceuticals: glimepiride | Grampus Labs: methylprednisolone | Ozone Pharmaceuticals Ltd: glimepiride + metformin
@@ -339,10 +339,10 @@ flomax,,3,False,Alicon Pharmaceutical Pvt Ltd: ofloxacin | Boehringer Ingelheim:
 floxid,,3,False,Abbott: ofloxacin | Hiral Labs Ltd: norfloxacin + tinidazole | Kaizen Pharmaceuticals Pvt Ltd: ciprofloxacin
 floxin,,3,False,D D Pharmaceuticals: fluoxetine | Samson Laboratories Pvt Ltd: ofloxacin | Targof Pure Drugs Td: ofloxacin
 flufen,,3,False,Dalcon Drugs Pvt Ltd: fluconazole | Essential Pharmaceuticals: flurbiprofen + hydroxypropylmethylcellulose | Parenteral Drugs India Ltd: flurbiprofen
+flumet,,3,False,Leeford Healthcare Ltd: fluconazole | Medishri Healthcare: fluconazole | Optho Life Sciences Pvt Ltd: fluorometholone
 care,,3,False,Cosmederma Remedies: hydroquinone + mometasone | Hicare Pharma: paracetamol | Vhb Life Sciences Inc: chloramphenicol + dexamethasone
 ccort,,3,False,Cureways Remedies: deflazacort | Johnlee Pharmaceuticals Pvt Ltd: triamcinolone | Osvel Pharma: triamcinolone
 cdom,,3,False,Cyper Drugs & Pharmaceuticals Pvt Ltd: omeprazole | Paragon Pharmaceuticals: cinnarizine + domperidone | Trident Pharma: cefpodoxime
-flumet,,3,False,Leeford Healthcare Ltd: fluconazole | Medishri Healthcare: fluconazole | Optho Life Sciences Pvt Ltd: fluorometholone
 fluna,,3,False,Apikos Pharma: fluconazole | Aswins Pharmaceuticals: flunarizine | Medoz Pharmaceutical Pvt. Ltd: fluconazole
 flunac,,3,False,Alpha Drugs & Pharmaceuticals: fluoxetine | Nac International: fluconazole | Nectar Remedies Ltd: fluconazole
 flunex,,3,False,Nexkem Pharmaceuticals Pvt Ltd: fluoxetine | Suraksha Pharma Pvt Ltd: flunarizine | Theo Pharma Pvt Ltd: flunarizine
@@ -352,7 +352,7 @@ fluwin,,3,False,Amwin Pharmaceuticals: flunarizine | Edinburgh Pharmaceuticals: 
 tocin,,3,False,Optho Life Sciences Pvt Ltd: tobramycin | Toran Biotech: ofloxacin | United Biotech Pvt Ltd: tobramycin
 topper,,3,False,Lifecare Innovations Pvt Ltd: topiramate | Lifecare Neuro Products Ltd: topiramate | Positif Life sciences: ofloxacin
 tormax,,3,False,Alteus Biogenics Pvt Ltd: topiramate | Lividus Pharmaceuticals Pvt Ltd: torasemide | Maxlive Pharmaceuticals Pvt Ltd: torasemide
-aim,,3,False,Calix Health Care: azithromycin | Meddox Formulations: azithromycin | Peerage Pharma Pvt Ltd: cefixime
+tp,,3,False,Alkem Laboratories Ltd: telmisartan | Avrohn Pharma I Limited: piperacillin + tazobactam | Rasco Life Sciences Pvt Ltd: telmisartan
 cefest,,3,False,Brukem Life Care: cefpodoxime | Parex Pharmaceuticals Pvt Ltd: cefotaxime | Zest Pharma: cefixime
 cefil,,3,False,Catholicon Pharmaceuticals Pvt Ltd: cefpodoxime | Noel Pharma India Pvt Ltd: cefadroxil | Stadchem Of India: cefixime + lactobacillus
 fexin,,3,False,Axodin Pharmaceuticals Pvt. Ltd.: fexofenadine | Santo Formulations: cefixime + lactobacillus | Zee Laboratories: fluticasone
@@ -457,7 +457,6 @@ ac2,,2,False,Procure Medica: aceclofenac + paracetamol | Willow Pharmaceuticals 
 acbro,,2,False,Lyra Laboratories Pvt Ltd: terbinafine | WellOK Pharma: acebrophylline
 accunac,,2,False,Biorex Healthcare Pvt Ltd: aceclofenac + paracetamol | His Eyeness Ophthalmics Pvt Ltd: nepafenac
 accurate,,2,False,Dew Drops Lab: domperidone + ranitidine | Healthkey Lifescience Pvt. Ltd.: isotretinoin
-zomac,,2,False,Hellix Healthcare Pvt Ltd: pantoprazole | Pharmatech Healthcare: omeprazole
 zolit,,2,False,Anikem Laboratories: zolpidem | Pharma Drugs & Chemicals: pantoprazole
 zoline,,2,False,Consern Pharma Limited: sertraline | Optho Life Sciences Pvt Ltd: hydroxypropylmethylcellulose + naphazoline
 zolic,,2,False,Hinglaj Laboratories: omeprazole | Oncare Pharmaceuticals Pvt Ltd: zoledronic acid
@@ -474,7 +473,6 @@ zodem,,2,False,Hygeia Pharmaceuticals: ondansetron | Rosemont Medicare Pvt Ltd: 
 zocor,,2,False,MSD Pharmaceuticals Pvt Ltd: simvastatin | Park Pharmaceuticals: cefaclor
 zobit,,2,False,Ambit Bio Medix: rabeprazole | Jpee Drugs: ofloxacin
 zobet,,2,False,Pasco Pharmaceuticals: piperacillin + tazobactam | Rhombus Pharma Pvt Ltd: betamethasone
-citrox,,2,False,Care Organics Ltd.: ceftriaxone | Dycott Healthcare: hydroxyzine
 citrex,,2,False,Axon Drugs Pvt Ltd: cetirizine | Axter Pharmaceuticals Pvt Ltd: levocetirizine
 citiron,,2,False,Getron Pharmaceuticals: levocetirizine | Gonan Pharma: citicoline
 citimed,,2,False,Medihealth Lifesciences Pvt. Ltd.: citicoline | Zydus Cadila: cetirizine
@@ -490,7 +488,7 @@ cipin,,2,False,D D Pharmaceuticals: clozapine | RKG Pharma: ciprofloxacin
 cinzole,,2,False,Serum Institute Of India Ltd: norfloxacin + tinidazole | United Laboratories India Pvt Ltd: ofloxacin + ornidazole
 cinz,,2,False,Eltis Organics: amikacin | Gen-Biotec Pvt Ltd: cinnarizine
 cin,,2,False,Cian Health Care Pvt Ltd: cinnarizine | Symcox Research Lab P Ltd: ciprofloxacin
-clogen,,2,False,Intas Pharmaceuticals Ltd: clotrimazole | Sangrose Laboratories Pvt Ltd: clobetasol + gentamicin
+cilamin,,2,False,Medi Biotech Pvt Ltd: cilastatin + imipenem | Panacea Biotec Ltd: penicillamine
 clofen,,2,False,Indchemie Health Specialities Pvt Ltd: diclofenac | Sansill Formulations: aceclofenac
 clodip,,2,False,Amideep Pharmaceuticals: clobetasol | Benmed Pharmaceuticals: diclofenac + paracetamol
 cloderm,,2,False,Kineses Laboratories: clobetasol | Selexia Biotech Private Limited: clotrimazole
@@ -506,7 +504,7 @@ clas,,2,False,Bio-Med Pvt Ltd: amoxicillin + cloxacillin | Winsome Laboratories 
 clark,,2,False,Pax Healthcare: chloramphenicol + hydroxypropylmethylcellulose | Rowlinges Life Science: clarithromycin
 clarinex,,2,False,Louis and Clark Pharmaceutical: clindamycin | Novo Medi Sciences Pvt Ltd: clarithromycin
 clacin,,2,False,Inga Laboratories Pvt Ltd: ampicillin + cloxacillin | Zota Pharmaceuticals Pvt Ltd: clarithromycin
-cmet,,2,False,Canipla Care: metformin | Cyper Drugs & Pharmaceuticals Pvt Ltd: cimetidine
+citrox,,2,False,Care Organics Ltd.: ceftriaxone | Dycott Healthcare: hydroxyzine
 clozole,,2,False,Calibre Pharmaceutical: clotrimazole + lidocaine | Psycormedies: fluconazole
 clozet,,2,False,Organic Laboratories: clonazepam | Tweet India Pharmaceuticals Pvt Ltd: clozapine
 clox,,2,False,Neuro Life Science: clonazepam | Yacca Pharmaceuticals Pvt Ltd: ciprofloxacin
@@ -522,7 +520,7 @@ clopan,,2,False,Clover Health Care Pharma: pantoprazole | Panzer Pharmaceuticals
 clonex,,2,False,Consern Pharma Limited: clonazepam | Theo Pharma Pvt Ltd: clozapine
 clomol,,2,False,Alpa Laboratories Ltd: aceclofenac + paracetamol | Aviance Healthcare Pvt Ltd: diclofenac diethylamine + linseed oil
 cloma,,2,False,Ivy Healthcare: clobazam | Salas Pharmaceuticals: clonazepam
-cepoxin,,2,False,Acinom Healthcare: cefpodoxime | Moxy Laboratories Pvt Ltd: cefalexin
+clogen,,2,False,Intas Pharmaceuticals Ltd: clotrimazole | Sangrose Laboratories Pvt Ltd: clobetasol + gentamicin
 combac,,2,False,Consern Pharma Limited: duloxetine | Dea-della Life Sciences Pvt Ltd: diclofenac + linseed oil
 colo,,2,False,Biochemix Health Care Pvt. Ltd.: betahistine | Syncom Formulations  I  Limited: paracetamol + phenylpropanolamine
 colina,,2,False,AAA Pharma Trade Pvt Ltd: colistimethate | Anikem Laboratories: dicyclomine + dimethicone
@@ -538,7 +536,7 @@ codox,,2,False,Blismed Pharmaceuticals Pvt. Ltd: cefpodoxime | Comed Chemicals L
 cocid,,2,False,Cooper Pharma Limited: aluminium hydroxide + dicyclomine | Talent Healthcare: pantoprazole
 cnz,,2,False,Anikem Laboratories: cinnarizine | Marsha Pharma Pvt Ltd: clonazepam
 cmycin,,2,False,P R G Pharma Pvt Ltd: ceftriaxone | Vitalys Pharmaceuticals Pvt Ltd: clindamycin
-cool,,2,False,Diligence Pharma: sodium citrate | Taurus Laboratories Pvt Ltd: fluoxetine
+cmet,,2,False,Canipla Care: metformin | Cyper Drugs & Pharmaceuticals Pvt Ltd: cimetidine
 contra,,2,False,Cadila Pharmaceuticals Ltd: mifepristone + misoprostol | Leopold Healthcare LLP: itraconazole
 conit,,2,False,Aden Healthcare: cetirizine | Brook Parker: iron sucrose
 conicort,,2,False,Coniak Lifesciences: hydrocortisone | Medconic Healthcare: deflazacort
@@ -554,7 +552,7 @@ cetoz,,2,False,Elder Pharmaceuticals Ltd: ciprofloxacin | Marc Laboratories Pvt 
 cetchem,,2,False,Brochem Health Care Pvt Ltd: levocetirizine | Chemida Labs Pvt Ltd: cetirizine
 cetam,,2,False,Elfin Pharma Pvt Ltd: ambroxol + cetirizine | Hema Laboratories: piracetam
 ceremax,,2,False,Solis Pharma: cerebroprotein hydrolysate | Stadchem Of India: piracetam
-cromed,,2,False,Biosmith Laboratories: ciprofloxacin | Cronus Biotech Ltd: medroxyprogesterone
+cepoxin,,2,False,Acinom Healthcare: cefpodoxime | Moxy Laboratories Pvt Ltd: cefalexin
 crocef,,2,False,Croford Pharma Pvt Ltd: cefalexin | Crompton Pharma Pvt Ltd: cefixime
 crex,,2,False,Austin Health Care : liquid paraffin + picosulfate | Sarvit Life Sciences: ceftriaxone
 cpine,,2,False,Apical Biologicals: clobazam | Shiron Pharmaceuticals: cefepime
@@ -570,7 +568,7 @@ cordox,,2,False,Corona Remedies Pvt Ltd: doxycycline | Labcorp India Pvt Ltd: ce
 cordil,,2,False,Diacardus Pharmacy Pvt Ltd: ramipril | Prevento Pharma: nicorandil
 coral,,2,False,Alpic Biotech Ltd: tobramycin | Man Serve Pharma: clindamycin
 coolant,,2,False,Anthus Pharmaceuticals Pvt Ltd: paracetamol | Gravion Life Sciences: chlorpheniramine + dextromethorphan
-cyon,,2,False,Halcyon Drugs: cefpodoxime | Maya Drugs & Antibiotics: cyproheptadine + tricholine
+cool,,2,False,Diligence Pharma: sodium citrate | Taurus Laboratories Pvt Ltd: fluoxetine
 cymex,,2,False,Pride Healthcare: cyproheptadine + tricholine | Scoshia Remedy Inc: ciprofloxacin
 cylox,,2,False,Chemo Biological: pefloxacin | Winmac Laboratories Ltd: ciprofloxacin
 cyclox,,2,False,Calibar Pharmaceuticals: amoxicillin + dicloxacillin | Oyster Labs Ltd: cloxacillin
@@ -586,7 +584,7 @@ ctum,,2,False,Beulah Biomedics Ltd: ceftriaxone + sulbactam | Hauz Pharma Pvt Lt
 ctron,,2,False,Cureton Biotech: ondansetron | Torance Healthcare Pvt Ltd: ceftriaxone
 ct,,2,False,Ampus Life Sciences Ltd: cetirizine | Human Bio Organics Pvt Ltd: cefepime + tazobactam
 cromol,,2,False,Cipla Ltd: cromoglycate | Green Cross Remedies: paracetamol
-dazole,,2,False,Daksh Pharma Pvt Ltd: pantoprazole | Swisskem Healthcare: albendazole
+cromed,,2,False,Biosmith Laboratories: ciprofloxacin | Cronus Biotech Ltd: medroxyprogesterone
 day,,2,False,BestoChem Formulations  India  Ltd: levofloxacin | Marquess Genetica Pharmaceuticals Pvt Ltd: paracetamol
 dac,,2,False,Jpee Drugs: pantoprazole | Rhombus Pharma Pvt Ltd: diclofenac + paracetamol
 czar,,2,False,Aurobindo Pharma Ltd: losartan | Omega Remedies Pvt Ltd: ketoconazole
@@ -602,7 +600,7 @@ ceftimac,,2,False,Medville Healthcare: itraconazole | Roma Pharma Pvt Ltd: ceftr
 ceftech,,2,False,Ajanta Pharma Ltd: cefpodoxime | Innova Formulations Pvt Ltd: cefuroxime
 ceftaz,,2,False,Cipla Ltd: ceftazidime | Oscar Remedies Pvt Ltd: cefuroxime
 cyplol,,2,False,Asgard Labs Private Limited: cyproheptadine + tricholine | Cyper Drugs & Pharmaceuticals Pvt Ltd: atenolol
-depilox,,2,False,Consern Pharma Limited: amoxapine | Focus Healthcare: fluoxetine
+cyon,,2,False,Halcyon Drugs: cefpodoxime | Maya Drugs & Antibiotics: cyproheptadine + tricholine
 depex,,2,False,Euro Organics: escitalopram + etizolam | Medimind Drugs and Chemicals: nandrolone
 dep,,2,False,Elite Pharma Pvt Ltd: chlordiazepoxide + imipramine | Haryana Formulations Pvt Ltd: amitriptyline
 denzy,,2,False,BRD MediLabs: sertraline | Swiss Pharma Pvt Ltd: ketoconazole
@@ -618,7 +616,7 @@ decold,,2,False,MDC Pharmaceuticals  Pvt Ltd: paracetamol + phenylpropanolamine 
 deco,,2,False,Alexa Organics Private Limited: deflazacort | Laborate Pharmaceuticals India Ltd: chloramphenicol + dexamethasone
 decet,,2,False,Deon Healthcare: levocetirizine | Dew Drops Lab: diethylcarbamazine
 decef,,2,False,Deon Healthcare: ceftriaxone | East West Pharma: cefoperazone + sulbactam
-diatin,,2,False,Diacardus Pharmacy Pvt Ltd: teneligliptin | The Pharmed Research Lab Pvt Ltd: norfloxacin + tinidazole
+dazole,,2,False,Daksh Pharma Pvt Ltd: pantoprazole | Swisskem Healthcare: albendazole
 diagli,,2,False,Ind Swift Laboratories Ltd: glimepiride | Ordain Health Care Global Pvt Ltd: gliclazide
 diabose,,2,False,Being Care Pharmaceuticals: voglibose | Micro Labs Ltd: acarbose
 dflox,,2,False,Flagship Biotech International: enrofloxacin | Maksun Biotech Pvt Ltd: ofloxacin
@@ -634,7 +632,7 @@ devita,,2,False,Medinova Labs: calcitriol | Novaduo Pharma: cholecalciferol
 desol,,2,False,Geno Pharmaceuticals Ltd: benzocaine + chlorbutol + paradichlorobenzene + turpentine oil | Solkem Pharmaceutical: chlorpheniramine + paracetamol
 deron,,2,False,LifeCare Formulation Pvt Ltd: ondansetron | Vinayak Care Solution Pvt  Ltd: roxithromycin
 deril,,2,False,Navil Laboratories Pvt Ltd: ambroxol + guaifenesin | Synokem Pharmaceuticals Ltd: bromhexine + chlorpheniramine
-dixi,,2,False,Arvincare Pharma: amoxicillin + dicloxacillin | Capri Pharmaceuticals: glimepiride
+depilox,,2,False,Consern Pharma Limited: amoxapine | Focus Healthcare: fluoxetine
 divon,,2,False,Mediva Lifecare: ondansetron | Micro Labs Ltd: diclofenac
 divigel,,2,False,Flagship Biotech International: choline salicylate + lidocaine | Win-Medicare Pvt Ltd: estradiol
 divacon,,2,False,Jagsonpal Pharmaceuticals Ltd: ethinylestradiol + levonorgestrel | Mayflower India: divalproex
@@ -650,7 +648,7 @@ diclox,,2,False,Croford Pharma Pvt Ltd: amoxicillin + lactobacillus | Scott Edil
 diclom,sp,2,False,Om Biotec: diclofenac + serratiopeptidase | Penardo Biotech: aceclofenac + paracetamol
 dicef,,2,False,Dial Pharmaceuticals Pvt Ltd: cefadroxil | Divine Savior Pvt Ltd: cefuroxime
 dibact,,2,False,Astra Labs: mupirocin | Maneesh Pharmaceuticals Ltd: ceftriaxone + tazobactam
-ceforiz,,2,False,Alester Pharma Pvt Ltd: ceftriaxone | Ritz Pharma: cefpodoxime
+diatin,,2,False,Diacardus Pharmacy Pvt Ltd: teneligliptin | The Pharmed Research Lab Pvt Ltd: norfloxacin + tinidazole
 ceforim,,2,False,Hetero Drugs Ltd: cefuroxime | Medifinity Healthcare Private Limited: ceftriaxone
 cefor,,2,False,Oyster Labs Ltd: ceftriaxone | United Biotech Pvt Ltd: cefpirome
 cefonus,,2,False,Cronus Biotech Ltd: ceftriaxone | Nidus Pharma Pvt Ltd: cefpodoxime
@@ -666,6 +664,7 @@ dkoff,,2,False,Dr. D Pharma: ambroxol + guaifenesin | Surya Pharmaceutical Ltd: 
 dk,,2,False,Hegde and Hegde Pharmaceutical LLP: miconazole | Somatico Pharmacal Pvt Ltd: diclofenac
 dizy,plus,2,False,Agresco Pharma: cefixime + ofloxacin | Jpee Healthcare: diazepam + imipramine
 dizy,,2,False,Agresco Pharma: ofloxacin | Jpee Healthcare: diltiazem
+dixi,,2,False,Arvincare Pharma: amoxicillin + dicloxacillin | Capri Pharmaceuticals: glimepiride
 dopin,,2,False,Daksh Pharma Pvt Ltd: olanzapine | Marc Laboratories Pvt Ltd: dosulepin
 dopamine,,2,False,Shinto Organics (P) Limited: dapagliflozin + metformin | TTK Healthcare Ltd: dopamine
 doly,,2,False,Maya Drugs & Antibiotics: cefadroxil | Total Healthcare: nimesulide
@@ -673,7 +672,6 @@ dolta,,2,False,Flora Biotech: tramadol | Zeelab Pharmacy Pvt Ltd: tapentadol
 dolsten,,2,False,Stenzer Healthcare: diclofenac | Zuventus Healthcare Ltd: univestin
 dolonip,,2,False,Dhamus Pharma: piroxicam | Standard Pharmaceuticals Ltd: paracetamol
 dolnac,,2,False,Dolphar Life Care Pvt Ltd: nandrolone | Hilbert Healthcare: diclofenac
-dolex,p,2,False,Litaka Pharmaceuticals Ltd: aceclofenac + paracetamol | Zodley Pharmaceuticals Pvt Ltd: paracetamol/acetaminophen + tramadol
 cefta,,2,False,Beulah Biomedics Ltd: cefuroxime | P R G Pharma Pvt Ltd: ceftazidime
 cefscot,,2,False,Pharma Drugs & Chemicals: cefuroxime | Scotwin Healthcare: ceftriaxone
 cefrock,,2,False,Athens Wellness: cefpodoxime | Pinarc Life Sciences: ceftriaxone
@@ -682,6 +680,7 @@ cefrik,,2,False,Lanark Laboratories Pvt Ltd: cefalexin | Medcover Pharmaceutical
 cefoxy,,2,False,Cure Kelvin: cefuroxime | Noel Pharma India Pvt Ltd: cefpodoxime
 cefotrex,,2,False,Biocare Remedies: cefixime | Kioxy Healthcare: ceftriaxone
 cefosal,,2,False,Finecure Pharmaceuticals Ltd.: cefoperazone + sulbactam | Salveo Lifecare: ceftriaxone
+ceforiz,,2,False,Alester Pharma Pvt Ltd: ceftriaxone | Ritz Pharma: cefpodoxime
 dpc,,2,False,Sunij Pharma Pvt Ltd: chlorpheniramine + phenylpropanolamine | Torque Pharmaceuticals Pvt Ltd: diclofenac + paracetamol
 doxywell,,2,False,Noel Pharma India Pvt Ltd: doxycycline | Wellona Pharmaceutical Private Limited: doxylamine + vitamin b6
 doxyril,,2,False,Reliance Formulation Pvt Ltd: doxepin | Trillest Healthcare: doxycycline + lactobacillus
@@ -730,11 +729,11 @@ ec,,2,False,Ambreyo Lifesciences: etoricoxib | Dokcare Life Sciences: indomethac
 ebrium,,2,False,East West Pharma: chlordiazepoxide | Med Manor Organics Pvt Ltd: cinnarizine
 ebact,,2,False,Azine Healthcare Pvt Ltd: cefoperazone + sulbactam | Ethics Health Care Pvt Ltd: beclometasone + lidocaine
 easy,,2,False,Godetia Healthcare: picosulfate | Medo Chem Lab Pvt Ltd: fluoxetine
-cefnex,,2,False,Nexkem Pharmaceuticals Pvt Ltd: cefixime | Nexus India: cefoperazone
 cefneda,,2,False,H & I Critical Care: ceftazidime | Mepfarma India Pvt Ltd: cefuroxime
 cefme,,2,False,Medleaf Pharmaceuticals: cefpodoxime | West-Coast Pharmaceutical Works Ltd: cefixime
 cefmac,,2,False,Ikon Remedies Pvt Ltd: ceftriaxone | Mcneil & Argus Pharmaceuticals Ltd: cefadroxil
 ceflin,,2,False,Allenchem: cefixime | Lincoln Pharmaceuticals Ltd: cefotaxime
+emgard,,2,False,Emcure Pharmaceuticals Ltd: solifenacin | Medopharm: phenobarbital
 emflox,oz,2,False,Apex Laboratories Pvt Ltd: norfloxacin | Captab Biotec: ofloxacin + ornidazole
 emflox,,2,False,Apex Laboratories Pvt Ltd: norfloxacin | Captab Biotec: ofloxacin
 emcef,,2,False,Emson Medichem Pvt Ltd: ceftazidime | Makers Laboratories Ltd: ondansetron
@@ -753,7 +752,6 @@ emzole,,2,False,Malcom Pharmaceuticals: albendazole | Zodak Healthcare: pantopra
 emtri,,2,False,Captab Biotec: ceftriaxone | Emcure Pharmaceuticals Ltd: lamivudine + stavudine
 emocort,,2,False,Rosswelt Biosciences: deflazacort | Vostro Critical Care: triamcinolone
 emi,,2,False,Euro Biogenics: ramipril | Nitro Organics: ondansetron
-emgard,,2,False,Emcure Pharmaceuticals Ltd: solifenacin | Medopharm: phenobarbital
 cefonex,,2,False,Admac Pharma Ltd: cefoperazone + sulbactam | Protech Telelinks: cefpodoxime
 cefomet,,2,False,Medishri Healthcare: cefpodoxime | Metlar Formulations: cefoperazone + sulbactam
 cefom,,2,False,Apostle Remedies: cefadroxil | Modi Mundi Pharma Pvt Ltd: ceftazidime
@@ -762,6 +760,7 @@ cefobact,,2,False,Genfo Bioceuticals Pvt Ltd: cefpodoxime | Petrosolv India Ltd:
 cefo,dt,2,False,Medley Pharmaceuticals: cefixime | Neuron Pharma Pvt Ltd: cefpodoxime
 cefnu,,2,False,Genesis Biotech Inc: cefuroxime | Pharma Drugs & Chemicals: ceftazidime
 cefnil,,2,False,Agrim Pharmaceuticals: ceftriaxone + sulbactam | Nilrise Pharmaceuticals Pvt Ltd: cefixime
+cefnex,,2,False,Nexkem Pharmaceuticals Pvt Ltd: cefixime | Nexus India: cefoperazone
 epsoval,xr,2,False,La Pharmaceuticals: valproic acid | Manas Pharmaceuticals Pvt Ltd: valproate
 epra,,2,False,Bendic Healthcare Pvt Ltd: esomeprazole | Malody Healthcare Ltd: omeprazole
 epizam,,2,False,Cipla Ltd: clonazepam | Psycormedies: clobazam
@@ -810,11 +809,11 @@ etorva,,2,False,Events Pharma: itraconazole | Iva Healthcare Pvt. Ltd.: etoricox
 etoria,,2,False,Riasmo Lifesciences: etoricoxib | Veritaz Healthcare Ltd: itraconazole
 eton,,2,False,Icon Pharma & Surgicals Pvt Ltd: ethamsylate | Roussel Laboratories Pvt Ltd: phenytoin
 etomax,,2,False,Healthkey Lifescience Pvt. Ltd.: etoricoxib | Ipca Laboratories Ltd: etodolac
-cefid,,2,False,Health Guard India Pvt Ltd: ceftazidime | Radicura Pharma pvt ltd: cetirizine
 cefheal,,2,False,Grubheal Care: ceftriaxone | Mascot Health Series Pvt Ltd: cefuroxime
 cefgrace,,2,False,Sungrace Pharma Pvt Ltd: ceftriaxone | Venova Pharmaceuticals Pvt Ltd: cefuroxime
 cefex,,2,False,Rays Healthcare: ceftriaxone | Talent Healthcare: cefixime
 cefdum,,2,False,Emdok Pharmaceuticals: ceftriaxone | Events Pharma: cefpodoxime
+fern,,2,False,Crest Pharma Pvt Ltd: ofloxacin + ornidazole | Mediva Lifecare: permethrin
 fenlong,,2,False,S H Pharmaceuticals Ltd: ibuprofen | SKN Organics: diclofenac + famotidine
 fenax,,2,False,Pifer Pharmaceuticals Pvt Ltd: fexofenadine | Sparkle Life Sciences Pvt Ltd: diclofenac
 femzil,,2,False,Femgrace Formulations: clobetasol + gentamicin | Lifekyor Pharmaceuticals: progesterone
@@ -832,7 +831,6 @@ finale,,2,False,Canbro Healthcare: finasteride | Megacorp Healthcare Pvt Ltd: tr
 fin,,2,False,Aan Pharma Pvt Ltd: diclofenac | Captab Biotec: terbinafine
 fexid,,2,False,Euro Organics: fexofenadine | Overseas Healthcare Pvt Ltd: iron
 fevacold,,2,False,Arvincare Pharma: paracetamol + phenylpropanolamine | Pluzine Healthcare: caffeine + diphenhydramine
-fern,,2,False,Crest Pharma Pvt Ltd: ofloxacin + ornidazole | Mediva Lifecare: permethrin
 ceflik,,2,False,Brostin Seizz Biocare: ceftriaxone | Nuliek Healthcare: cefixime
 ceflar,,2,False,Altar Healthcare Pvt Ltd: cefalexin | Enrico Pharmaceuticals: cefuroxime
 ceflan,,2,False,Aan Pharma Pvt Ltd: cefalexin | Philanto Healthcare: cefixime
@@ -842,8 +840,8 @@ cefinet,,2,False,GeoNettle Pharma Pvt Ltd: cefixime | Rosnet Pharma: ceftriaxone
 cefind,,2,False,Indica Laboratories Pvt  Ltd: cefadroxil | Indu Drugs Pvt Ltd: cefixime
 cefim,,2,False,Medicraft Group: cefuroxime | Veliko Pharmacls: cefpodoxime
 cefilab,,2,False,Medsyn Lab Biotech: ceftriaxone + sulbactam | Ozone Pharmaceuticals Ltd: cefixime
+cefid,,2,False,Health Guard India Pvt Ltd: ceftazidime | Radicura Pharma pvt ltd: cetirizine
 flash,,2,False,Hippo Labs Pvt Ltd: arteether | Medcure Pharma: hydroquinone + mometasone
-fl,,2,False,Evans Pharma: fluconazole | Royal Labs: ofloxacin
 cefcare,,2,False,Oyster Labs Ltd: cefotaxime | Wanbury Ltd: cefadroxil
 cefamed,,2,False,Medimind Drugs and Chemicals: ceftriaxone | Meridian Medicare Ltd: cefadroxil
 cefamax,,2,False,MDC Pharmaceuticals  Pvt Ltd: cefuroxime | Max India Ltd: cefalexin
@@ -855,6 +853,7 @@ ceezole,,2,False,Ceecure Pharma Pvt Ltd: pantoprazole | Puremed Biotech: clotrim
 ceeflox,,2,False,Abbott: ciprofloxacin | Crepis Pharma: ofloxacin
 cedil,,2,False,Bactolac Formulations Pvt Ltd: cefadroxil | Emcure Pharmaceuticals Ltd: cefepime + tazobactam
 cecort,,2,False,Comed Chemicals Ltd: methylprednisolone | Optica Pharmaceuticals Pvt Ltd: chloramphenicol + hydrocortisone
+fl,,2,False,Evans Pharma: fluconazole | Royal Labs: ofloxacin
 fixnic,,2,False,Creogenic Pharma: febuxostat | Mednic Healthcare: cefixime
 fist,,2,False,Parry Pharma Pvt Ltd: finasteride | Wellmed Pharma: cefixime + lactobacillus
 fintec,,2,False,La Med India: finasteride | Maxnova Healthcare: amoxicillin + clavulanic acid
@@ -922,20 +921,20 @@ foxa,,2,False,Kardic Kare: fluvoxamine | SBS Biosciences: ofloxacin
 forgesic,mr,2,False,Forgo Pharmaceuticals Pvt Ltd: chlorzoxazone + diclofenac | Fortune Labs: aceclofenac + paracetamol
 ford,,2,False,Eltis Organics: ceftriaxone | Modern Pharmaceuticals: ofloxacin + ornidazole
 force,,2,False,Macsys LifeSciences: fluconazole | Vasphar India: prednisolone
-bromed,,2,False,Puremed Biotech: acebrophylline | Seagull Laboratories (I) Pvt Ltd: bromhexine
-brodex,,2,False,Alliaance Biotech: guaifenesin + terbutaline | Teblik Drugs Pvt Ltd: ammonium + bromhexine
-brite,,2,False,Pharmtak Ophtalmics India Pvt Ltd: carboxymethylcellulose + n-acetylcarnosine | Wallace Pharmaceuticals Pvt Ltd: hydroquinone
-gcet,plus,2,False,GRAF Laboratories Pvt Ltd: paracetamol + phenylpropanolamine | Gopal Lifesciences: ambroxol + cetirizine
-gb,,2,False,Corona Remedies Pvt Ltd: pregabalin | West-Coast Pharmaceutical Works Ltd: methylcobalamin
-gatop,,2,False,Gates India Pvt Ltd: pantoprazole | Noel Pharma India Pvt Ltd: gatifloxacin
-gabatop,,2,False,Healing Pharma India Pvt Ltd: gabapentin | Solitaire Pharmacia Pvt Ltd: methylcobalamin + pregabalin
-g,,2,False,Protech Telelinks: glimepiride | The Pharmed Research Lab Pvt Ltd: gatifloxacin
-fyne,,2,False,Blue Chem Lifesciences: doxofylline | RSR Healthcare: terbinafine
-fuzy,,2,False,Altar Pharmaceuticals Pvt Ltd: fluconazole | Progressive Life Care: deflazacort
-fusigen,,2,False,Duken Pharmaceuticals: fusidic acid | Geno Pharmaceuticals Ltd: fusidate
 fungizole,,2,False,GRAF Laboratories Pvt Ltd: fluconazole | Psycormedies: ketoconazole
 fungisome,,2,False,Gufic Bioscience Ltd: amphotericin b | Lifecare Innovations Pvt Ltd: liposomal amphotericin b
 fungis,,2,False,Bindlysh Biotec Ltd: fluconazole | Stallion Laboratories Pvt Ltd: itraconazole
+cam,plus,2,False,CAM Neuro Pharma Pvt. Ltd.: citicoline + piracetam | Mediez Pharma: alprazolam + propranolol
+calm,,2,False,Hanuchem Laboratories: alprazolam | Jeen Healthcare: chlordiazepoxide + trifluoperazine
+cafidol,,2,False,Cadwell Pharma Private Limited: cefixime | The Pharmed Research Lab Pvt Ltd: caffeine + chlorpheniramine
+cadcef,,2,False,Caddes Life Sciences: ceftriaxone | Cadman Healthcare: cefixime
+c,,2,False,Navil Laboratories Pvt Ltd: paracetamol | Yash Pharma Laboratories Pvt Ltd: ciprofloxacin
+brozedex,ls,2,False,Dr Reddy's Laboratories Ltd: bromhexine + guaifenesin | Wockhardt Ltd: ambroxol + levosalbutamol
+bros,,2,False,Bevit Pharmaceuticals Ltd: salbutamol + theophylline | Richfield India Pharmaceuticals Pvt Ltd: bromhexine + terbutaline
+bronkex,,2,False,Micro Labs Ltd: guaifenesin + terbutaline | TNT Lifesciences: etofylline + theophylline
+bromed,,2,False,Puremed Biotech: acebrophylline | Seagull Laboratories (I) Pvt Ltd: bromhexine
+brodex,,2,False,Alliaance Biotech: guaifenesin + terbutaline | Teblik Drugs Pvt Ltd: ammonium + bromhexine
+brite,,2,False,Pharmtak Ophtalmics India Pvt Ltd: carboxymethylcellulose + n-acetylcarnosine | Wallace Pharmaceuticals Pvt Ltd: hydroquinone
 funginil,,2,False,Bioderma Solutions: ketoconazole | Stallion Laboratories Pvt Ltd: fluconazole
 fungikem,,2,False,Alkem Laboratories Ltd: itraconazole | Loremchem Pharmaceutical: fluconazole
 gerd,,2,False,D.S. Lab: rabeprazole | Spectracare Laboratories Pvt Ltd: pantoprazole
@@ -946,14 +945,14 @@ genclav,,2,False,Newgen Biotech Pvt. Ltd.: amoxicillin + clavulanic acid | Plus 
 gencef,,2,False,Captab Biotec: cefalexin | Zydus Cadila: cefotaxime
 gemcort,,2,False,Genetic Pharma: triamcinolone | Syska Healthcare: deflazacort
 geether,,2,False,Gadin Pharmaceuticals Pvt Ltd: arteether | Genesis Biotech Inc: alpha-beta arteether
-cam,plus,2,False,CAM Neuro Pharma Pvt. Ltd.: citicoline + piracetam | Mediez Pharma: alprazolam + propranolol
-calm,,2,False,Hanuchem Laboratories: alprazolam | Jeen Healthcare: chlordiazepoxide + trifluoperazine
-cafidol,,2,False,Cadwell Pharma Private Limited: cefixime | The Pharmed Research Lab Pvt Ltd: caffeine + chlorpheniramine
-cadcef,,2,False,Caddes Life Sciences: ceftriaxone | Cadman Healthcare: cefixime
-c,,2,False,Navil Laboratories Pvt Ltd: paracetamol | Yash Pharma Laboratories Pvt Ltd: ciprofloxacin
-brozedex,ls,2,False,Dr Reddy's Laboratories Ltd: bromhexine + guaifenesin | Wockhardt Ltd: ambroxol + levosalbutamol
-bros,,2,False,Bevit Pharmaceuticals Ltd: salbutamol + theophylline | Richfield India Pharmaceuticals Pvt Ltd: bromhexine + terbutaline
-bronkex,,2,False,Micro Labs Ltd: guaifenesin + terbutaline | TNT Lifesciences: etofylline + theophylline
+gcet,plus,2,False,GRAF Laboratories Pvt Ltd: paracetamol + phenylpropanolamine | Gopal Lifesciences: ambroxol + cetirizine
+gb,,2,False,Corona Remedies Pvt Ltd: pregabalin | West-Coast Pharmaceutical Works Ltd: methylcobalamin
+gatop,,2,False,Gates India Pvt Ltd: pantoprazole | Noel Pharma India Pvt Ltd: gatifloxacin
+gabatop,,2,False,Healing Pharma India Pvt Ltd: gabapentin | Solitaire Pharmacia Pvt Ltd: methylcobalamin + pregabalin
+g,,2,False,Protech Telelinks: glimepiride | The Pharmed Research Lab Pvt Ltd: gatifloxacin
+fyne,,2,False,Blue Chem Lifesciences: doxofylline | RSR Healthcare: terbinafine
+fuzy,,2,False,Altar Pharmaceuticals Pvt Ltd: fluconazole | Progressive Life Care: deflazacort
+fusigen,,2,False,Duken Pharmaceuticals: fusidic acid | Geno Pharmaceuticals Ltd: fusidate
 go,,2,False,Astrum Healthcare Pvt  Ltd: melatonin | Nri Vision Care India Limited: gatifloxacin
 gnac,,2,False,Gujarat Pharma Lab Pvt Ltd: diclofenac | Man Serve Pharma: aceclofenac + paracetamol
 glyzee,,2,False,Zee Laboratories: gliclazide | Zeelab Pharmacy Pvt Ltd: glimepiride
@@ -970,8 +969,8 @@ getup,,2,False,True Care Biomedix: sildenafil | UPS Healthcare: gatifloxacin
 getox,,2,False,Oyster Labs Ltd: diclofenac + paracetamol | Pifer Pharmaceuticals Pvt Ltd: gatifloxacin
 get,,2,False,Excare Laboratories: gatifloxacin | Talin Remedies: lorazepam
 gester,,2,False,Astonea Labs Private Limited: allylestrenol | Shinto Organics (P) Limited: progesterone
-bizo,,2,False,Biomedica International: cefazolin | Hos & Ins: rabeprazole
 bioxin,,2,False,Lok Beta Pharmaceuticals Pvt. Ltd.: cefixime | Pharm Biotech: cefalexin
+hepatitis,b,2,True,Bharat Serums & Vaccines Ltd: human hepatitis b immunoglobulin | Serum Institute Of India Ltd: hepatitis b vaccine
 healcer,,2,False,Hiral Labs Ltd: pantoprazole | Medispan Ltd: ranitidine
 healace,,2,False,Mas Life Science: ramipril | Virchow Biotech Pvt Ltd: recombinant human epidermal growth factor
 haxime,,2,False,Cureton Biotech: cefuroxime | Haryana Formulations Pvt Ltd: cefixime + lactobacillus
@@ -992,7 +991,6 @@ hexim,,2,False,H & Care Incorp: cefuroxime | Hecure Health Care Pvt Ltd: cefixim
 hewon,,2,False,Ben Hadded Pharma Pvt Ltd: caffeine + cetirizine | Sidhbali Formulations: sildenafil
 herpex,,2,False,Biostrass Health Sciences Pvt Ltd: paracetamol + promethazine | Torrent Pharmaceuticals Ltd: acyclovir
 heptomed,,2,False,In Med Therapeutics: l-ornithine l-aspartate | Meditouch Wellness: ursodeoxycholic acid
-hepatitis,b,2,True,Bharat Serums & Vaccines Ltd: human hepatitis b immunoglobulin | Serum Institute Of India Ltd: hepatitis b vaccine
 briclox,,2,False,Briskon Laboratories: ampicillin + cloxacillin | Dynamed Pharmaceuticals Pvt Ltd: amoxicillin + dicloxacillin
 bricet,,2,False,Eris Lifesciences Ltd: brivaracetam | Penardo Biotech: levocetirizine
 brex,,2,False,A. Menarini India Pvt Ltd: bromhexine + pseudoephedrine | Brett Life Sciences Pvt Ltd: ambroxol + guaifenesin
@@ -1002,6 +1000,7 @@ bond,,2,False,Alchemist Life Science Ltd: progesterone | Bewell Labs Pvt Ltd: on
 bolan,,2,False,D D Pharmaceuticals: blonanserin | Hufort Health Pvt Ltd: diclofenac + paracetamol
 bmox,,2,False,Bewell Labs Pvt Ltd: moxifloxacin | Biomax Laboratories: amoxicillin
 blox,,2,False,Being Care Pharmaceuticals: levofloxacin | Blubell Pharma: amoxicillin
+bizo,,2,False,Biomedica International: cefazolin | Hos & Ins: rabeprazole
 hylube,,2,False,Jainson Biotech (India) Pvt Ltd: carboxymethylcellulose + glycerin | Raymed Pharmaceuticals Ltd: hyaluronate
 hydrox,,2,False,Monichem Healthcare Pvt Ltd: hydroxyzine | Winsome Laboratories Pvt Ltd: hydroxyurea
 hydrowin,,2,False,Ikon Remedies Pvt Ltd: hydroxychloroquine | Pidolma Healthcare Pvt Ltd: hydroxyzine
@@ -1047,7 +1046,7 @@ intap,,2,False,Intas Pharmaceuticals Ltd: tapentadol | Seven Hills Life Sciences
 instacam,,2,False,Insta Care Lifescience: piroxicam | Lupin Ltd: chlorhexidine + lidocaine
 inoz,,2,False,Injays Pharmaceuticals: ofloxacin + ornidazole | Osper Formulations Pvt Ltd: cyproheptadine + tricholine
 inmela,,2,False,Veritaz Healthcare Ltd: tranexamic acid | Wallace Pharmaceuticals Pvt Ltd: hydroquinone + tretinoin
-inmax,,2,False,Ginsburg Drugs Formulation Pvt Ltd: serratiopeptidase | Surge Biotech Pvt Ltd: paracetamol/acetaminophen + tramadol
+inmax,,2,False,Ginsburg Drugs Formulation Pvt Ltd: serratiopeptidase | Surge Biotech Pvt Ltd: paracetamol + tramadol
 inflagesic,,2,False,Themis Medicare Ltd: aceclofenac + capsaicin based rubefacients | Win-Medicare Pvt Ltd: diclofenac + paracetamol
 indox,,2,False,Ind Swift Laboratories Ltd: oxytocin | Insta Care Lifescience: cefpodoxime
 kefmax,,2,False,Biomax Laboratories: cefaclor | Indchemie Health Specialities Pvt Ltd: cefpodoxime
@@ -1082,7 +1081,7 @@ ketam,,2,False,Panm Labs India: ketorolac | Sun Pharmaceutical Industries Ltd: k
 kencort,,2,False,Kenn Pharmaceuticals Pvt Ltd: triamcinolone | Kenvish Healthcare: deflazacort
 kenaz,,2,False,Biomax Biotechnics Pvt Ltd: ketoconazole | Syska Healthcare: aceclofenac + paracetamol
 kefzone,,2,False,Kestrel Lifesciences: cefoperazone + sulbactam | Kylsans Drugs & Chemicals P Ltd: ceftriaxone
-biogest,,2,False,Biocin Genetics & Pharma: progesterone | John Biotech Pvt Ltd: hydroxyprogesterone
+latin,,2,False,Oxford Pharmaceuticals Pvt Ltd: atorvastatin | Oxpro Pharma Private Limited: fluoxetine
 laspar,,2,False,Health Biotech Limited: asparaginase | Lark Laboratories Ltd: sparfloxacin
 lapril,,2,False,Ortin Laboratories Ltd: enalapril | Wockhardt Ltd: lisinopril
 lamogin,,2,False,Brussels Laboratories Pvt Ltd: paracetamol + phenylpropanolamine | East West Pharma: lamotrigine
@@ -1102,7 +1101,6 @@ lcd,,2,False,Intas Pharmaceuticals Ltd: carbidopa + levodopa | Mac Organics: lev
 lazid,,2,False,Allenge India: ceftazidime | Emcure Pharmaceuticals Ltd: lamivudine + zidovudine
 laxon,,2,False,Laxian Healthcare: lornoxicam | Starex Pharmaceuticals: picosulfate
 laxide,,2,False,Louis and Clark Pharmaceutical: tranexamic acid | Tenet Healthcare: furosemide
-latin,,2,False,Oxford Pharmaceuticals Pvt Ltd: atorvastatin | Oxpro Pharma Private Limited: fluoxetine
 biotol,,2,False,Biologic Psychotropics India Pvt Ltd: carbamazepine | Biosys Medisciences: tolperisone
 biostat,,2,False,Alpha Lab: ethamsylate | Invision Medi Sciences Pvt Ltd: tranexamic acid
 biorex,,2,False,Bioderma Solutions: hydroxyzine | JK Biochem Healthcare Pvt Ltd: chlorpheniramine + phenylpropanolamine
@@ -1114,6 +1112,7 @@ biomycin,,2,False,Biochem Pharmaceutical Industries: clarithromycin | Bioworld P
 biomox,,2,False,Biochem Pharmaceutical Industries: amoxicillin | Biomedica International: moxifloxacin
 biohist,,2,False,Antigen Healthcare P. Ltd: ammonium + chlorpheniramine | Biosys Medisciences: betahistine
 biohep,,2,False,Bioworld Pharma: cyproheptadine + tricholine | Kee Pharma: l-ornithine l-aspartate + pancreatin
+biogest,,2,False,Biocin Genetics & Pharma: progesterone | John Biotech Pvt Ltd: hydroxyprogesterone
 leof,,2,False,Biochemix Health Care Pvt. Ltd.: levofloxacin | Lexicon Biotech India Ltd: ofloxacin
 lenovo,,2,False,Biosys Medisciences: levofloxacin | Innova Formulations Pvt Ltd: levocetirizine
 lenoflox,,2,False,Allencia Biosciences: ofloxacin | Kritikos Care: levofloxacin
@@ -1146,11 +1145,11 @@ leox,,2,False,LA Grande Pvt Ltd: amoxicillin | Trident Pharma: levofloxacin
 leoquin,,2,False,Leo Pharmaceuticals: chloroquine | Zoic Lifesciences: levofloxacin
 leon,,2,False,Dr Reddy's Laboratories Ltd: levofloxacin | Torance Healthcare Pvt Ltd: levocetirizine
 leoflox,,2,False,Alpha Aromatic Pvt Ltd: levofloxacin | LA Grande Pvt Ltd: ofloxacin
-betapress,,2,False,Micro Labs Ltd: betaxolol | Zen Pharma Pvt Ltd: atenolol
 betapic,,2,False,Astopic Lifescience: alpha-beta arteether | Dermo Care Laboratories: beclometasone
 betanol,,2,False,Solvate Laboratries Pvt Ltd: propranolol | Vencare Formulations Pvt Ltd: atenolol
 betagem,,2,False,Bondane Pharma: propranolol | Positive Medicare Pvt Ltd: betahistine
 betaderm,gm,2,False,Atopic Laboratories: betamethasone + miconazole | Dermo Care Laboratories: beclometasone + neomycin
+levosal,,2,False,Haeal Pharma: levosalbutamol | Salud Care India Pvt Ltd: levofloxacin
 levorich,,2,False,Axis Life Science Pvt Ltd: levocetirizine | Pharma Drugs & Chemicals: levofloxacin
 levorest,,2,False,Life Pharma: levocetirizine | Sunrest Life Science: levofloxacin
 levopan,,2,False,Pancare Pharmaceuticals Pvt Ltd: levofloxacin | Panzer Pharmaceuticals Pvt Ltd: levocetirizine
@@ -1168,7 +1167,6 @@ levotek,,2,False,Anitek Lifecare: levocetirizine | Mbp Pharmaceuticals Pvt Ltd: 
 levot,,2,False,Atishya Biotech: levocetirizine | Delwis Healthcare Pvt Ltd: ambroxol + levosalbutamol
 levosten,,2,False,Kingsmed Pharma: levocetirizine | Stensa Life Sciences: levofloxacin
 levosil,,2,False,Asiltus Biopharma: levocetirizine | Silicon Pharma: levofloxacin
-levosal,,2,False,Haeal Pharma: levosalbutamol | Salud Care India Pvt Ltd: levofloxacin
 biogesic,,2,False,Biochem Pharmaceutical Industries: nimesulide | MDC Pharmaceuticals  Pvt Ltd: diclofenac + paracetamol
 biocof,new,2,False,Biochem Pharmaceutical Industries: cetirizine + dextromethorphan | Zydus Cadila: chlorpheniramine + phenylephrine
 biocarb,,2,False,Biochem Pharmaceutical Industries: carboplatin | Paradigm Healthcare: carbamazepine
@@ -1178,6 +1176,7 @@ bid,,2,False,Kopran Ltd: cefadroxil | Merck Ltd: cefuroxime
 bexol,,2,False,Intas Pharmaceuticals Ltd: trihexyphenidyl | Jawa Pharmaceuticals  Pvt Ltd: betaxolol
 betmet,,2,False,Scott Edil Pharmacia Ltd: betamethasone | Thurs Pharmaceuticals: methylprednisolone
 betaron,,2,False,Agron Remedies Pvt Ltd: betamethasone | Shiron Pharmaceuticals: betahistine
+betapress,,2,False,Micro Labs Ltd: betaxolol | Zen Pharma Pvt Ltd: atenolol
 linsol,,2,False,Boffin Biotech Pvt Ltd: linezolid | Linux Laboratories: glycerin + mannitol
 linifex,,2,False,Santo Formulations: cefixime | Sarthi Life Sciences: fexofenadine
 linco,,2,False,Drakt Pharmaceutical Pvt Ltd: lincomycin | Dycott Healthcare: linezolid
@@ -1262,7 +1261,6 @@ maxtan,,2,False,Consern Pharma Limited: rizatriptan | MaxQure Labs: losartan
 maxiflo,,2,False,Arion Healthcare: moxifloxacin | Cipla Ltd: fluticasone + formoterol
 maxidine,,2,False,Martinet Pharma Pvt Ltd: procyclidine | Windlas Biotech Ltd: povidone iodine
 maxicef,,2,False,Aristo Pharmaceuticals Pvt Ltd: cefepime | Biomax Laboratories: cefixime
-mastero,,2,False,Brahamputra Research Pvt Ltd: methylcobalamin | Imed Healthcare: metformin
 betaday,,2,False,Boots Lifesciences Ltd: betamethasone | Sun Pharmaceutical Industries Ltd: bambuterol
 betabloc,,2,False,USV Ltd: propranolol | Welbe Life Sciences: amlodipine + atenolol
 beta,,2,False,Mefro Pharmaceuticals Pvt Ltd: betamethasone | Stadmed Pvt Ltd: atenolol
@@ -1273,6 +1271,7 @@ bencid,,2,False,Bendic Healthcare Pvt Ltd: omeprazole | Geno Pharmaceuticals Ltd
 bencef,,2,False,Bendic Healthcare Pvt Ltd: ceftriaxone | Innovative Pharmaceuticals: cefuroxime
 bell,,2,False,Bayle's Pharmaceutical Private Limited: pantoprazole | Health Care Formulations Pvt Ltd: betahistine
 becort,,2,False,Blubell Pharma: triamcinolone | Densa Pharmaceuticals Pvt Ltd: betamethasone
+mastero,,2,False,Brahamputra Research Pvt Ltd: methylcobalamin | Imed Healthcare: metformin
 manther,,2,False,Maan Pharmaceuticals Ltd: arteether | Man Serve Pharma: alpha-beta arteether
 mefacin,,2,False,Aarcin Pharmaceutical LLP: mefenamic acid + paracetamol | Mecure Pharma: ofloxacin
 medron,,2,False,Medsyn Lab Biotech: methylcobalamin | Stanmark Pharmaceuticals: medroxyprogesterone
@@ -1297,7 +1296,6 @@ megacort,,2,False,Aingo Pharma Pvt Ltd: methylprednisolone | Azilliane Healthcar
 megacet,,2,False,Mediart Lifesciences Pvt Ltd: megestrol | Systemic Healthcare: chlorpheniramine + phenylephrine
 mefex,,2,False,Alkem Laboratories Ltd: mefloquine | Medicraft Group: mefenamic acid
 mefcy,,2,False,Modern Pharmaceuticals: dicyclomine + mefenamic acid | Skymax Laboratories Pvt Ltd: mefloquine
-mefcare,,2,False,Carezone Healthcare: drotaverine | Spectracare Laboratories Pvt Ltd: mefenamic acid
 beclin,,2,False,Amazone Pharmaceuticals Pvt Ltd: acebrophylline | Biosys Medisciences: clindamycin
 be,,2,False,Eltis Organics: etoricoxib | Veliko Pharmacls: rabeprazole
 bcort,,2,False,Bio Heal Remedies: hydrocortisone | Biotanic Lifesciences: deflazacort
@@ -1306,6 +1304,7 @@ bactiderm,,2,False,Medicraft Group: beclometasone + neomycin | Prayas Pharmaceut
 bacticin,,2,False,Parker Robinson Pvt  Ltd: mupirocin | SPM Drugs Pvt Ltd: amikacin
 aztra,,2,False,HBC Lifesciences Pvt Ltd: azilsartan | Heal  India  Laboratories: azithromycin
 aztel,,2,False,Artel Laboratories: azithromycin | Azkka Pharmaceuticals Pvt Ltd: telmisartan
+mefcare,,2,False,Carezone Healthcare: drotaverine | Spectracare Laboratories Pvt Ltd: mefenamic acid
 mezol,,2,False,Accord Pharmaceuticals: omeprazole | Syntho Pharmaceuticals Pvt Ltd: chlorpheniramine + naphazoline
 metropen,,2,False,Pfizer Ltd: metronidazole | Serene Lifeworld Pvt Ltd: meropenem
 metnil,,2,False,Novartis India Ltd: mometasone | Redson Laboratories Pvt Ltd: metronidazole + nalidixic acid
@@ -1338,8 +1337,8 @@ micona,,2,False,Glenmark Pharmaceuticals Ltd: micafungin | Parry Pharma Pvt Ltd:
 micolin,plus,2,False,Ambit Bio Medix: clobetasol + terbinafine | Treatwell Biotech: methylcobalamin + vitamin b6
 micolin,,2,False,Ambit Bio Medix: clobetasol | Treatwell Biotech: methylcobalamin
 mgest,,2,False,Remedial Healthcare: medroxyprogesterone | Revive Healthcare: progesterone
-axonic,,2,False,Kyna Pharmaceuticals: amoxicillin | Mednic Healthcare: ceftriaxone
 axocare,,2,False,Evershine Lifesciences Pvt Ltd: ceftriaxone | Olamic Pharma Pvt. Ltd.: methylcobalamin + pregabalin
+mpa,,2,False,Abbott: methylprednisolone | Chandra Bhagat Pharma Pvt Ltd: prednisolone
 moxzer,,2,False,Axter Pharmaceuticals Pvt Ltd: moxifloxacin | Laxter Pharmaceutical Pvt Ltd: amoxicillin
 moxizest,,2,False,Giriraj Healthcare: amoxicillin + clavulanic acid | Innovative Pharmaceuticals: moxifloxacin
 moxib,,2,False,Aeon Pharma Pvt Ltd: moxifloxacin | Boyeger Biotech Pvt Ltd: amoxicillin
@@ -1360,7 +1359,6 @@ mquit,,2,False,Elfin Pharma Pvt Ltd: alpha-beta arteether | Quick Heal Life Scie
 mquin,,2,False,Chemo Healthcare Pvt Ltd: moxifloxacin | Uni-Pex Pharmaceuticals Pvt Ltd: quinine
 mpride,,2,False,Capital Pharma: glimepiride + metformin | Centaur Pharmaceuticals Pvt Ltd: mosapride
 mpd,,2,False,Johnlee Pharmaceuticals Pvt Ltd: methylprednisolone | Marsha Pharma Pvt Ltd: domperidone + pantoprazole
-mpa,,2,False,Abbott: methylprednisolone | Chandra Bhagat Pharma Pvt Ltd: prednisolone
 aztec,,2,False,Ind Swift Laboratories Ltd: ranitidine | Morgen Healthcare: azithromycin
 azotas,,2,False,Tas Med India Pvt Ltd: azathioprine | Vintas Pharmaceuticals Pvt. Ltd.: azithromycin
 azom,,2,False,Marsha Pharma Pvt Ltd: alprazolam | United Biotech Pvt Ltd: aztreonam
@@ -1370,6 +1368,7 @@ azile,,2,False,Megacorp Healthcare Pvt Ltd: deflazacort | Salud Care India Pvt L
 azelac,,2,False,Sanes Pharmaceuticals: azithromycin | Sesderma India Pvt Ltd: azelaic acid + salicylic acid
 azecare,,2,False,Canbro Healthcare: azelaic acid | Nivia Lifescience: azithromycin
 azal,,2,False,Bioss Healthcare: levocetirizine | Stallion Laboratories Pvt Ltd: azithromycin
+axonic,,2,False,Kyna Pharmaceuticals: amoxicillin | Mednic Healthcare: ceftriaxone
 nancy,,2,False,Capital Pharma: nandrolone | Shimmer Pharma: progesterone
 nac,,2,False,Nac International: nimesulide + paracetamol | Systopic Laboratories Pvt Ltd: diclofenac
 mzole,,2,False,Aanika Pharma: metronidazole | Hallmark Formulations Pharmaceuticals: omeprazole
@@ -1402,8 +1401,8 @@ natcon,,2,False,Ahlcon Parenterals  India  Limited: natamycin | Novogen Captab: 
 nastron,,2,False,Cadwell Pharma Private Limited: hydroxyprogesterone | Solace Biotech Ltd: ondansetron
 nanocin,,2,False,Nanocea Biotec: amikacin | Trustcare Pharmaceuticals: vancomycin
 nancy,sr,2,False,Elikem Pharmaceuticals Pvt Ltd: isoxsuprine | Shimmer Pharma: progesterone
-avcet,,2,False,Arvincare Pharma: cetirizine | Avilius Neutracare: levocetirizine
 avcaine,,2,False,Aventura Healthcare Pvt Ltd: magaldrate + simethicone | Avilius Neutracare: aluminium hydroxide + oxetacaine
+nimika,,2,False,Elfin Pharma Pvt Ltd: amikacin | Uni-Pex Pharmaceuticals Pvt Ltd: nimesulide
 nide,,2,False,Arvincare Pharma: benidipine | Nectar Remedies Ltd: nimesulide
 nidalox,,2,False,Indamed Pharmaceuticals Pvt Ltd: diloxanide + tinidazole | KPH Cosmos Pvt Ltd: ofloxacin + ornidazole
 niczole,,2,False,Bionics Remedies: omeprazole | Talson Pharmaceuticals: chlorpheniramine + naphazoline
@@ -1424,7 +1423,6 @@ nitocef,,2,False,Edymax Lifesciences Private Limited: ceftriaxone | Lezaa Biotec
 nitel,,2,False,Anikem Laboratories: telmisartan | Oscar Remedies Pvt Ltd: nitroglycerin
 nit,,2,False,Aan Pharma Pvt Ltd: nitrazepam | Trident Pharma: ranitidine
 ninza,,2,False,Hauz Pharma Pvt Ltd: nandrolone | Thrift Pharmaceuticals: aceclofenac
-nimika,,2,False,Elfin Pharma Pvt Ltd: amikacin | Uni-Pex Pharmaceuticals Pvt Ltd: nimesulide
 axcold,,2,False,Aurz Pharmaceuticals Pvt Ltd: chlorpheniramine + phenylephrine | Elixir Life Care Pvt Ltd: ambroxol + cetirizine
 awin,,2,False,Aanika Pharma: amoxicillin | Asterisk Laboratories India Pvt Ltd: iron sucrose
 avox,,2,False,Avron Pharma Pvt Ltd: ofloxacin | Solace Biotech Ltd: amoxicillin + clavulanic acid
@@ -1434,6 +1432,7 @@ avicin,,2,False,Avail Healthcare: amikacin | Avalanche Pharmaceuticals: ofloxaci
 avical,,2,False,Alde Medi Impex Ltd: calcitriol + malate | Bhavishya Pharmaceuticals Pvt Ltd: calcium + cholecalciferol
 avicaine,,2,False,Avirav Sciences Pvt Ltd: lidocaine | Yuventis Pharmaceuticals: magaldrate + simethicone
 avespas,,2,False,Aver Pharmaceuticals Pvt Ltd: diclofenac + fenpiverinium | Jasco Labs Pvt Ltd: dicyclomine + simethicone
+avcet,,2,False,Arvincare Pharma: cetirizine | Avilius Neutracare: levocetirizine
 novacort,,2,False,Lactonova Nutripharm Pvt Ltd: methylprednisolone | Radicura Pharma pvt ltd: hydrocortisone
 novacip,,2,False,Radicura Pharma pvt ltd: cefoperazone | Universal Micro Sciences: ciprofloxacin
 novacid,,2,False,Thurs Pharmaceuticals: lansoprazole | Willow Pharmaceuticals Pvt Ltd: omeprazole
@@ -1466,10 +1465,10 @@ novo,,2,False,Lichem Pharmaceuticals: paracetamol | Zargan Healthcare: ondansetr
 novatrax,,2,False,Bionova Lifesciences: hydroxyzine | Novagen Pharmaceuticals: ceftriaxone
 novaspas,,2,False,Novagen Pharmaceuticals: drotaverine + mefenamic acid | Universal Micro Sciences: dicyclomine + paracetamol
 novadox,,2,False,Cipla Ltd: amoxicillin + clavulanic acid | Radicura Pharma pvt ltd: doxycycline
-astat,,2,False,Aventura Healthcare Pvt Ltd: febuxostat | Nostrum Pharmaceuticals: atorvastatin
 asta,,2,False,Alka Pharma: atorvastatin | BestoChem Formulations  India  Ltd: ambroxol + guaifenesin
 asprazole,,2,False,Aesmira Lifesciences Pvt Ltd: pantoprazole | Martyn Nikk Pharma Private Limited: itraconazole
 aspram,,2,False,Ambreyo Lifesciences: escitalopram | Aster Zenith Bioscience LLP: aceclofenac + paracetamol
+ofrex,,2,False,Origam Pharmocrats: fexofenadine | Zydus Healthcare Limited: ofloxacin
 ofnol,,2,False,Edward Young Labs: omeprazole | Zenlabs Ethica Ltd: hydroxypropylmethylcellulose + ofloxacin
 ofen,,2,False,Lemford Biotech Pvt Ltd: aceclofenac + paracetamol | Wens Drugs India Pvt Ltd: ofloxacin
 ofel,ct,2,False,East African (India) Overseas: ofloxacin + tinidazole | Eltis Organics: clobetasol + terbinafine
@@ -1486,7 +1485,6 @@ oin,,2,False,MB2 Medicare: isotretinoin | Odin Healthcare Pvt Ltd: amikacin
 ogest,,2,False,Apcon Remedies: hydroxyprogesterone | Comed Chemicals Ltd: progesterone
 oftum,,2,False,Omega Pharmaceuticals Pvt Ltd: cefuroxime | Profic Organic Ltd: ofloxacin
 ofrin,,2,False,RP Healthcare Pvt. Ltd.: ofloxacin | Sannova Biotech Pvt Ltd: cefixime
-ofrex,,2,False,Origam Pharmocrats: fexofenadine | Zydus Healthcare Limited: ofloxacin
 augcef,,2,False,True Care Biomedix: cefixime + clavulanic acid | Wanbury Ltd: cefoperazone + sulbactam
 atril,,2,False,Laxian Healthcare: escitalopram | Masson Healthcare Pvt Ltd: amitriptyline
 atret,,2,False,Brinton Pharmaceuticals Pvt Ltd: tretinoin | Kaizen Pharmaceuticals Pvt Ltd: acitretin
@@ -1498,6 +1496,7 @@ atom,,2,False,Bondane Pharma: atomoxetine | Yacca Pharmaceuticals Pvt Ltd: cefur
 atmox,,2,False,Atsun Life Sciences: moxifloxacin | Zota Health care Ltd: amoxicillin
 atdox,,2,False,Atishya Biotech: doxylamine + vitamin b6 | Metrix Healthcare Pvt Ltd: cefpodoxime
 astham,,2,False,FDC Ltd: montelukast | Shantam Pharmaceuticals Pvt Ltd: etofylline + salbutamol
+astat,,2,False,Aventura Healthcare Pvt Ltd: febuxostat | Nostrum Pharmaceuticals: atorvastatin
 omd,,2,False,Instant Remedies Pvt Ltd: ondansetron | Kinesis Pharmaceuticals Pvt Ltd: domperidone + omeprazole
 omark,,2,False,Bsp Pharmaceuticals: ofloxacin | Emson Medichem Pvt Ltd: omeprazole
 omac,,2,False,MDC Pharmaceuticals  Pvt Ltd: omeprazole | Octane Biotech Pvt Ltd: amikacin
@@ -1514,7 +1513,7 @@ oldox,,2,False,Osvel Pharma: cefpodoxime | Wells Biosciences: olmesartan
 olas,,2,False,Oscar Remedies Pvt Ltd: losartan | Sanshis Pharmaceuticals: ofloxacin
 ola,,2,False,Ranmarc Labs: ofloxacin | ZDL(Zodiacal) Pharmaceutics Pvt.Ltd: olanzapine
 okacin,,2,False,Novartis India Ltd: lomefloxacin | Ortin Laboratories Ltd: amikacin
-artebact,,2,False,Ikon Remedies Pvt Ltd: alpha-beta arteether | Premedium Pharmaceuticals Pvt Ltd: cefoperazone + sulbactam
+opinac,,2,False,Ani Healthcare Pvt Ltd: bromfenac | Overseas Pharma Pvt Ltd: diclofenac
 opimol,,2,False,Ishjas Pharma Pvt Ltd: opipramol | Overseas Pharma Pvt Ltd: paracetamol
 opec,,2,False,Rhine Biogenics Pvt Ltd: esomeprazole | Shrinivas Gujarat Laboratories Pvt Ltd: ofloxacin
 opd,,2,False,Nuclear Pharmaceuticals Pvt Ltd: domperidone + omeprazole | Pharma Drugs & Chemicals: ofloxacin
@@ -1535,7 +1534,6 @@ orif,,2,False,Kwik Healthcare: ofloxacin + ornidazole | Osho Pharma Pvt Ltd: iso
 orex,,2,False,Allenge India: chlorpheniramine + phenylephrine | Yash Pharma Laboratories Pvt Ltd: choline salicylate + tannic acid
 orazole,,2,False,Nemi Pharmaceuticles: pantoprazole | Semsun Pharma Pvt Ltd: ofloxacin + ornidazole
 opta,,2,False,Astonea Labs Private Limited: olopatadine | Kaizen Pharmaceuticals Pvt Ltd: atropine
-opinac,,2,False,Ani Healthcare Pvt Ltd: bromfenac | Overseas Pharma Pvt Ltd: diclofenac
 asp,,2,False,Captab Biotec: aceclofenac + paracetamol | Valens Biotech: azithromycin
 aside,,2,False,PJ Pharmaceuticals: amisulpride | Shree Ganesh Rubber & Chemicals Co: etoposide
 asdox,,2,False,Rezicure Pharmaceuticals: cefpodoxime | Slash Lifevision: doxofylline
@@ -1546,6 +1544,7 @@ artivin,,2,False,Artichem Laboratories: griseofulvin | Asvins Lifecare: artesuna
 artisure,,2,False,Gufic Bioscience Ltd: artemether + lumefantrine | Lifepure Labs Pvt Ltd: alpha-beta arteether
 artil,,2,False,Aden Healthcare: amikacin | Aryan Pharmaceuticals: cefuroxime
 artemak,ab,2,False,Makers Laboratories Ltd: alpha-beta arteether | Win-Medicare Pvt Ltd: arteether
+artebact,,2,False,Ikon Remedies Pvt Ltd: alpha-beta arteether | Premedium Pharmaceuticals Pvt Ltd: cefoperazone + sulbactam
 oxim,,2,False,Divine Lifecare Pvt Ltd: cefixime | Medix Biocare: cefuroxime
 oxepin,,2,False,Galcare Pharmaceutical Pvt Ltd: doxepin | Icon Life Sciences: oxcarbazepine
 oxcure,,2,False,Cnscure India Pvt Ltd: oxcarbazepine | Secure Healthcare India Pvt Ltd: ofloxacin
@@ -1562,12 +1561,12 @@ osiris,,2,False,Ajanta Pharma Ltd: uniflexin | Renova Healthcare: cefpodoxime
 osafe,,2,False,Glorious Biotech: ofloxacin + ornidazole | Innokon Laboratories Pvt Ltd: omeprazole
 oroxin,,2,False,Orange Biotech Pvt Ltd: roxithromycin | Ortin Laboratories Ltd: ciprofloxacin
 oroclear,,2,False,Mediyork Pharma Pvt Ltd: chlorhexidine | Zydus Healthcare Limited: povidone iodine
-ariderm,,2,False,Arvincare Pharma: clobetasol + terbinafine | Sarian Healthcare: beclometasone + neomycin
 arident,,2,False,Ardent Life Sciences Pvt Ltd: aripiprazole | Arika Healthcare: potassium nitrate
 arena,,2,False,Neiss Labs Pvt Ltd: methylcobalamin + pregabalin | Talent Healthcare: aripiprazole
 arcin,,2,False,Chemech Laboratories Ltd: azithromycin | Man Serve Pharma: amikacin
 ara,,2,False,Haledew Remedies: aceclofenac + paracetamol | Sunways India Pvt Ltd: hydroxypropylmethylcellulose
 aquin,,2,False,Allure Remedies Pvt Ltd: quinine | Apical Biologicals: levofloxacin
+pandol,,2,False,Idol Biotech: pantoprazole | Positive Medicare Pvt Ltd: paracetamol
 panace,,2,False,Mahaja Pharmacare Pvt Ltd: pantoprazole | Psycormedies: aceclofenac
 paingesic,,2,False,Meyer Organics Pvt Ltd: piroxicam | Pex-care Biotech: diclofenac + paracetamol
 painfree,,2,False,Pranshu Healthcare: nimesulide | Sun Life Sciences Pvt Ltd: piroxicam
@@ -1585,7 +1584,6 @@ pantaz,,2,False,Medley Pharmaceuticals: pantoprazole | Panm Labs India: piperaci
 panser,,2,False,East African (India) Overseas: pantoprazole | Panm Labs India: diclofenac + paracetamol
 panic,,2,False,Enivid lifesciences: pantoprazole | Kwik Healthcare: nimesulide + paracetamol
 panfit,,2,False,Afive Pharma: dimethicone + pancreatin | Wunderz Pharmaceuticals: pantoprazole
-pandol,,2,False,Idol Biotech: pantoprazole | Positive Medicare Pvt Ltd: paracetamol
 arrow,,2,False,H.L Healthcare Pvt Ltd: ofloxacin | Laxian Healthcare: azithromycin
 arpin,,2,False,RKG Pharma: dosulepin | Zee Laboratories: amlodipine
 arother,,2,False,Aronex Life Sciences Pvt Ltd: arteether | Medons India: alpha-beta arteether
@@ -1594,6 +1592,7 @@ arocef,,2,False,Alpha Aromatic Pvt Ltd: ceftriaxone | Intra Labs India Pvt Ltd: 
 armal,,2,False,Sanjeevani Bio-Tech Pvt Ltd: alpha-beta arteether | Sanjivani Parenteral Ltd: arteether
 arkamox,,2,False,ADN Life Sciences: moxonidine | RKG Pharma: amoxicillin
 aridone,,2,False,Aries Drugs Pvt Ltd: ondansetron | Arpsy Life Science Private Limited: risperidone
+ariderm,,2,False,Arvincare Pharma: clobetasol + terbinafine | Sarian Healthcare: beclometasone + neomycin
 perin,,2,False,Dynamic Laboratories Pvt Ltd: domperidone | Psycormedies: permethrin
 peridon,,2,False,Reliance Formulation Pvt Ltd: risperidone | Wockhardt Ltd: metoclopramide
 peptac,,2,False,Baroda Pharma Pvt Ltd: famotidine | Morepen Laboratories Ltd: ranitidine
@@ -1642,12 +1641,12 @@ pra,,2,False,Nuwill Biotech Pvt Ltd: pantoprazole | Pharma Planet India: omepraz
 pr,,2,False,Massive pharma Pvt Ltd: pantoprazole | UniOrange Life Care Pvt Ltd: paracetamol
 ppr,,2,False,Aigis Biotec: pantoprazole | Big Laboratories Pvt Ltd: rabeprazole
 polyderm,,2,False,Godiva Bioadvances Pvt Ltd: clobetasol + terbinafine | Micro Labs Ltd: betamethasone + clotrimazole
-apd,,2,False,Shrion Pharmaceuticals: omeprazole | Vanguard Therapeutics Pvt Ltd: domperidone + rabeprazole
 apcold,,2,False,Aanika Pharma: caffeine + diphenhydramine | Apcon Remedies: chlorpheniramine + paracetamol
 aparin,,2,False,Leeford Healthcare Ltd: benzyl nicotinate + heparin | Race Pharmaceuticals pvt ltd: azathioprine
 anzo,,2,False,Alive Healthcare: linezolid | Aust Ind Labs: omeprazole
 anze,,2,False,Angel Biotech: azithromycin | Zee Laboratories: enalapril
 anxirid,,2,False,Biologic Psychotropics India Pvt Ltd: chlordiazepoxide | Intel Pharmaceuticals: alprazolam
+prosec,,2,False,Aristo Pharmaceuticals Pvt Ltd: omeprazole | Lividus Pharmaceuticals Pvt Ltd: pantoprazole
 prosan,,2,False,Shatayushi Healthcare Pvt Ltd: promethazine | Tuttsan Pharma Pvt Ltd: progesterone
 pronate,,2,False,Helisinki Pharmaceuticals Pvt Ltd: doxylamine + vitamin b6 | Linux Laboratories: propranolol
 promet,,2,False,Lupin Ltd: metoclopramide | Orchid Chemicals & Pharmaceuticals Ltd: promethazine
@@ -1664,7 +1663,6 @@ proxy,,2,False,Best Biotech: piroxicam | Cure Quick Pharmaceuticals: medroxyprog
 provera,,2,False,Apotex Lifesciences: pantoprazole | Pfizer Ltd: medroxyprogesterone
 protek,,2,False,Apotek Pharma Private Limited: pantoprazole | Ethicare Remedies: ketoconazole
 prostal,,2,False,Celon Laboratories Ltd: alprostadil | Psychotropics India Ltd: domperidone + omeprazole
-prosec,,2,False,Aristo Pharmaceuticals Pvt Ltd: omeprazole | Lividus Pharmaceuticals Pvt Ltd: pantoprazole
 aquacef,,2,False,Avin Pharma: cefuroxime | Mediwill Life Sciences: cefoperazone + sulbactam
 apz,,2,False,D D Pharmaceuticals: aripiprazole | Swiss Pharma Pvt Ltd: alprazolam
 aptan,,2,False,Aan Pharma Pvt Ltd: cyproheptadine | Apkavit Lifesciences: telmisartan
@@ -1674,6 +1672,7 @@ aplet,,2,False,Alka Pharma: clopidogrel | Glenmark Pharmaceuticals Ltd: prasugre
 apizen,,2,False,Alleviate Pharmaceuticals Pvt. Ltd.: diclofenac + serratiopeptidase | Zennar Life Sciences: cyproheptadine + tricholine
 apin,,2,False,GR Healthcare Laboratories: amlodipine | Parry Pharma Pvt Ltd: azathioprine
 apgesic,s,2,False,Apco Pharma Ltd: chlorzoxazone + diclofenac | Pharma Planet India: aceclofenac + paracetamol
+apd,,2,False,Shrion Pharmaceuticals: omeprazole | Vanguard Therapeutics Pvt Ltd: domperidone + rabeprazole
 radix,aq,2,False,Aprique Pharmaceuticals: diclofenac | GLS Pharma Ltd.: chlorambucil
 ractam,,2,False,Jemster Healthcare Private Limited: cefoperazone + sulbactam | SBS Life Sciences Pvt Ltd: piracetam
 rabstat,,2,False,Rabnew Pharma: febuxostat | Sunberry Lifesciences Private Limited: rabeprazole
@@ -1689,7 +1688,7 @@ qcan,,2,False,Best Biotech: clotrimazole | Que Pharma Pvt Ltd: fluconazole
 qc,,2,False,Karisca Healthcare Pvt Ltd: clomiphene + coenzyme q10 | Medivision Pharm: gatifloxacin
 qbact,,2,False,Quick Heal Life Sciences: cefoperazone + sulbactam | Saga Laboratories: ciprofloxacin
 pv,,2,False,JV Healthcare: methylcobalamin + pregabalin | Simpson Brawn Pharmaceuticals: clotrimazole
-pt,,2,False,Akumentis Healthcare Ltd: piperacillin + tazobactam | Apex Laboratories Pvt Ltd: paracetamol/acetaminophen + tramadol
+pt,,2,False,Akumentis Healthcare Ltd: piperacillin + tazobactam | Apex Laboratories Pvt Ltd: paracetamol + tramadol
 anasure,,2,False,Lifeline Remedies India Pvt Ltd: dobesilate + lidocaine | Sun Pharmaceutical Industries Ltd: minoxidil
 anadryl,,2,False,Adison Pharmaceuticals: ammonium + sodium citrate | Alliaance Biotech: citric acid + diphenhydramine
 amzol,,2,False,Ampus Life Sciences Ltd: alprazolam | Oscar Remedies Pvt Ltd: pantoprazole
@@ -1754,20 +1753,20 @@ rezox,,2,False,Rasco Life Sciences Pvt Ltd: piroxicam | Reantis Pharmaceuticals 
 rezol,,2,False,Regalia Pharmaceuticals (I) Pvt Ltd: pantoprazole | SKN Organics: albendazole
 rex,,2,False,Abbott: roxithromycin | Indica Laboratories Pvt  Ltd: bromhexine + guaifenesin
 revlin,,2,False,Aarvi Drugs: amoxicillin | Eris Lifesciences Ltd: pregabalin
-aminol,,2,False,Alka Pharma: amlodipine + atenolol | Group Pharmaceuticals Ltd: paracetamol
-amimax,,2,False,Biomax Laboratories: amitriptyline | Innovative Pharmaceuticals: amikacin
-roko,,2,False,Cipla Ltd: loperamide | Themis Medicare Ltd: isoniazid + rifampicin
-rofy,,2,False,Sifco Pharma: sodium chloride | Yester Pharma Pvt Ltd: ofloxacin
-roff,,2,False,Renascent: ofloxacin | Torrent Pharmaceuticals Ltd: rofecoxib
-rofex,,2,False,Abbott: cefalexin | Rollick Healthcare Pvt Ltd: fexofenadine
-rodic,,2,False,Rollick Healthcare Pvt Ltd: diclofenac diethylamine + linseed oil | Roseate Medicare: diclofenac
-rocin,,2,False,Roselabs Healthcare Pvt Ltd: amikacin | Saintlife Mediscience Pvt Ltd: azithromycin
-rl,,2,False,Shree KrishnaKeshav Laboratories Ltd: calcium chloride + potassium chloride + sodium chloride + sodium lactate | Sunij Pharma Pvt Ltd: ramipril
-rizo,,2,False,Medok Life Sciences Pvt Ltd: azithromycin | Trikut Humanities Bio Science Pvt Ltd: ofloxacin
 rizi,,2,False,Comed Chemicals Ltd: levocetirizine | Evershine Lifesciences Pvt Ltd: azithromycin
 rizax,,2,False,Cortina Laboratories Pvt Ltd: alprazolam + propranolol | Moxy Laboratories Pvt Ltd: azithromycin
 riz,,2,False,Alkem Laboratories Ltd: risperidone | Symet Drugs Ltd: cetirizine
 rivera,,2,False,Pharmatec India Pvt Ltd: rabeprazole | Zydus Cadila: rivastigmine
+amycin,,2,False,Redson Laboratories Pvt Ltd: amikacin | Strathspey Labs Pvt Ltd: azithromycin
+amtop,,2,False,AGM Biotec: amitriptyline | Ind Swift Laboratories Ltd: amikacin
+amoline,,2,False,Fawn Incorporation: amoxicillin | Zeelab Pharmacy Pvt Ltd: amlodipine
+amizen,,2,False,Rubra Pharmaceuticals Ltd: amitriptyline | Zentis Drugs Pvt Ltd: amikacin
+amitar,,2,False,Altar Healthcare Pvt Ltd: amikacin | Signova Pharma Pvt Ltd: amitriptyline
+amital,,2,False,Arwana Pharmaceuticals: amitriptyline | Stallion Laboratories Pvt Ltd: amikacin
+amirex,,2,False,Bondane Pharma: amisulpride | Riyadh Pharmaceutical: amikacin
+amipar,,2,False,Biomedica International: amikacin | Claris Lifesciences Ltd: paracetamol
+aminol,,2,False,Alka Pharma: amlodipine + atenolol | Group Pharmaceuticals Ltd: paracetamol
+amimax,,2,False,Biomax Laboratories: amitriptyline | Innovative Pharmaceuticals: amikacin
 riv,,2,False,Medilife Health Sciences Pvt Ltd: acyclovir | Strides shasun Ltd: rabeprazole
 ritz,d,2,False,Dynamed Pharmaceuticals Pvt Ltd: domperidone + rabeprazole | Sanatra Health Care: bromelain + trypsin
 roxigard,,2,False,Mankind Pharma Ltd: roxithromycin | Paridhi Remedies: hydroxyzine
@@ -1778,16 +1777,16 @@ ropit,,2,False,Epitome Life Sciences: roxithromycin | Sarthi Life Sciences: pipe
 ropin,,2,False,East West Pharma: ropinirole | Neon Laboratories Ltd: ropivacaine
 ronet,,2,False,Cureways Remedies: cefpodoxime | Kentreck Laboratories Pvt Ltd: amitriptyline
 rom,,2,False,Essential Life Sciences Pvt Ltd: azithromycin | RKG Pharma: roxithromycin
-amycin,,2,False,Redson Laboratories Pvt Ltd: amikacin | Strathspey Labs Pvt Ltd: azithromycin
-amtop,,2,False,AGM Biotec: amitriptyline | Ind Swift Laboratories Ltd: amikacin
-amoline,,2,False,Fawn Incorporation: amoxicillin | Zeelab Pharmacy Pvt Ltd: amlodipine
-amizen,,2,False,Rubra Pharmaceuticals Ltd: amitriptyline | Zentis Drugs Pvt Ltd: amikacin
-amitar,,2,False,Altar Healthcare Pvt Ltd: amikacin | Signova Pharma Pvt Ltd: amitriptyline
-amital,,2,False,Arwana Pharmaceuticals: amitriptyline | Stallion Laboratories Pvt Ltd: amikacin
-amirex,,2,False,Bondane Pharma: amisulpride | Riyadh Pharmaceutical: amikacin
-amipar,,2,False,Biomedica International: amikacin | Claris Lifesciences Ltd: paracetamol
-alz,,2,False,Athens Labs Ltd: levocetirizine | Gracure Pharmaceuticals Ltd: alprazolam
+roko,,2,False,Cipla Ltd: loperamide | Themis Medicare Ltd: isoniazid + rifampicin
+rofy,,2,False,Sifco Pharma: sodium chloride | Yester Pharma Pvt Ltd: ofloxacin
+roff,,2,False,Renascent: ofloxacin | Torrent Pharmaceuticals Ltd: rofecoxib
+rofex,,2,False,Abbott: cefalexin | Rollick Healthcare Pvt Ltd: fexofenadine
+rodic,,2,False,Rollick Healthcare Pvt Ltd: diclofenac diethylamine + linseed oil | Roseate Medicare: diclofenac
+rocin,,2,False,Roselabs Healthcare Pvt Ltd: amikacin | Saintlife Mediscience Pvt Ltd: azithromycin
+rl,,2,False,Shree KrishnaKeshav Laboratories Ltd: calcium chloride + potassium chloride + sodium chloride + sodium lactate | Sunij Pharma Pvt Ltd: ramipril
+rizo,,2,False,Medok Life Sciences Pvt Ltd: azithromycin | Trikut Humanities Bio Science Pvt Ltd: ofloxacin
 alwel,,2,False,Welbe Life Sciences: alprazolam | Zuventus Healthcare Ltd: ilaprazole
+saflox,,2,False,SAF Fermion Ltd: ciprofloxacin | Safe Life Care: ofloxacin
 safexin,,2,False,Minot Pharma Pvt Ltd: cefixime | Saga Laboratories: cefalexin
 rzen,,2,False,Healthkey Lifescience Pvt. Ltd.: flunarizine | Royal Labs: albendazole
 rycan,,2,False,Rudolf Life Sciences Pvt Ltd: itraconazole | Zytras Life Sciences: fluconazole
@@ -1808,7 +1807,6 @@ sancef,,2,False,Sanjeevani Bio-Tech Pvt Ltd: cefotaxime | Shilar Pharmaceuticals
 sanbact,,2,False,Sanat Products Ltd: cefoperazone + sulbactam | Sansill Formulations: ciprofloxacin
 salevo,,2,False,Sapson Pharma: levofloxacin | Sara Remedies: levocetirizine
 saicef,,2,False,CV Pharma Ltd: ceftriaxone | Symbiosis Pharmaceuticals Pvt Ltd: cefixime
-saflox,,2,False,SAF Fermion Ltd: ciprofloxacin | Safe Life Care: ofloxacin
 amiliv,,2,False,Mabril Healthcare Pvt Ltd: amisulpride | Mandlive Healthcare Pvt Ltd: amikacin
 amide,,2,False,Holy Evolution Pharma: amitriptyline | Icon Life Sciences: amisulpride
 amicon,,2,False,Icon Life Sciences: amitriptyline | Indiana Opthalmics: amikacin
@@ -1818,6 +1816,7 @@ amcet,,2,False,MPC Pharmaceuticals: levocetirizine | Mediwin Pharmaceuticals: am
 ambac,,2,False,Profess Health Products  P  Ltd: ciprofloxacin + tinidazole | Serene Lifeworld Pvt Ltd: ampicillin + sulbactam
 alzo,,2,False,Ochoa Laboratories Ltd: alprazolam | Sarvit Life Sciences: azithromycin
 alzed,,2,False,Aust Ind Labs: ceftazidime | Servocare Lifesciences Pvt Ltd: linezolid
+alz,,2,False,Athens Labs Ltd: levocetirizine | Gracure Pharmaceuticals Ltd: alprazolam
 sensicort,,2,False,Medcure Pharma: deflazacort | Zuventus Healthcare Ltd: mometasone
 seflox,,2,False,Jagsonpal Pharmaceuticals Ltd: ciprofloxacin | Ultratech Pharmaceuticals: ofloxacin
 seflo,,2,False,Purewin Labs Pvt Ltd: sparfloxacin | Saphnix Life Sciences: ofloxacin
@@ -1850,12 +1849,12 @@ shant,,2,False,Vega Laboratories Pvt Ltd: alprazolam | Vhl Pharmaceuticals Priva
 setin,,2,False,Elfin Pharma Pvt Ltd: ondansetron | Indica Laboratories Pvt  Ltd: levocetirizine
 sether,,2,False,Hecure Health Care Pvt Ltd: alpha-beta arteether | Sevam Healthcare: arteether
 sentro,,2,False,Secure Healthcare India Pvt Ltd: pantoprazole | Sygnus Biotech: ondansetron
-allermin,,2,False,Syncom Formulations  I  Limited: chlorpheniramine | Unimarck Healthcare Ltd: levocetirizine + phenylephrine
 allerfit,,2,False,Erinome Healthcare Pvt Ltd: levocetirizine + montelukast | Unicon Life Sciences: fexofenadine
 aliza,,2,False,Aileron Life Sciences Pvt Ltd: azithromycin | Mefro Pharmaceuticals Pvt Ltd: gliclazide
 alitop,,2,False,Alisier Drugs Pvt Ltd: pantoprazole | Allenge India: tobramycin
 alight,,2,False,Antigen Healthcare P. Ltd: azithromycin | Leeford Healthcare Ltd: adapalene + clindamycin
 alicin,,2,False,Alisier Drugs Pvt Ltd: amikacin | Allenge India: azithromycin
+sricef,,2,False,Sri Biotech Pvt Ltd: cefadroxil | Sristi Pharmaceuticals: cefixime
 spon,,2,False,Icarus Healthcare Pvt Ltd: diacerein + glucosamine | Ziyon Healthcare: sparfloxacin
 spid,,2,False,Cachet Pharmaceuticals Pvt Ltd: ambroxol + levosalbutamol | Indian Drugs & Pharmaceuticals Ltd: nimesulide + serratiopeptidase
 spex,,2,False,Pharmacon Healthcare: hydrogen | Ultramark Healthcare Pvt Ltd: sparfloxacin
@@ -1871,7 +1870,6 @@ sterone,,2,False,Positive Medicare Pvt Ltd: hydrocortisone | Vatican Life Scienc
 stecort,,2,False,Corvin Pharmaceuticals: deflazacort | Sun Pharmaceutical Industries Ltd: hydrocortisone
 staycool,,2,False,Genesis Biotech Inc: rabeprazole | Mccoy Laboratories: alprazolam + fluoxetine
 starox,,2,False,Bhavishya Pharmaceuticals Pvt Ltd: roxithromycin | Sanify Healthcare Pvt  Ltd: cefuroxime
-sricef,,2,False,Sri Biotech Pvt Ltd: cefadroxil | Sristi Pharmaceuticals: cefixime
 alvicef,,2,False,Alvid Biocare: ceftriaxone | Ani Healthcare Pvt Ltd: cefixime
 alup,,2,False,Dr Kumars Pharmaceuticals: rabeprazole | Unikind Pharma: allopurinol
 altrox,,2,False,Deep Pharmaceutical: alprazolam | G Nine Pharmaceuticals: roxithromycin
@@ -1882,6 +1880,7 @@ alpa,,2,False,Alpic Biotech Ltd: paracetamol | Wens Drugs India Pvt Ltd: alprazo
 aloxy,,2,False,Anvik Biotech: palonosetron | Dolvis Bio Pharma Pvt Ltd: hydroxyzine
 alone,,2,False,Acron Pharmaceuticals: albendazole | Avni Healthcare: nandrolone
 almet,,2,False,Alkem Laboratories Ltd: metoclopramide | Symet Drugs Ltd: albendazole
+allermin,,2,False,Syncom Formulations  I  Limited: chlorpheniramine | Unimarck Healthcare Ltd: levocetirizine + phenylephrine
 tabo,,2,False,Bio-Med Pvt Ltd: ofloxacin | Race Pharmaceuticals pvt ltd: omeprazole
 syzole,,2,False,Synovia Life Sciences Pvt Ltd: ketoconazole | Syskem Pharmocrats: omeprazole
 syprox,,2,False,Elikem Pharmaceuticals Pvt Ltd: ciprofloxacin | Kenn Pharmaceuticals Pvt Ltd: cefpodoxime
@@ -1914,11 +1913,11 @@ tandox,,2,False,Tanzer Lifecare Pvt Ltd: cefpodoxime | Tyrant Pharma Pvt Ltd: of
 tam,,2,False,Octane Biotech Pvt Ltd: piracetam | Trident Pharma: azithromycin
 tag,,2,False,Madhav Biotech Pvt. Ltd: gatifloxacin | Meddox Formulations: ambroxol + guaifenesin
 tada,,2,False,Lupin Ltd: tadalafil | Medisys Biotech Pvt Ltd: secnidazole
-aldopam,,2,False,Neon Laboratories Ltd: methyldopa | Samarth Life Sciences Pvt Ltd: pralidoxime
 aldol,,2,False,Altar Healthcare Pvt Ltd: diclofenac + trisilicate | Hab Pharmaceuticals and Research Ltd: albendazole
 aldo,,2,False,Hosta Labs: albendazole | Shine Pharmaceuticals Ltd: amlodipine
 aldine,,2,False,Abbott: levocetirizine | Alpic Biotech Ltd: povidone iodine
 alcort,,2,False,Alembic Pharmaceuticals Ltd: hydrocortisone | Alencure Biotech Pvt Ltd: deflazacort
+theocold,plus,2,False,Theo Pharma Pvt Ltd: chlorpheniramine + paracetamol | Theogen Pvt Ltd: caffeine + diphenhydramine
 tg,,2,False,Allysia Lifesciences Pvt Ltd: rosuvastatin | Medilife Health Sciences Pvt Ltd: tigecycline
 texacef,,2,False,Frisco Hill Pharmacia: ceftriaxone | Texas Pharmaceuticals: cefixime
 tetralid,,2,False,Ajanta Pharma Ltd: lidocaine + tetracaine | Allied Chemicals & Pharmaceuticals Pvt Ltd: tetracycline
@@ -1937,7 +1936,6 @@ tinac,,2,False,Forgo Pharmaceuticals Pvt Ltd: aceclofenac + thiocolchicoside | T
 tide,,2,False,Pharma Drugs & Chemicals: nimesulide + tizanidine | Torrent Pharmaceuticals Ltd: torasemide
 thiocor,,2,False,Kiosence Health Care Pvt Ltd: diclofenac + linseed oil | Waksman Selman Pharmaceuticals Pvt Ltd: lornoxicam + thiocolchicoside
 theozole,,2,False,Theo Pharma Pvt Ltd: fluconazole | Theogen Pvt Ltd: itraconazole
-theocold,plus,2,False,Theo Pharma Pvt Ltd: chlorpheniramine + paracetamol | Theogen Pvt Ltd: caffeine + diphenhydramine
 alfresh,,2,False,Almed Drugs Pvt Ltd: doxylamine + vitamin b6 | Medico Healthcare: alprazolam
 alfabet,,2,False,His Eyeness Ophthalmics Pvt Ltd: brimonidine + timolol | Invision Medi Sciences Pvt Ltd: alpha-beta arteether
 alevo,,2,False,Alkem Laboratories Ltd: levofloxacin | Ikon Remedies Pvt Ltd: levosulpiride
@@ -1946,6 +1944,7 @@ alertin,,2,False,Adison Pharmaceuticals: atorvastatin | Litaka Pharmaceuticals L
 alentra,,2,False,Alentra Healthcare: itraconazole | Aurum Life Science Pvt Ltd: pantoprazole
 alencef,,2,False,Alencare Pharma: ceftriaxone + sulbactam | Alencure Biotech Pvt Ltd: cefixime
 alecin,,2,False,Alencare Pharma: amikacin | Alester Pharma Pvt Ltd: azithromycin
+aldopam,,2,False,Neon Laboratories Ltd: methyldopa | Samarth Life Sciences Pvt Ltd: pralidoxime
 adxime,,2,False,Aditya Pharmaceuticals: cefuroxime | Adwel Green Root Organic Pvt. Ltd: cefixime
 adoxim,,2,False,Adegen Pharma Private Limited: cefuroxime | Aust Ind Labs: cefpodoxime
 tox,,2,False,Bennet Pharmaceuticals Limited: ambroxol + guaifenesin | Laborate Pharmaceuticals India Ltd: cefotaxime
@@ -1981,7 +1980,7 @@ aelcin,,2,False,Aelida Healthcare: piperacillin + tazobactam | Aelius Lifescienc
 triota,,2,False,Serve Pharmaceuticals: trioxasalen | Trio Pharmaceuticals Pvt Ltd: alprazolam
 trion,,2,False,Affy Pharma Pvt Ltd: tretinoin | Palsons Derma: chloramphenicol + clotrimazole
 triocin,,2,False,Tridev Pharmaceutical: paracetamol | Vanshita Lifecare: triamcinolone
-trim,plus,2,False,Anikem Laboratories: mefenamic acid + tranexamic acid | Arika Healthcare: paracetamol/acetaminophen + tramadol
+trim,plus,2,False,Anikem Laboratories: mefenamic acid + tranexamic acid | Arika Healthcare: paracetamol + tramadol
 trim,,2,False,Anikem Laboratories: tranexamic acid | Trident Pharma: cefuroxime
 trilin,,2,False,Triton Healthcare Pvt Ltd: amitriptyline | Zorion Drugs & Herbs Pvt. Ltd.: cyproheptadine + tricholine
 tricit,,2,False,Adley Formulations: tricholine | Astonea Labs Private Limited: cetirizine
@@ -2026,7 +2025,7 @@ unicef,,2,False,Katg Therapeutics Pvt Ltd: cefpodoxime | Symbiosis Pharmaceutica
 ulzol,,2,False,Alembic Pharmaceuticals Ltd: luliconazole | Dabur India Ltd: omeprazole
 ultramycin,,2,False,Overseas Healthcare Pvt Ltd: levofloxacin | Ultramark Healthcare Pvt Ltd: dexamethasone + gentamicin
 ultraflox,,2,False,Micro Labs Ltd: ciprofloxacin | Ultratech Pharmaceuticals: ofloxacin
-acter,,2,False,Active Healthcare: alpha-beta arteether | Klokter Life Sciences: piracetam
+veto,,2,False,Insyte Health Care: etoricoxib | Pray Healthcare: nimesulide + paracetamol
 vertiwell,,2,False,Everwell Pharma Pvt Ltd: betahistine | Treatwell Pharma: prochlorperazine
 vertimax,,2,False,Lemford Biotech Pvt Ltd: cinnarizine + dimenhydrinate | RKG Pharma: betahistine
 versa,,2,False,Quest Pharmaceuticals: quetiapine | Verve Formulations Pvt Ltd: serratiopeptidase
@@ -2045,7 +2044,6 @@ uspar,,2,False,Mandevis Pharma: l-ornithine l-aspartate | Ubit Pharmaceuticals P
 vinpride,,2,False,Holy Evolution Pharma: amisulpride | Zee Laboratories: glimepiride
 vibcort,,2,False,Vibcare Pharma Pvt Ltd: triamcinolone | Vibdrugs Biosciences: deflazacort
 vetory,,2,False,Hetero Drugs Ltd: aceclofenac | Vsaar Pharma Pvt Ltd: etoricoxib
-veto,,2,False,Insyte Health Care: etoricoxib | Pray Healthcare: nimesulide + paracetamol
 adnil,,2,False,Globela Pharma Pvt Ltd: glibenclamide | Medinova Labs: clonazepam
 admox,plus,2,False,Adventus Laboratories India Pvt Ltd: ketorolac + moxifloxacin | Advik Laboratories Ltd: amoxicillin + bromhexine
 adiflox,,2,False,Adison Pharmaceuticals: ofloxacin | Intas Pharmaceuticals Ltd: ciprofloxacin
@@ -2058,6 +2056,7 @@ acutus,,2,False,Acumen Pharmaceuticals Pvt Ltd: chlorpheniramine + dextromethorp
 acubact,,2,False,Apical Biologicals: cefuroxime | Winmark Healthcare Pvt Ltd: amoxicillin + clavulanic acid
 actum,,2,False,Alicon Pharmaceutical Pvt Ltd: cefuroxime | Pharma Drugs & Chemicals: piperacillin + tazobactam
 active,,2,False,Acichem Laboratories: chlorpheniramine + paracetamol | Laxian Healthcare: bromhexine + guaifenesin
+acter,,2,False,Active Healthcare: alpha-beta arteether | Klokter Life Sciences: piracetam
 vpress,,2,False,Neon Laboratories Ltd: vasopressin | Vision Pharma: timolol
 vox,,2,False,Allentis Pharmaceuticals Pvt Ltd: ofloxacin | Alvid Biocare: levofloxacin
 vomiwon,,2,False,Nukind Healthcare Pvt Ltd: ondansetron | Wonder Drugs Pvt Ltd: doxylamine + vitamin b6
@@ -2162,7 +2161,7 @@ zymor,,2,False,Arlak Biotech Pvt Ltd: meropenem | Biochem Pharmaceutical Industr
 zylocef,,2,False,Alde Medi Impex Ltd: ceftriaxone | Lupin Ltd: cefixime
 zylo,,2,False,Lupin Ltd: lidocaine | NuLife Pharmaceuticals: xylometazoline
 zyle,,2,False,Leeford Healthcare Ltd: allopurinol | Pentamark Organics: levofloxacin
-zyclo,,2,False,Elfin Pharma Pvt Ltd: ampicillin + cloxacillin | Zyris Derma Care (P) Ltd: clobetasol
+zomac,,2,False,Hellix Healthcare Pvt Ltd: pantoprazole | Pharmatech Healthcare: omeprazole
 zolyn,,2,False,Lynderma Pharmaceuticals: clotrimazole | Madlyn Biotech: linezolid
 zoltric,,2,False,Cubit Healthcare: sertraline | Neosys Medicare: zolpidem
 zolsan,,2,False,Sanity Pharma: etizolam | Shatayushi Healthcare Pvt Ltd: zolpidem
@@ -2170,13 +2169,13 @@ zoloxy,,2,False,Kioxy Healthcare: fluconazole | Zodak Healthcare: lornoxicam
 zolnite,,2,False,Nectar Remedies Ltd: zolpidem | Sun Pharmaceutical Industries Ltd: eszopiclone
 zolnex,,2,False,Nex Pharma Pvt Ltd: pantoprazole | Nexus Biotech: zolpidem
 zolly,,2,False,Lancer Health Care Pvt Ltd: levofloxacin | Tripada Biotec Pvt Ltd: zolpidem
-cilamin,,2,False,Medi Biotech Pvt Ltd: cilastatin + imipenem | Panacea Biotec Ltd: penicillamine
 cifgen,,2,False,Antigen Healthcare P. Ltd: ciprofloxacin | Genesis Biotech Inc: cefixime
 cifex,,2,False,Medicraft Group: ciprofloxacin | Symbiosis Lab: cefixime
 cid,,2,False,Gujarat Terce Laboratories Ltd: magaldrate + simethicone | Indkus Biotech India: omeprazole
 chloromycetin,,2,False,Parke Davis India Ltd: gemfibrozil | Pfizer Ltd: chloramphenicol
 chimal,,2,False,Euporie Pharmaceuticals: paracetamol | Ultra Chiron Pharmaceuticals Pvt Ltd: alpha-beta arteether
 childryl,,2,False,Mandar Pharmaceuticals Pvt Ltd: pholcodine + promethazine | Wiscon Pharmaceuticals Pvt Ltd: chlorpheniramine + phenylephrine
+zyclo,,2,False,Elfin Pharma Pvt Ltd: ampicillin + cloxacillin | Zyris Derma Care (P) Ltd: clobetasol
 zoxus,,2,False,Amista Labs Pvt Ltd: cefoperazone + sulbactam | Lexus Organics: diclofenac + paracetamol
 zox,,2,False,Ecstasy Biotech Pvt Ltd: ritodrine | Retec Formulations Pvt Ltd: chlorzoxazone + diclofenac
 zosa,,2,False,Dolvis Bio Pharma Pvt Ltd: cefoperazone + sulbactam | Zuventus Healthcare Ltd: esomeprazole

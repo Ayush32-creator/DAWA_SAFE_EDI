@@ -72,21 +72,21 @@ Lookup, not discovery: the synthetic pages were generated from this same list, s
 
 | source                               |   clean |   medium |   hard |    all |
 |:-------------------------------------|--------:|---------:|-------:|-------:|
-| easyocr                              |  10.529 |   10.424 |  1.97  |  7.67  |
-| paddleocr                            |  12.559 |   12.818 | 10.818 | 12.07  |
-| perfect text (no OCR)                |  13.362 |   13.535 | 12.42  | 13.106 |
-| perfect text (no OCR), benchmark 100 |  12.559 |   12.818 | 10.879 | 12.09  |
-| tesseract                            |  12.382 |   12.364 |  1     |  8.62  |
+| easyocr                              |  10.529 |   10.394 |  1.97  |  7.66  |
+| paddleocr                            |  12.559 |   12.788 | 10.818 | 12.06  |
+| perfect text (no OCR)                |  13.356 |   13.529 | 12.408 | 13.098 |
+| perfect text (no OCR), benchmark 100 |  12.559 |   12.788 | 10.879 | 12.08  |
+| tesseract                            |  12.382 |   12.333 |  1     |  8.61  |
 
 ## Partner alerts per page, after
 
 | source                               |   clean |   medium |   hard |   all |
 |:-------------------------------------|--------:|---------:|-------:|------:|
-| easyocr                              |   1.029 |    1.091 |  0.152 | 0.76  |
-| paddleocr                            |   1.206 |    1.242 |  1.061 | 1.17  |
-| perfect text (no OCR)                |   1.156 |    1.09  |  1.126 | 1.124 |
-| perfect text (no OCR), benchmark 100 |   1.206 |    1.242 |  1.061 | 1.17  |
-| tesseract                            |   1.206 |    1.242 |  0.061 | 0.84  |
+| easyocr                              |   1.088 |    1.152 |  0.152 |  0.8  |
+| paddleocr                            |   1.265 |    1.303 |  1.182 |  1.25 |
+| perfect text (no OCR)                |   1.272 |    1.186 |  1.231 |  1.23 |
+| perfect text (no OCR), benchmark 100 |   1.265 |    1.303 |  1.182 |  1.25 |
+| tesseract                            |   1.265 |    1.303 |  0.091 |  0.89 |
 
 ## Pages without a known Indian LASA brand that get any alert, before
 
@@ -105,9 +105,9 @@ Upper bound on false alarms: these pages may still hold real (ISMP or unlisted) 
 | source                               |   clean |   medium |   hard |   all |
 |:-------------------------------------|--------:|---------:|-------:|------:|
 | easyocr                              |   0.214 |    0.143 |  0.05  | 0.125 |
-| paddleocr                            |   0.357 |    0.214 |  0.35  | 0.312 |
-| perfect text (no OCR)                |   0.329 |    0.38  |  0.373 | 0.362 |
-| perfect text (no OCR), benchmark 100 |   0.357 |    0.214 |  0.35  | 0.312 |
+| paddleocr                            |   0.357 |    0.214 |  0.4   | 0.333 |
+| perfect text (no OCR)                |   0.368 |    0.421 |  0.429 | 0.408 |
+| perfect text (no OCR), benchmark 100 |   0.357 |    0.214 |  0.4   | 0.333 |
 | tesseract                            |   0.357 |    0.214 |  0     | 0.167 |
 
 ## Disambiguation: correct (written + swapped; always-trust-printed = 0.5)

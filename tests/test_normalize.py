@@ -47,3 +47,9 @@ def test_gt_generic_qualifier():
     assert gt_generic_qualifier("(verify)") == "verify"
     assert gt_generic_qualifier("Solifenacin (likely)") == "likely"
     assert gt_generic_qualifier("Propranolol") == ""
+
+
+def test_paracetamol_spellings_merge():
+    """data_issues row 50: the A-Z spelling 'Paracetamol/Acetaminophen' is plain paracetamol."""
+    assert parse_kaggle_ingredient("Paracetamol/Acetaminophen (325mg)") == "paracetamol"
+    assert parse_kaggle_ingredient("Acetaminophen") == "paracetamol"
