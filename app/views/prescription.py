@@ -127,6 +127,8 @@ def facts(contains: str, cls: str, use: str) -> str:
 
 def partner_card(med, p, why: list[str]) -> str:
     label, cls, tag = TYPE_LABEL[p.alert_type]
+    if p.alert_type == EXTENSION and p.different_company:
+        label = "Similar name, different company"      # same stem, different manufacturer (wording only)
     if not p.tier:
         p.tier = danger_tier(med.medicine.stem, med.composition, med.therapeutic_class, p.stem, p.composition,
                              p.therapeutic_class)

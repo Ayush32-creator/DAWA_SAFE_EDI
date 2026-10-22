@@ -95,6 +95,7 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | 5. Prescription pipeline (synthetic) | run the Phase 5 steps below in order |
 | 6. Validation support | `python scripts/phase6_form_pairs.py`, `python scripts/phase6_google_form.py` |
 | 7. Streamlit app | `python scripts/phase7_export_app_data.py`, then `streamlit run app/streamlit_app.py` |
+| 8. Brand-extension escalations | `python scripts/phase8_extension_examples.py` (examples and rule x label counts in `results/phase8/`) |
 | 8. Audit-model SHAP | `python scripts/phase8_audit_shap.py` (about 1 min; needs `models/` and `data/processed/`) |
 | 8. Paper figures and tables | `python scripts/phase8_paper.py` (reads `results/` only, a few seconds) |
 

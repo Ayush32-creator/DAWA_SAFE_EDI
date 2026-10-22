@@ -3,8 +3,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from dawasafe.rx.alerts import (EXTENSION, KNOWN, POSSIBLE, AlertIndex, coarse_form, context_likelihood, dose_note,
-                                extension_escalation, fmt_strengths, norm_strength, verdict)
+from dawasafe.rx.alerts import (EXTENSION, KNOWN, POSSIBLE, AlertIndex, Partner, coarse_form, context_likelihood,
+                                different_company, dose_note, extension_escalation, fmt_strengths, norm_strength, verdict)
 from dawasafe.rx.degrade import degrade
 from dawasafe.rx.match import BrandMatcher, name_part
 from dawasafe.rx.pipeline import check_prescription, check_typed
@@ -274,6 +274,18 @@ def test_extension_escalated_for_high_alert_drug_or_other_class():
     assert extension_escalation(own, {"class": "", "high_alert": ""}) == ""          # class unknown: note
     both = {"class": "ANTI DIABETIC", "high_alert": "insulin"}
     assert extension_escalation(both, dict(both)) == ""                              # same high-alert drug on both
+
+
+def test_different_company_label_is_wording_only():
+    a, b = {"manufacturer": "Cipla Ltd"}, {"manufacturer": "Sun Pharma"}
+    assert different_company(a, b) and not different_company(a, dict(a))
+    assert not different_company(a, {"manufacturer": ""})                           # unknown: not relabelled
+    p = Partner(stem="krozone", variant="s", display="Krozone S", composition="cefoperazone + sulbactam",
+                therapeutic_class="ANTI INFECTIVES", confusability=float("nan"), tier="", kind="brand extension",
+                alert_type=EXTENSION, escalation="The two products are different types of medicine.",
+                different_company=True)
+    msg = p.message("Krozone")
+    assert "different company" in msg and "doctor or pharmacist" in msg and p.is_warning
 
 
 def test_escalated_extension_is_a_warning_in_the_report():

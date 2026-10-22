@@ -103,6 +103,8 @@ class Partner:
     reasons: list = field(default_factory=list)
     note: bool = False         # brand extension shown as a soft "Check the suffix" note, not a warning
     escalation: str = ""       # why a brand extension is a full warning ('' for a note)
+    different_company: bool = False  # same stem, different main manufacturers: shown as "Similar name,
+                                     # different company" (wording only; escalation logic unchanged)
     dose_note: str = ""        # same ingredients, different strength (see ``dose_note``)
 
     @property
@@ -125,6 +127,10 @@ class Partner:
             return (f"Check the suffix: {written} is also sold as {self.display} ({self.composition}). The letters "
                     f"after the name change what the medicine contains. Check that the name on your strip matches "
                     f"your prescription; if it does not, confirm with your doctor or pharmacist.")
+        if self.alert_type == EXTENSION and self.different_company:
+            return (f"{written} has a similar-named product from a different company, {self.display} "
+                    f"({self.composition}). {self.escalation} Check that the name and the manufacturer on your "
+                    f"strip match your prescription, and confirm with your doctor or pharmacist if they do not.")
         if self.alert_type == EXTENSION:
             return (f"{written} has a similar-named product {self.display} ({self.composition}). {self.escalation} "
                     f"The letters after the name change the medicine. Check that the suffix on your strip matches "
@@ -190,6 +196,17 @@ def extension_escalation(own: dict, sib: dict, own_display: str = "", sib_displa
     if co and cs and co != cs:
         return f"The two products are different types of medicine ({_nice(co)} vs {_nice(cs)})."
     return ""
+
+
+def different_company(own: dict, sib: dict) -> bool:
+    """True if both brand units have a known main manufacturer and they differ.
+
+    Such a pair shares the stem but is not a brand extension in the CDSCO sense (one company
+    adding a suffix), so it is labelled "Similar name, different company". Wording only: the
+    note/escalation decision (``extension_escalation``) is the same.
+    """
+    mo, ms = own.get("manufacturer", ""), sib.get("manufacturer", "")
+    return bool(mo and ms and mo != ms)
 
 
 def _nice(c: str) -> str:
@@ -280,6 +297,8 @@ class AlertIndex:
                 d["use"] = r["primary_use"]
             ha = r["high_alert"] if "high_alert" in r.index else ""
             d["high_alert"] = ha if isinstance(ha, str) else ""     # '' or NaN: not high-alert
+            mf = r["manufacturer"] if "manufacturer" in r.index else ""
+            d["manufacturer"] = mf if isinstance(mf, str) else ""
         return d
 
     def stem_units(self, stem: str) -> pd.DataFrame:
@@ -359,18 +378,19 @@ class AlertIndex:
             out.append(Partner(stem=stem, variant=v, display=i["display"], composition=i["composition"],
                                therapeutic_class=i["class"], confusability=math.nan,
                                tier=tiers.get(v, "") if why else "", kind="brand extension", alert_type=EXTENSION,
-                               use=i["use"], note=not why, escalation=why))
+                               use=i["use"], note=not why, escalation=why,
+                               different_company=different_company(own_info, i)))
         return out
 
     def stem_info(self, stem: str) -> dict:
         r = self.info.loc[stem] if stem in self.info.index else None
         if r is None:
             return {"display": stem, "strengths": set(), "forms": set(), "class": "", "composition": "", "use": "",
-                    "high_alert": ""}
+                    "high_alert": "", "manufacturer": ""}
         return {"display": r["display"], "strengths": set(filter(None, str(r["strengths"]).split("|"))),
                 "forms": set(filter(None, str(r["forms"]).split("|"))),
                 "class": r["therapeutic_class"] or "", "composition": r["composition"] or "",
-                "use": r["primary_use"] or "", "high_alert": ""}
+                "use": r["primary_use"] or "", "high_alert": "", "manufacturer": ""}
 
     def _model_partners(self, stem: str, variant: str) -> list[Partner]:
         """All index partners of (stem, variant), best risk first (index order)."""

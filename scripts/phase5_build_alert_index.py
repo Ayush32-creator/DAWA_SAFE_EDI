@@ -5,7 +5,8 @@ Output (data/processed/, gitignored):
                              composition), top MAX_PARTNERS by risk, plus brand-extension partners
                              (other variants of the same stem with different drugs)
   rx_stem_info.parquet       per stem: display name, strengths, coarse forms, class, composition, use
-  rx_unit_info.parquet       per brand unit (stem + variant): composition, class, main use, ISMP high-alert
+  rx_unit_info.parquet       per brand unit (stem + variant): composition, class, main use, ISMP high-alert,
+                             main manufacturer (most products; ties alphabetical, as in the audit)
                              category of the primary composition ('' if none; used to escalate brand-extension
                              notes, never shown) and number of catalogue products (Telma AM vs Telma H; brand-extension alerts list the most
                              common siblings first)
@@ -84,9 +85,10 @@ def main() -> None:
     both.to_parquet(paths.PROCESSED / "rx_alert_partners.parquet", index=False)
 
     b = pd.read_parquet(paths.PROCESSED / "brands_clean.parquet",
-                        columns=["stem", "variant", "strength", "form", "primary_use", "is_junk", "is_exact_duplicate"])
+                        columns=["stem", "variant", "strength", "form", "primary_use", "manufacturer", "is_junk",
+                                 "is_exact_duplicate"])
     b = b[~b.is_junk & ~b.is_exact_duplicate]
-    for c in ("variant", "strength", "form", "primary_use"):
+    for c in ("variant", "strength", "form", "primary_use", "manufacturer"):
         b[c] = b[c].astype(object).where(b[c].notna(), "").astype(str)
     b = b.assign(stem=b.stem.astype(str), strength=b.strength.map(norm_strength),
                  form=b.form.map(coarse_form))
@@ -110,6 +112,11 @@ def main() -> None:
                           "therapeutic_class": uprof.primary_class.fillna("").to_numpy(),
                           "high_alert": uprof.high_alert.fillna("").astype(str).to_numpy()})
     units = units.merge(uagg.reset_index(), on=["stem", "variant"], how="left")
+    mf = b[b.manufacturer != ""].groupby(["stem", "variant", "manufacturer"]).size().rename("n").reset_index()
+    mf = mf.sort_values(["stem", "variant", "n", "manufacturer"], ascending=[True, True, False, True])
+    units = units.merge(mf.drop_duplicates(["stem", "variant"])[["stem", "variant", "manufacturer"]],
+                        on=["stem", "variant"], how="left")
+    units["manufacturer"] = units.manufacturer.fillna("")
     units["n_products"] = units.n_products.fillna(0).astype("int32")
     units["primary_use"] = units.primary_use.fillna("")
     units.to_parquet(paths.PROCESSED / "rx_unit_info.parquet", index=False)

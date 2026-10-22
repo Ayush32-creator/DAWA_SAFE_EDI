@@ -148,7 +148,7 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
   - **known confusion:** verified Indian ground-truth pairs plus 30 ISMP pairs whose names are both A-Z brands with different compositions; always shown.
   - **possible confusion:** model partners with score ≥ 0.9, Critical tier only, at most 2 per medicine.
   - **same-name warning.**
-  - The app adds **brand-extension** alerts as soft "Check the suffix" notes, which are full warnings only if the extension adds a high-alert drug or changes the therapeutic class. These are **not** part of the Phase 5 metrics.
+  - The app adds **brand-extension** alerts as soft "Check the suffix" notes, which are full warnings only if the extension adds a high-alert drug or changes the therapeutic class. When the two units' main manufacturers differ (same stem, different company), an escalated alert is labelled "Similar name, different company" instead of "Brand extension"; the escalation rule is the same (5,661 of 13,738 escalated pairs; `results/phase8/extension_escalation_counts.csv`). These are **not** part of the Phase 5 metrics.
 - **Context disambiguation** (fixed heuristic log-odds, not learned):
   - prior +1.0 for the printed name;
   - ±2.0 if the printed strength exists for only one brand;
