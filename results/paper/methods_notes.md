@@ -28,7 +28,7 @@ Exclusions from the 199 pairs (a pair can have more than one reason): likely US 
   - Variant codes include Plus, Forte, Duo, DSR, DDS, Kid, Junior, short codes of up to 3 characters (D, CV, H, AM, ...) and release suffixes (SR, ER, MR, XR, OD, DT, DS, SF, ...).
   - Hyphenated variant codes are split ("Pan-D"). The stem is lowercase alphanumerics.
   - 30-sample parse audit: 29/30 correct.
-- **Compositions:** a sorted, salt-free ingredient set plus separate dose information, with a spelling map for common ingredients and fuzzy matching. 1,718 distinct ingredient names (after merging "paracetamol/acetaminophen" into paracetamol; section 6a).
+- **Compositions:** a sorted, salt-free ingredient set plus separate dose information, with a spelling map for common ingredients and fuzzy matching. 1,714 distinct ingredient names (after merging five A-Z slash spellings of one drug, e.g. "paracetamol/acetaminophen", into their standard names; section 6a).
 - **Result:** **123,272 brand stems** and **185,500 stem + variant units**. 36,663 stems have more than one variant, 32,107 have more than one ingredient set, and 2,164 have every product discontinued. Source: `results/phase2_cleaning_summary.md`.
 - **Stem/unit profiles** (`src/dawasafe/features/labels.py`): the most common ingredient set among live products (all products if none are live), with its dose string, therapeutic class, action class and ISMP high-alert item.
 - **Generic-named products:** stems whose display name contains one of their own ingredient names (generic chains such as DavaIndia and Genericart, and plain generic names) are flagged (`dawasafe.risk.audit_filters.generic_named`) and reported separately in the audit.
@@ -111,6 +111,7 @@ Result: **9,585,945 candidate pairs**: 9,474,332 cross-brand (0.12% of all pairs
 Two matching bugs were fixed and the audit re-run. The danger weights, tiers, model, features and confusability scores did not change. The scores were verified identical, and the Phase 6 form pairs were not regenerated.
 - **Opioid combinations were not flagged high-alert.** The ISMP item "opioids, all routes" has no examples, so it was matched only through the 250k action class, which combination products lack. It is now also matched by ingredient. The ingredient list contains every A-Z ingredient whose single-ingredient products carry an opioid action class: buprenorphine, butorphanol, codeine, dextropropoxyphene, ethylmorphine, fentanyl, morphine, nalbuphine, pentazocine, pethidine, tapentadol, tramadol.
 - **"Paracetamol/acetaminophen"** (an A-Z spelling) is now merged into paracetamol, so these compositions compare equal to paracetamol ones.
+- **Other slash spellings of one drug** (`results/data_issues.md` row 52): methylcobalamin/mecobalamin, ursodeoxycholic acid/ursodiol, human insulin/soluble insulin (regular insulin) and insulin isophane/nph (NPH) were merged into their standard names. Insulin spellings were merged only within one insulin type. 55 products changed (distinct ingredient names 1,718 → 1,714). No pair label, high-alert flag or audit count changed (verified), so the table below is unchanged by this step.
 
 | Quantity | Before | After |
 |---|---|---|

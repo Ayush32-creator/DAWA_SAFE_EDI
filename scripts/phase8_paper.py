@@ -46,7 +46,7 @@ REPORT_NUMBERS = {
     "stems": ("123,272", "phase2_cleaning_summary.md"),
     "units": ("185,500", "phase2_cleaning_summary.md"),
     "class_coverage": ("225,817 (88.9%)", "phase2_cleaning_summary.md"),
-    "ingredients": ("1,718", "phase2_cleaning_summary.md"),
+    "ingredients": ("1,714", "phase2_cleaning_summary.md"),
     "ismp_pairs": ("536 undirected pairs", "phase1_ground_truth_report.md"),
     "ismp_high_alert": ("39 items (26 classes, 13 specific drugs)", "phase1_ground_truth_report.md"),
     "gt_pairs": ("**199**", "phase1_ground_truth_report.md"),

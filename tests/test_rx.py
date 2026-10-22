@@ -286,6 +286,10 @@ def test_different_company_label_is_wording_only():
                 different_company=True)
     msg = p.message("Krozone")
     assert "different company" in msg and "doctor or pharmacist" in msg and p.is_warning
+    p.note, p.escalation = True, ""                                                  # soft note, same logic
+    msg = p.message("Krozone")
+    assert msg.startswith("A medicine with a similar name, Krozone S, is made by a different company")
+    assert "manufacturer" in msg and "doctor or pharmacist" in msg and not p.is_warning
 
 
 def test_escalated_extension_is_a_warning_in_the_report():

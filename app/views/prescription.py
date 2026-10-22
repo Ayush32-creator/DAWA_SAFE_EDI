@@ -149,13 +149,26 @@ def partner_card(med, p, why: list[str]) -> str:
 
 
 def suffix_note(med, notes) -> str:
-    """One neutral "Check the suffix" note listing the brand's other units with different ingredients."""
-    items = "".join(f"<li><b>{esc(p.display)}</b>: {esc(p.composition)}</li>" for p in notes)
-    return (f'<div class="ds-partner note"><div class="phead"><span class="ds-tag neutral">Check the suffix</span></div>'
-            f'<div class="msg">{esc(med.display)} is also sold under the same brand name with other letters after '
-            f'the name, and these contain different medicines. Check that the name on your strip matches your '
-            f'prescription; if it does not, confirm with your doctor or pharmacist.</div>'
-            f'<ul class="why">{items}</ul></div>')
+    """Soft notes for the brand's other units with different ingredients (informational, not warnings).
+
+    Units from the same company: one neutral "Check the suffix" box. Units with the same stem from a
+    different company: a "Similar name, different company" box (wording only; same note logic).
+    """
+    same = [p for p in notes if not p.different_company]
+    other = [p for p in notes if p.different_company]
+    out = ""
+    if same:
+        items = "".join(f"<li><b>{esc(p.display)}</b>: {esc(p.composition)}</li>" for p in same)
+        out += (f'<div class="ds-partner note"><div class="phead"><span class="ds-tag neutral">Check the suffix</span></div>'
+                f'<div class="msg">{esc(med.display)} is also sold under the same brand name with other letters after '
+                f'the name, and these contain different medicines. Check that the name on your strip matches your '
+                f'prescription; if it does not, confirm with your doctor or pharmacist.</div>'
+                f'<ul class="why">{items}</ul></div>')
+    if other:
+        items = "".join(f"<li>{esc(p.message(med.display))}</li>" for p in other)
+        out += (f'<div class="ds-partner note"><div class="phead"><span class="ds-tag neutral">Similar name, different '
+                f'company</span></div><ul class="why">{items}</ul></div>')
+    return out
 
 
 def same_name_card(med) -> str:

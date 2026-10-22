@@ -123,6 +123,10 @@ class Partner:
         (a different strength or product, e.g. Medzol / Midzol, both midazolam) say so instead of
         calling it a different medicine.
         """
+        if self.alert_type == EXTENSION and self.note and self.different_company:
+            return (f"A medicine with a similar name, {self.display}, is made by a different company and contains "
+                    f"{self.composition}. Check that the name and manufacturer on your strip match your "
+                    f"prescription; if they do not, confirm with your doctor or pharmacist.")
         if self.alert_type == EXTENSION and self.note:
             return (f"Check the suffix: {written} is also sold as {self.display} ({self.composition}). The letters "
                     f"after the name change what the medicine contains. Check that the name on your strip matches "

@@ -96,6 +96,11 @@ INGREDIENT_SYNONYMS = {
     # US names (USAN) -> INN
     "acetaminophen": "paracetamol",
     "paracetamol/acetaminophen": "paracetamol",   # A-Z spelling (data_issues row 50)
+    # A-Z slash spellings of one drug (data_issues row 52); insulin: same type only, never across types
+    "methylcobalamin/mecobalamin": "methylcobalamin",
+    "ursodeoxycholic acid/ursodiol": "ursodeoxycholic acid",
+    "human insulin/soluble insulin": "human insulin",      # soluble = regular human insulin (Actrapid, R)
+    "insulin isophane/nph": "insulin isophane",            # NPH = isophane insulin (Insulatard, N)
     "albuterol": "salbutamol",
     "levalbuterol": "levosalbutamol",
     "glyburide": "glibenclamide",

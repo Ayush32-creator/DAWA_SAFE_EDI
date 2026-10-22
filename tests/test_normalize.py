@@ -53,3 +53,11 @@ def test_paracetamol_spellings_merge():
     """data_issues row 50: the A-Z spelling 'Paracetamol/Acetaminophen' is plain paracetamol."""
     assert parse_kaggle_ingredient("Paracetamol/Acetaminophen (325mg)") == "paracetamol"
     assert parse_kaggle_ingredient("Acetaminophen") == "paracetamol"
+
+
+def test_slash_spellings_merge_same_drug_only():
+    """data_issues row 52: one drug, two spellings; insulin types stay distinct."""
+    assert parse_kaggle_ingredient("Methylcobalamin/Mecobalamin (1500mcg)") == "methylcobalamin"
+    assert parse_kaggle_ingredient("Human Insulin/Soluble Insulin (30IU)") == "human insulin"
+    assert parse_kaggle_ingredient("Insulin Isophane/NPH (70IU)") == "insulin isophane"
+    assert parse_kaggle_ingredient("Insulin Glargine (100IU)") == "insulin glargine"
