@@ -1,5 +1,7 @@
 # Phase 7 summary: Streamlit app
 
+> **Update 2026-10-23:** the high-alert matching fix (`results/data_issues.md` rows 49–50: opioid combinations, paracetamol/acetaminophen spelling) changed some numbers quoted below. Current values and a before/after table: `results/paper/methods_notes.md` section 6a and `results/paper/results_summary.md`. This record is otherwise kept as written.
+
 Run locally: `python scripts/phase7_export_app_data.py`, then `streamlit run app/streamlit_app.py` (README, "The app").
 
 ## 1. What was built

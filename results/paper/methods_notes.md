@@ -28,11 +28,11 @@ Exclusions from the 199 pairs (a pair can have more than one reason): likely US 
   - Variant codes include Plus, Forte, Duo, DSR, DDS, Kid, Junior, short codes of up to 3 characters (D, CV, H, AM, ...) and release suffixes (SR, ER, MR, XR, OD, DT, DS, SF, ...).
   - Hyphenated variant codes are split ("Pan-D"). The stem is lowercase alphanumerics.
   - 30-sample parse audit: 29/30 correct.
-- **Compositions:** a sorted, salt-free ingredient set plus separate dose information, with a spelling map for common ingredients and fuzzy matching. 1,719 distinct ingredient names.
-- **Result:** **123,272 brand stems** and **185,500 stem + variant units**. 36,663 stems have more than one variant, 32,113 have more than one ingredient set, and 2,164 have every product discontinued. Source: `results/phase2_cleaning_summary.md`.
+- **Compositions:** a sorted, salt-free ingredient set plus separate dose information, with a spelling map for common ingredients and fuzzy matching. 1,718 distinct ingredient names (after merging "paracetamol/acetaminophen" into paracetamol; section 6a).
+- **Result:** **123,272 brand stems** and **185,500 stem + variant units**. 36,663 stems have more than one variant, 32,107 have more than one ingredient set, and 2,164 have every product discontinued. Source: `results/phase2_cleaning_summary.md`.
 - **Stem/unit profiles** (`src/dawasafe/features/labels.py`): the most common ingredient set among live products (all products if none are live), with its dose string, therapeutic class, action class and ISMP high-alert item.
 - **Generic-named products:** stems whose display name contains one of their own ingredient names (generic chains such as DavaIndia and Genericart, and plain generic names) are flagged (`dawasafe.risk.audit_filters.generic_named`) and reported separately in the audit.
-- Data-quality issues are logged, not silently fixed: `results/data_issues.md` (50 rows).
+- Data-quality issues are logged, not silently fixed: `results/data_issues.md` (52 rows).
 
 ## 3. Candidate pairs: blocking (Phase 2)
 
@@ -78,7 +78,11 @@ Result: **9,585,945 candidate pairs**: 9,474,332 cross-brand (0.12% of all pairs
   - Runner-up for sensitivity: the FDA-style average (logistic calibration, threshold 0.274).
   - Source: `results/rq2_revision_report.md`.
 - **RQ3 ablation:** each model retrained without the 14 group-C features. Compared on all 161 pairs and on the 104 pairs whose names the normaliser changes.
-- **SHAP:** TreeSHAP global importance (first-run LightGBM, `results/rq2_report.md`) and per-pair explanations with the audit model, used in the app.
+- **SHAP (audit model):** global importance of the audit model (B LightGBM) by exact TreeSHAP (LightGBM `pred_contrib`, log-odds), mean |SHAP| over 50,000 random candidate pairs and 50,000 random confusable pairs (seed 42). The Indian test pairs are not used, because the audit model was trained on them. Contributions plus bias reproduce the saved audit scores (max difference 3e-8). Source: `scripts/phase8_audit_shap.py`, `results/rq2_audit_shap.md`; figure `fig_rq2_shap`.
+  - Top features: ind_prefix, prefix, ind_nysiis_sim, suffix, len_diff. By group: Indian accent 52%, spelling 35%, sound 10%, variant 3%, handwriting 1%. Length/edge features 63%.
+  - **Not evidence for RQ3.** Each `ind_*` feature is a near-copy of its plain version (most names are unchanged by the normaliser), so TreeSHAP credits whichever twin the trees split on. The ablation (retraining without the 14 Indian features) is the test of their value, and it shows no gain.
+  - The first-run LightGBM's SHAP (Indian test set, `results/rq2_report.md`) is kept as `fig_rq2_shap_first_run`, labelled as the earlier model; rank correlation with the audit model 0.65.
+  - Per-pair explanations in the app use the audit model.
 
 ## 6. Danger scoring and market audit (Phase 4, RQ1/RQ4)
 
@@ -90,9 +94,9 @@ Result: **9,585,945 candidate pairs**: 9,474,332 cross-brand (0.12% of all pairs
   - different class 0.8 (high);
   - either side's composition on the ISMP high-alert list *and the compositions differ* 1.0 (highest).
 - **Tiers:** confusable pairs (score ≥ threshold) take the tier of their danger. Critical ≥ 1.0, High ≥ 0.7, Moderate ≥ 0.35, else Low; non-confusable pairs are Low.
-- **The one sentence for the Critical tier (team request):** "A different dose of the same ingredients counts as a different composition, so strength variants of a high-alert drug (e.g. midazolam 1 mg vs 5/10 mg) are Critical; of the 284,512 Critical brand-name pairs, 15,715 (5.5%) are such same-ingredient, different-dose pairs (1,332 of 7,760 at the strict cut-off)." Source: `results/rq4_critical_split.csv`.
+- **The one sentence for the Critical tier (team request):** "A different dose of the same ingredients counts as a different composition, so strength variants of a high-alert drug (e.g. midazolam 1 mg vs 5/10 mg) are Critical; of the 334,944 Critical brand-name pairs, 17,304 (5.2%) are such same-ingredient, different-dose pairs (1,442 of 9,454 at the strict cut-off)." Source: `results/rq4_critical_split.csv`.
 - **High-alert mapping** (`src/dawasafe/risk/high_alert.py`): ingredient names and ISMP class examples, action/chemical-class patterns for class items, and ANTI NEOPLASTICS for chemotherapy. Route restrictions apply.
-  - Known gap: class items without examples (opioids) are missed for combination products (`results/data_issues.md` row 49).
+  - Class items without ISMP examples are matched by an ingredient list where one is needed: opioids (section 6a).
 - **Audit outputs:**
   - counts at the declared threshold and at a strict cut-off of 0.9 (headline);
   - a threshold curve;
@@ -101,6 +105,31 @@ Result: **9,585,945 candidate pairs**: 9,474,332 cross-brand (0.12% of all pairs
   - generic-named products in a separate section;
   - a same-name table: identical brand names used by different companies for drugs that share no ingredient.
   - Source: `results/audit_report.md`.
+
+### 6a. Bug fix after the first audit (2026-10-23; `results/data_issues.md` rows 49–50)
+
+Two matching bugs were fixed and the audit re-run. The danger weights, tiers, model, features and confusability scores did not change. The scores were verified identical, and the Phase 6 form pairs were not regenerated.
+- **Opioid combinations were not flagged high-alert.** The ISMP item "opioids, all routes" has no examples, so it was matched only through the 250k action class, which combination products lack. It is now also matched by ingredient. The ingredient list contains every A-Z ingredient whose single-ingredient products carry an opioid action class: buprenorphine, butorphanol, codeine, dextropropoxyphene, ethylmorphine, fentanyl, morphine, nalbuphine, pentazocine, pethidine, tapentadol, tramadol.
+- **"Paracetamol/acetaminophen"** (an A-Z spelling) is now merged into paracetamol, so these compositions compare equal to paracetamol ones.
+
+| Quantity | Before | After |
+|---|---|---|
+| High-alert products (of 253,973) | 11,392 | 12,702 |
+| Brand units with an opioid ingredient left unflagged (of 1,580) | 1,159 | 0 |
+| Candidate pairs with a high-alert side | 685,796 | 797,812 |
+| Critical pairs, brand names, declared threshold | 284,512 | 334,944 |
+| High / Moderate pairs, declared threshold | 2,683,432 / 1,171,564 | 2,642,435 / 1,161,505 |
+| Critical pairs, strict cut-off 0.9 | 7,760 | 9,454 |
+| Critical split: different ingredients / same ingredients, different dose | 268,797 / 15,715 | 317,640 / 17,304 |
+| Critical-pair sides with an opioid | 20,660 | 78,778 |
+| Confusable brand-name pairs with different compositions, 0.9 | 138,395 | 138,373 |
+| Strict brand-extension stems with different drugs | 27,581 | 27,579 |
+| Same-name brands (different companies, no shared ingredient) | 2,187 | 2,186 |
+| Alert index: Critical partner rows | 21,424 | 25,477 |
+| Partner alerts per page, team policy (perfect text) | 1.124 | 1.230 |
+| Pages without a known LASA brand that get an alert (team policy) | 36.2% | 40.8% |
+
+Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `results/rq4_critical_high_alert_items.csv`, `results/rq1_cutoff_sensitivity.csv`, `results/phase5_rx_metrics.md`. Re-run commands: `phase2_clean.py`, `phase2_extension_audit.py`, `phase3_features.py`, `phase4_audit.py --relabel`, `phase5_build_alert_index.py`, `phase5_rx_eval.py`, `phase7_alert_burden.py`, `phase7_export_app_data.py`, `phase8_paper.py`.
 
 ## 7. Prescription pipeline (Phase 5)
 

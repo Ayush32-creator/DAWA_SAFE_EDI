@@ -1,5 +1,7 @@
 # Phase 4: agreed wording for RQ2/RQ3 and discussion notes (team decision, 2026-10-18)
 
+> **Update 2026-10-23:** the high-alert matching fix (`results/data_issues.md` rows 49–50: opioid combinations, paracetamol/acetaminophen spelling) changed some numbers quoted below. Current values and a before/after table: `results/paper/methods_notes.md` section 6a and `results/paper/results_summary.md`. This record is otherwise kept as written.
+
 Material for the paper's Results and Discussion sections. The team writes the paper itself; the numbers below come from `results/rq2_revision_report.md`.
 
 ## RQ2 (method)

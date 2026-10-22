@@ -1,5 +1,7 @@
 # Phase 5 summary: prescription pipeline (strip check deferred)
 
+> **Update 2026-10-23:** the high-alert matching fix (`results/data_issues.md` rows 49–50: opioid combinations, paracetamol/acetaminophen spelling) changed some numbers quoted below. Current values and a before/after table: `results/paper/methods_notes.md` section 6a and `results/paper/results_summary.md`. This record is otherwise kept as written.
+
 Synthetic printed prescriptions only. Real prescriptions are evaluated separately in Phase 6 and never mixed into these numbers. The strip check (5c) was skipped at the team's request.
 
 Detailed tables: `results/phase5_synthetic_summary.md` (5a), `results/phase5_ocr_comparison.md` (5b), `results/phase5_rx_metrics.md` (5c); per-page rows in `results/phase5_rx_per_page.csv` and `results/phase5_ocr_per_image.csv`.

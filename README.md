@@ -95,6 +95,7 @@ Raw data is **not** in the repository (licensing). Place these files in `data/ra
 | 5. Prescription pipeline (synthetic) | run the Phase 5 steps below in order |
 | 6. Validation support | `python scripts/phase6_form_pairs.py`, `python scripts/phase6_google_form.py` |
 | 7. Streamlit app | `python scripts/phase7_export_app_data.py`, then `streamlit run app/streamlit_app.py` |
+| 8. Audit-model SHAP | `python scripts/phase8_audit_shap.py` (about 1 min; needs `models/` and `data/processed/`) |
 | 8. Paper figures and tables | `python scripts/phase8_paper.py` (reads `results/` only, a few seconds) |
 
 Phase 1 runs these steps in order (each can also be run on its own):
@@ -141,7 +142,7 @@ Phase 4 steps:
 | `phase4_train.py` | `models/phase4_*.joblib`, `results/phase4_cv_report.md` (grouped CV, shortcut checks) |
 | `phase4_evaluate.py` | original run on the 161 Indian test pairs: `results/rq2_report.md`, `rq2_*.csv`, SHAP |
 | `phase4_revision.py` | pre-declared experiments A and B (`results/rq2_revision_plan.md`): `results/rq2_revision_report.md`; audit scorer `models/phase4_audit_scorers.json` |
-| `phase4_audit.py` | market audit and same-name table: `results/audit_report.md`, `rq1_*.csv`, `rq4_*.csv` (including the Critical split `rq4_critical_split.csv`); about 5 min with saved scores |
+| `phase4_audit.py` | market audit and same-name table: `results/audit_report.md`, `rq1_*.csv`, `rq4_*.csv` (including the Critical split `rq4_critical_split.csv`); about 5 min with saved scores. `--relabel` keeps the saved scores and refreshes composition/high-alert labels after a Phase 2/3 re-run |
 
 Danger weights and risk tiers are in `config/danger.json`.
 

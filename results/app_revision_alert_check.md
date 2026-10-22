@@ -1,5 +1,7 @@
 # App revision (2026-10-20): alert check before and after the Part A fixes
 
+> **Update 2026-10-23:** the high-alert matching fix (`results/data_issues.md` rows 49–50: opioid combinations, paracetamol/acetaminophen spelling) changed some numbers quoted below. Current values and a before/after table: `results/paper/methods_notes.md` section 6a and `results/paper/results_summary.md`. This record is otherwise kept as written.
+
 Typed into the prescription check (app settings: known confusions + possible confusions, Critical only, at most 2; plus brand-extension alerts after the fix). Catalogue: `app/artifacts/` (A-Z data, about 2022). "Before" is commit 3457378 (`phase-7`).
 
 ## Root cause of the Pan D bug

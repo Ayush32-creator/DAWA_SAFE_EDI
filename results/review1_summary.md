@@ -1,5 +1,7 @@
 # Mid-semester Review 1: summary (Phases 1–4)
 
+> **Update 2026-10-23:** the high-alert matching fix (`results/data_issues.md` rows 49–50: opioid combinations, paracetamol/acetaminophen spelling) changed some numbers quoted below. Current values and a before/after table: `results/paper/methods_notes.md` section 6a and `results/paper/results_summary.md`. This record is otherwise kept as written.
+
 Short summary for the review. Details are in the linked reports. Decision support and research only.
 
 ## Data (Phase 1)

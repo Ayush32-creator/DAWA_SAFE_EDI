@@ -46,7 +46,7 @@ REPORT_NUMBERS = {
     "stems": ("123,272", "phase2_cleaning_summary.md"),
     "units": ("185,500", "phase2_cleaning_summary.md"),
     "class_coverage": ("225,817 (88.9%)", "phase2_cleaning_summary.md"),
-    "ingredients": ("1,719", "phase2_cleaning_summary.md"),
+    "ingredients": ("1,718", "phase2_cleaning_summary.md"),
     "ismp_pairs": ("536 undirected pairs", "phase1_ground_truth_report.md"),
     "ismp_high_alert": ("39 items (26 classes, 13 specific drugs)", "phase1_ground_truth_report.md"),
     "gt_pairs": ("**199**", "phase1_ground_truth_report.md"),
@@ -58,8 +58,8 @@ REPORT_NUMBERS = {
     "blocking_eval": ("evaluable: **107**", "phase2_blocking_report.md"),
     "positives": ("**Positives: 511**", "phase4_training_data.md"),
     "synthetic": ("Prescriptions: **1000**; medicines: 4,499", "phase5_synthetic_summary.md"),
-    "ext_stems": ("27,581", "audit_report.md"),
-    "same_name": ("2,187", "audit_report.md"),
+    "ext_stems": ("27,579", "audit_report.md"),
+    "same_name": ("2,186", "audit_report.md"),
 }
 
 
@@ -208,20 +208,26 @@ def rq2(r: pd.DataFrame) -> None:
     ax.set_title("filled: all 161 pairs; open: 104 pairs changed by the normaliser", fontsize=7.5)
     save(fig, "fig_rq3_ablation")
 
-    sh = pd.read_csv(RES / "rq2_shap_importance.csv").sort_values("mean_abs_shap_indian_test", ascending=False).head(12)
-    fig, ax = plt.subplots(figsize=(3.5, 2.8))
-    groups = list(dict.fromkeys(sh.group))
-    yy = np.arange(len(sh))[::-1]
-    for yi, rw in zip(yy, sh.itertuples(index=False)):
-        g = groups.index(rw.group)
-        ax.barh(yi, rw.mean_abs_shap_indian_test, color=GREYS[g % 4], hatch=HATCH[g % 4], edgecolor="#333333", lw=0.5)
-    ax.set_yticks(yy, sh.feature)
-    # rq2_shap_importance.csv is from the first-run LightGBM (scripts/phase4_evaluate.py), not the audit model
-    ax.set_xlabel("mean |SHAP| on the Indian test set (first-run LightGBM)")
-    from matplotlib.patches import Patch
-    ax.legend(handles=[Patch(facecolor=GREYS[i % 4], hatch=HATCH[i % 4], edgecolor="#333333", label=g)
-                       for i, g in enumerate(groups)], loc="lower right", frameon=False)
-    save(fig, "fig_rq2_shap")
+    # audit model (Experiment B LightGBM), 50,000 random candidate pairs: scripts/phase8_audit_shap.py.
+    # The first-run figure is kept as fig_rq2_shap_first_run, labelled as the earlier model.
+    for src, col, name, label in (
+            ("rq2_audit_shap_importance.csv", "mean_abs_shap_all_candidates", "fig_rq2_shap",
+             "mean |SHAP|, audit model (50,000 candidate pairs)"),
+            ("rq2_shap_importance.csv", "mean_abs_shap_indian_test", "fig_rq2_shap_first_run",
+             "mean |SHAP|, first-run model (earlier; Indian test set)")):
+        sh = pd.read_csv(RES / src).sort_values(col, ascending=False).head(12)
+        fig, ax = plt.subplots(figsize=(3.5, 2.8))
+        groups = sorted(set(sh.group))
+        yy = np.arange(len(sh))[::-1]
+        for yi, rw in zip(yy, sh.itertuples(index=False)):
+            g = groups.index(rw.group)
+            ax.barh(yi, getattr(rw, col), color=GREYS[g % 4], hatch=HATCH[g % 4], edgecolor="#333333", lw=0.5)
+        ax.set_yticks(yy, sh.feature)
+        ax.set_xlabel(label)
+        from matplotlib.patches import Patch
+        ax.legend(handles=[Patch(facecolor=GREYS[i % 4], hatch=HATCH[i % 4], edgecolor="#333333", label=g)
+                           for i, g in enumerate(groups)], loc="lower right", frameon=False)
+        save(fig, name)
 
 
 # ---------------------------------------------------------------- RQ1 / RQ4

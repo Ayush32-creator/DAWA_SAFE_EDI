@@ -14,6 +14,7 @@ Text material: `methods_notes.md`, `results_summary.md`, `limitations_future_wor
 - `figures/fig_rq1_tiers.pdf`
 - `figures/fig_rq2_mrr.pdf`
 - `figures/fig_rq2_shap.pdf`
+- `figures/fig_rq2_shap_first_run.pdf`
 - `figures/fig_rq3_ablation.pdf`
 
 ## Tables

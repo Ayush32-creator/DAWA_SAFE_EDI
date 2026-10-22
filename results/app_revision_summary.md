@@ -1,5 +1,7 @@
 # App revision before Phase 8 (2026-10-20)
 
+> **Update 2026-10-23:** the high-alert matching fix (`results/data_issues.md` rows 49–50: opioid combinations, paracetamol/acetaminophen spelling) changed some numbers quoted below. Current values and a before/after table: `results/paper/methods_notes.md` section 6a and `results/paper/results_summary.md`. This record is otherwise kept as written.
+
 ## Part A: bugs (commit fda1ab0)
 
 See `results/app_revision_alert_check.md` for the Pan D root cause, the fixes and the before/after alert table.
