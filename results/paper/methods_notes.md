@@ -171,6 +171,16 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
   - **[PLACEHOLDER: number of pharmacists, their experience, rating scale, dates, consent procedure]**
 - **Real prescriptions:** 20–40 anonymised printed prescriptions, labels typed by the team. Run through the same pipeline and reported separately from synthetic results, never pooled.
   - **[PLACEHOLDER: n, source settings, anonymisation procedure, OCR engine used]**
+  - Preparation (`scripts/real_rx_prepare.py`, 2026-10-24): 42 images received. Metadata was stripped losslessly and stripped again after the team's manual redaction. One duplicate (an uncropped copy of another image) and one non-prescription image were deleted. One handwritten prescription was moved to the handwritten set. 39 printed images remain (`rx_001`–`rx_039`).
+  - Labels (`scripts/real_rx_labels_xlsx.py`): the lines were drafted by eye from the images, without OCR, the app or the brand database. Two team members verify each prescription.
+  - Each label line gets a `line_category`, which decides the metrics it counts in:
+    - `medicine`: all metrics.
+    - `handwritten_line` (written by hand on a printed prescription): excluded from the printed OCR metrics and included in the typed-input test.
+    - `non_medicine` (sweetener, nutritional product): excluded from brand-match accuracy and still counted for false alarms.
+    - `unreadable` (marked by the team): excluded from accuracy.
+  - Syrup dose volumes (e.g. "3 ML" per dose) are not product strengths. They are kept in the notes and the strength is left blank.
+  - Confidence intervals: 95% percentile bootstrap, 2,000 resamples, seed 42, resampling **prescriptions, not lines** (`dawasafe.models.metrics.cluster_bootstrap_ci`). Lines on one prescription are not independent.
+  - Some prescriptions look like repeat visits of the same patient (similar medicine lists on different visits). Prescriptions are therefore not fully independent either. This is reported as a limitation; patient identity is not recorded, so the grouping cannot be checked.
 
 ## 9. Reproducibility
 

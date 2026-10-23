@@ -25,7 +25,7 @@ For the paper's Limitations and Future Work sections. Every item points to the r
 
 ### Prescription pipeline and app
 
-14. **Synthetic, printed prescriptions only.** OCR and alert metrics come from 1000 generated pages (100 for the OCR benchmark). The synthetic "hard" level may not match real phone photos. Real prescriptions (Phase 6) are reported separately and never pooled with synthetic results.
+14. **Synthetic, printed prescriptions only.** OCR and alert metrics come from 1000 generated pages (100 for the OCR benchmark). The synthetic "hard" level may not match real phone photos. Real prescriptions (Phase 6) are reported separately and never pooled with synthetic results. The real set is small (39 printed prescriptions). Its confidence intervals resample prescriptions, not lines, but some prescriptions are repeat visits of the same patient, so even prescriptions are not fully independent and the intervals may be too narrow.
 15. **Handwriting is not supported.** Printed prescriptions, e-prescriptions and pharmacy bills only.
 16. **Known-pair recall with the list (1.000) is lookup, not discovery.** The synthetic pages were generated from that list. With the model alone, under the strict alert policy (Critical only, at most 2 per medicine), recall on the known Indian pairs is 0.027 (`results/phase5_summary.md`).
 17. **False-alarm rate unknown.** Pages without a known Indian LASA brand still get alerts (40.8% of pages under the team policy, printed text). This is an upper bound on false alarms, not a false-alarm rate. The final alert cutoff waits for the pharmacist ratings.

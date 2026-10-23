@@ -38,6 +38,22 @@ def bootstrap_ci(values: np.ndarray, stat=np.mean, n: int = 2000, seed: int = 42
     return float(np.percentile(stats, 2.5)), float(np.percentile(stats, 97.5))
 
 
+def cluster_bootstrap_ci(df: pd.DataFrame, cluster: str, stat, n: int = 2000, seed: int = 42) -> tuple[float, float]:
+    """95% percentile bootstrap interval of ``stat(df)``, resampling whole clusters, not rows.
+
+    Used for the real prescriptions: lines on one prescription are not independent, so
+    prescriptions (``cluster = "rx_id"``) are drawn with replacement and all their lines are kept.
+    ``stat`` receives the resampled lines, e.g. ``lambda d: d.correct.mean()``.
+    """
+    rng = np.random.default_rng(seed)
+    groups = [g for _, g in df.groupby(cluster, sort=True)]
+    stats = []
+    for _ in range(n):
+        pick = rng.integers(0, len(groups), size=len(groups))
+        stats.append(stat(pd.concat([groups[i] for i in pick], ignore_index=True)))
+    return float(np.percentile(stats, 2.5)), float(np.percentile(stats, 97.5))
+
+
 def paired_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 2000, seed: int = 42) -> dict[str, float]:
     """Mean difference a - b with a 95% interval and the share of resamples where a <= b."""
     rng = np.random.default_rng(seed)

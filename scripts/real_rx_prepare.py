@@ -2,7 +2,9 @@
 
 Steps (run in order; each prints only counts, never image content):
 
-  strip    remove metadata from every image in data/prescriptions/real/printed/, losslessly.
+  strip    remove metadata from every image in data/prescriptions/real/printed/ and
+           data/prescriptions/real/handwritten/ (when present), losslessly. Re-run it after any
+           manual edit (e.g. redaction), because image editors can write metadata back.
            JPEG: APP1-APP15 segments (EXIF, XMP, IPTC, maker notes: location, date, device) and
            comment segments are dropped without re-encoding; only APP0 JFIF, APP2 ICC colour profile
            and APP14 Adobe (needed to decode colours) are kept. Other formats are re-saved from
@@ -41,6 +43,7 @@ from dawasafe.utils import paths
 
 REAL = paths.ROOT / "data" / "prescriptions" / "real"
 PRINTED = REAL / "printed"
+HANDWRITTEN = REAL / "handwritten"
 DUPES = REAL / "duplicates"
 EXCLUDED = REAL / "excluded"
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -102,7 +105,7 @@ def has_metadata(p: Path) -> bool:
 
 
 def cmd_strip() -> None:
-    files = images()
+    files = [p for f in (PRINTED, HANDWRITTEN) if f.is_dir() for p in images(f)]
     for p in files:
         im = Image.open(p)
         if im.format == "JPEG":
