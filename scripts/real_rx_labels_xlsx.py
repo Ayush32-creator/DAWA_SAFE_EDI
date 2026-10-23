@@ -13,16 +13,18 @@ Output: data/prescriptions/real/labels.xlsx
 line_category (team decision, 2026-10-24) decides which evaluation a line counts in:
     medicine          printed medicine line: all metrics
     handwritten_line  written by hand on a printed prescription: excluded from the printed OCR
-                      metrics, included in the typed-input test
+                      metrics (there is no handwritten set and no typed-input test)
     non_medicine      e.g. sweetener or nutritional product: excluded from brand-match accuracy,
                       still counted for false alarms
     unreadable        marked by the team: excluded from accuracy
+    struck_through    crossed out by the doctor (notes "struck through"): excluded from accuracy
 Draft rows get a category from their notes ("HANDWRITTEN addition" -> handwritten_line, a note
-starting "sweetener"/"nutritional product" -> non_medicine, otherwise medicine); the team can change it and marks unreadable lines.
+starting "sweetener"/"nutritional product" -> non_medicine, a note starting "struck through"
+-> struck_through, otherwise medicine); the team can change it and marks unreadable lines.
 
 Once labels.xlsx exists it is the master copy (the team edits it): a re-run reads it, keeps every
 cell and every team-added row, fills an empty line_category, and only appends draft rows that
-are not in it yet (e.g. the handwritten set). A dated backup is written before saving.
+are not in it yet. A dated backup is written before saving.
 
 data/ is git-ignored; only this script is committed. Do not run the prescription pipeline or any
 evaluation on these images until the labels are verified (team decision, 2026-10-24).
@@ -46,7 +48,7 @@ REAL = paths.ROOT / "data" / "prescriptions" / "real"
 OUT = REAL / "labels.xlsx"
 COLUMNS = ["rx_id", "type", "line_no", "line_category", "brand_as_written", "strength", "form",
            "ai_draft_confidence", "verified_by", "corrected_brand", "corrected_strength", "notes"]
-CATEGORIES = ["medicine", "handwritten_line", "non_medicine", "unreadable"]
+CATEGORIES = ["medicine", "handwritten_line", "non_medicine", "unreadable", "struck_through"]
 WIDTHS = {"rx_id": 10, "type": 9, "line_no": 8, "line_category": 17, "brand_as_written": 34, "strength": 16,
           "form": 18, "ai_draft_confidence": 12, "verified_by": 14, "corrected_brand": 24, "corrected_strength": 18,
           "notes": 70}
@@ -66,9 +68,10 @@ INSTRUCTIONS = [
     "5. If a row is not a medicine line at all (advice, investigations, diet, a generic-name line under a brand), write 'remove' in notes. Do not delete the row.",
     "6. Check line_category (dropdown) for every row:",
     "   medicine: a printed medicine line. Counts in all metrics.",
-    "   handwritten_line: written by hand on a printed prescription. Excluded from the printed OCR metrics, included in the typed-input test.",
+    "   handwritten_line: written by hand on a printed prescription. Excluded from the printed OCR metrics.",
     "   non_medicine: a sweetener or nutritional product (not a medicine). Excluded from brand-match accuracy, still counted for false alarms.",
     "   unreadable: the checkers cannot read the line with confidence. Excluded from accuracy. Use it instead of guessing.",
+    "   struck_through: the whole line was crossed out by the doctor (write 'struck through' in notes). Excluded from accuracy. A line with only a few letters struck stays medicine.",
     "   Dose volumes written for syrups (e.g. '3 ML' per dose) are not product strengths: they go in notes and strength stays empty.",
     "7. Write your initials in verified_by. Two people check each prescription: the second person adds their initials after the first (e.g. 'AB, CD').",
     "8. If the two checkers disagree, discuss and record the agreed value; note the disagreement in notes.",
@@ -88,6 +91,8 @@ def category_from_notes(notes: str) -> str:
         return "handwritten_line"
     if n.startswith(("sweetener", "nutritional product")):
         return "non_medicine"
+    if n.startswith("struck through"):
+        return "struck_through"
     return "medicine"
 
 

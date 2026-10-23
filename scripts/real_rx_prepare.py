@@ -3,7 +3,7 @@
 Steps (run in order; each prints only counts, never image content):
 
   strip    remove metadata from every image in data/prescriptions/real/printed/ and
-           data/prescriptions/real/handwritten/ (when present), losslessly. Re-run it after any
+           data/prescriptions/real/excluded/ (when present), losslessly. Re-run it after any
            manual edit (e.g. redaction), because image editors can write metadata back.
            JPEG: APP1-APP15 segments (EXIF, XMP, IPTC, maker notes: location, date, device) and
            comment segments are dropped without re-encoding; only APP0 JFIF, APP2 ICC colour profile
@@ -17,10 +17,11 @@ Steps (run in order; each prints only counts, never image content):
            data/prescriptions/real/duplicates/ (not deleted), then rename the remaining images in
            their current sort order to rx_001.jpg, rx_002.jpg, ... (.jpeg -> .jpg; other
            extensions kept) and write data/prescriptions/real/file_mapping.csv
-           (original_name, new_name, status). Handwritten images continue the numbering later.
+           (original_name, new_name, status).
            --exclude c.jpeg  images that do not belong in the printed set (not a prescription, or a
            handwritten prescription) are moved to data/prescriptions/real/excluded/ (not deleted)
-           and get no rx number; the team decides where they go.
+           and get no rx number. There is no handwritten set (team decision 2026-10-24: handwriting
+           is a limitation and future work), so a handwritten prescription stays excluded.
 
 data/ is git-ignored: images, the mapping and the labels never enter Git.
 
@@ -43,7 +44,6 @@ from dawasafe.utils import paths
 
 REAL = paths.ROOT / "data" / "prescriptions" / "real"
 PRINTED = REAL / "printed"
-HANDWRITTEN = REAL / "handwritten"
 DUPES = REAL / "duplicates"
 EXCLUDED = REAL / "excluded"
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -105,7 +105,7 @@ def has_metadata(p: Path) -> bool:
 
 
 def cmd_strip() -> None:
-    files = [p for f in (PRINTED, HANDWRITTEN) if f.is_dir() for p in images(f)]
+    files = [p for f in (PRINTED, EXCLUDED) if f.is_dir() for p in images(f)]
     for p in files:
         im = Image.open(p)
         if im.format == "JPEG":
