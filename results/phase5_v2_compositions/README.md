@@ -16,3 +16,11 @@ The reported results are unchanged:
 The evaluation scripts keep the rule off by default.
 
 Re-checked on 2026-10-25 after the rule was made tolerant of OCR errors. A composition line is now also attached when its ingredient words are an OCR misreading of the ingredients of the brand on the line above (`own_match`: rapidfuzz ratio of at least 80 on the plain or OCR-folded spelling, e.g. "CONNARITINE(75 MG)" under Stugeron Forte). The output was again byte-identical to version 2.
+
+Re-checked again on 2026-10-25 after a re-test with the photo. With OCR boxes, a composition line now belongs to the nearest medicine line above it in the same column, because PaddleOCR returns a table row by row with the dose, timing and duration cells in between. Also in this change:
+- "Composition" labels misspelled by OCR are recognised.
+- A dosing cell ("1-0-0") is never taken as a dose continuation.
+- A known ingredient alone does not continue a composition (a generic medicine line below it stays a medicine).
+- A partly read composition (fewer ingredients than our data) is not called different.
+
+The output was again byte-identical to version 2.

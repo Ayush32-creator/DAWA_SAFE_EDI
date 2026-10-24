@@ -490,3 +490,55 @@ def test_ocr_tolerant_match_never_swallows_a_different_medicine():
     # only against the brand matched on the line above: under an unrecognised brand nothing is attached
     segs = [{"text": t} for t in ["Tab. Qzxwv 10mg", "CONNARITINE(75 MG)"]]
     assert m.composition_lines(segs) == {}
+
+
+def _rows(rows):
+    """OCR-like segments with boxes, in the order PaddleOCR returns a table: row by row, cells mixed.
+    ``rows``: [(x1, y1, text), ...]; each box is 24 px high and 9 px per character wide."""
+    return [{"text": t, "box": [x, y, x + 9 * len(t), y + 24]} for x, y, t in rows]
+
+
+def test_composition_line_found_by_position_when_table_cells_come_in_between():
+    # the re-test photo (2026-10-25): dose, timing and duration cells of the same row are read between
+    # the brand and the line printed under it, and a cell of the row can come first
+    segs = _rows([(330, 98, "1-0-1"), (40, 100, "2) TAB. STUGERON FORTE"), (430, 99, "After food"),
+                  (560, 101, "5 Days"), (680, 100, "10"), (44, 126, "CONNARITINE(75 MG)"),
+                  (330, 160, "0-0-1"), (40, 162, "3) TAB. DOLO 650"), (430, 161, "After food")])
+    meds = _app_check_segments(segs)
+    assert [(m.medicine.stem, m.medicine.variant) for m in meds] == [("stugeron", "forte"), ("dolo", "")]
+    assert meds[0].medicine.printed_ingredients == ["cinnarizine"]
+
+
+def test_dosing_cells_and_other_columns_are_never_attached():
+    idx = _app_index()
+    m = BrandMatcher(["stugeron", "dolo", "paracetamol"], idx.unit_suffixes(), idx.stem_ingredients())
+    segs = _rows([(40, 100, "TAB. STUGERON"), (44, 126, "CINNARIZINE (75 MG)"), (44, 152, "1-0-0"),
+                  (330, 128, "(25 MG)"),                      # another column: no horizontal overlap
+                  (40, 180, "Paracetamol 650 mg")])           # a real different medicine below
+    assert m.composition_lines(segs) == {1: 0}
+
+
+def test_misspelled_composition_label_is_a_composition_line():
+    from dawasafe.rx.match import composition_label
+    for t, rest in [("Composition : Cinnarizine 25 MG", "Cinnarizine 25 MG"), ("Composiion: Cinnarizine", "Cinnarizine"),
+                    ("COMPOSiON:CINNARIZINE 25MG", "CINNARIZINE 25MG"), ("CompositionCinnarizine", "Cinnarizine"),
+                    ("GOMPOSItION CINNARIZINE", "CINNARIZINE")]:
+        assert t[composition_label(t):] == rest, t
+    for t in ["Composite tablet", "Compro 10", "CONNARITINE(75 MG)", "Cinnarizine 25 MG"]:
+        assert composition_label(t) == 0, t
+    meds = _app_check(["TAB. STUGERON", "Composiion: Cinnarizlne 25 MG", "TAB. DOLO 650"])
+    assert [m.medicine.stem for m in meds] == ["stugeron", "dolo"]
+    assert meds[0].medicine.printed_ingredients == ["cinnarizine"]
+
+
+def test_partly_read_composition_is_not_called_different():
+    # OCR read only one of two ingredients: fewer printed ingredients is not a difference
+    from dawasafe.rx.printed_composition import differs
+    assert not differs(["halobetasol"], [], "halobetasol + salicylic acid")
+    assert _app_check(["TAB. RENERVE PLUS", "(METHYLCOBALAMIN 1500 MCG)"])[0].composition_note == ""
+
+
+def _app_check_segments(segs):
+    idx = _app_index()
+    m = BrandMatcher(sorted(set(idx.units.index.get_level_values("stem"))), idx.unit_suffixes(), idx.stem_ingredients())
+    return check_prescription(segs, m, idx, extensions=True, compositions=True).medicines

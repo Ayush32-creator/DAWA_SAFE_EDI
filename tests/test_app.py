@@ -214,3 +214,17 @@ def test_ocr_misread_composition_line_on_the_catalogue():
     assert (stu.medicine.stem, stu.medicine.variant) == ("stugeron", "forte")
     assert stu.medicine.printed_ingredients == ["cinnarizine"] and stu.composition_note == ""
     assert dolo.medicine.stem == "dolo"
+
+
+def test_composition_lines_on_real_ocr_layouts():
+    """Row-wise PaddleOCR layout of the re-test photo (2026-10-25): dose/timing cells between the brand and
+    "CONNARITINE(75 MG)"; boxes decide which brand a composition line belongs to."""
+    from dawasafe.rx.pipeline import check_prescription
+    m, idx = _catalogue()
+    rows = [(330, 98, "1-0-1"), (40, 100, "4) TAB. STUGERON FORTE"), (430, 99, "After food"), (560, 101, "5 Days"),
+            (44, 126, "CONNARITINE(75 MG)"), (330, 160, "1-0-0"), (40, 162, "5) TAB. DOLO 650")]
+    segs = [{"text": t, "box": [x, y, x + 9 * len(t), y + 24]} for x, y, t in rows]
+    assert m.composition_lines(segs) == {4: 1}
+    stu, dolo = check_prescription(segs, m, idx, extensions=True, compositions=True).medicines
+    assert (stu.medicine.stem, stu.medicine.variant) == ("stugeron", "forte")
+    assert stu.medicine.printed_ingredients == ["cinnarizine"] and dolo.medicine.stem == "dolo"

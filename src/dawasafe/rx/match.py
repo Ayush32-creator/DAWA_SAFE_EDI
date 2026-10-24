@@ -66,6 +66,29 @@ SKIP = {"patient", "signature", "medicine", "dose", "duration", "item", "qty", "
 _STRENGTH = re.compile(r"\d+(\.\d+)?\s*(mg|mcg|g|ml|iu|%|units?)\b", re.I)
 _LIST_START = re.compile(r"^\s*[(\[]?\d{1,2}\s*[.)\]]")
 COMPOSITION_GAP = 2        # a composition line may follow its medicine line after at most 2 other segments
+COMPOSITION_REACH = 4      # with OCR boxes: at most 4 line heights below its medicine line
+_LEAD_WORD = re.compile(r"^\W*([A-Za-z]{6,})")
+LABEL_MIN = 85             # "Composition" label as OCR reads it: rapidfuzz ratio on the first letters of the line
+
+
+def composition_label(text: str) -> int:
+    """Length of a leading "Composition :" label, also as OCR reads it ("Compositon", "Camposition",
+    "LComposition", "COMPOSiON:", "GOMPOSItION", "CompositionClopidogrel ..."), or of a lone leading ':'
+    left by a split label; 0 if there is none."""
+    m = _LEAD_WORD.match(text)
+    if m:
+        word, best, end = m.group(1).lower(), 0.0, 0
+        for k in range(9, min(len(word), 13) + 1):
+            r = fuzz.ratio(word[:k], "composition")
+            if r > best:
+                best, end = r, m.start(1) + k
+        if best >= LABEL_MIN:
+            return end + len(re.match(r"\s*[:\-.]?\s*", text[end:]).group())
+    c = re.match(r"^\s*:\s*", text)
+    return c.end() if c else 0
+
+
+_DOSE_ONLY = re.compile(r"\d\s*(mg|mcg|ml|g|gm|iu|%|units?)\b|\d\s*\)", re.I)   # "50IU)", "(75 MG)"; not "1-0-0"
 _LEAD_NUM = re.compile(r"^\s*\(?\d{1,2}[.)]?\s+")
 _LEAD_GLUED = re.compile(r"^\s*(?:[(\[]?\d{1,2}\s*[.)\]]|[)\]]|\d{1,2}(?=[A-Z][A-Za-z]{2}))\s*")
 _JOINED_FORM = re.compile(r"^([A-Za-z]{1,7})[.,:](?=[A-Za-z])")
@@ -216,50 +239,96 @@ class BrandMatcher:
         return bool((first in SHORT_FORMS and len(toks) > 1 and toks[0].rstrip(".").isalpha())
                     or _form_word(toks[0]))
 
+    def _is_composition(self, t: str, own_ings, prev_comp: bool, prev_text: str) -> bool:
+        """Is text ``t`` a composition line, given the ingredients of the brand above it (``own_ings``) and
+        whether the line above it is itself a composition line (``prev_comp``, its text ``prev_text``)?"""
+        if self._starts_medicine(t):
+            return False
+        n = composition_label(t)
+        if n and not t.lstrip().startswith(":"):
+            return True                    # labelled "Composition": never a medicine line
+        t = t[n:]
+        chunks = split_chunks(t)
+        known = [bool(self.vocab.lookup(c) or own_match(c, own_ings)) for c in chunks]
+        wrapped = len(chunks) > 1 and "+" in t and known.count(False) == 1 and (not known[0] or not known[-1])
+        if prev_comp:                      # continued only if the text shows it, or it names the brand's own ingredient
+            own = {comparison_key(x) for x in own_ings}
+            return (t[:1] in "+,&" or prev_text[-1:] in "+,&" or prev_text.count("(") > prev_text.count(")")
+                    or (not chunks and bool(_DOSE_ONLY.search(t))) or wrapped
+                    or any(comparison_key(self.vocab.lookup(c) or own_match(c, own_ings)) in own for c in chunks))
+        if chunks and all(known):
+            own = {comparison_key(x) for x in own_ings}
+            one = self.vocab.lookup(chunks[0]) or own_match(chunks[0], own_ings)
+            return len(chunks) > 1 or "+" in t or "(" in t or comparison_key(one) in own
+        return wrapped
+
+    def _line_above(self, i: int, boxes: list, done: set) -> list[int]:
+        """Segments above segment ``i`` in the same column (horizontal overlap), nearest first, at most
+        ``COMPOSITION_REACH`` line heights up; only segments already classified (``done``)."""
+        x1, y1, x2, y2 = boxes[i]
+        h = max(y2 - y1, 1)
+        above = [j for j in done if min(x2, boxes[j][2]) - max(x1, boxes[j][0]) > 0
+                 and (boxes[j][1] + boxes[j][3]) / 2 < (y1 + y2) / 2 and y1 - boxes[j][3] <= COMPOSITION_REACH * h]
+        return sorted(above, key=lambda j: -boxes[j][3])
+
     def composition_lines(self, segments: list[dict], stems: dict[int, str] | None = None) -> dict[int, int]:
         """{index of a composition line: index of the medicine line above it}.
 
-        ``stems``: segment index -> matched catalogue stem (for the single-ingredient rule below);
-        computed here if not given.
-        A segment is a composition line of the medicine line above it (at most ``COMPOSITION_GAP``
-        segments earlier) when it does not start with a list number or a form word, and
-        A part is known if it is a catalogue ingredient name, or an OCR misreading of one of the
-        ingredients of the brand matched on the medicine line above (``own_match``: "CONNARITINE(75 MG)"
-        under Stugeron Forte; app revision 2026-10-25). Then the segment is a composition line if
-        - every part (split at '+', ',', '&') is a known ingredient, and it has two or more parts, a '+'
-          or brackets ("CINNARIZINE (75 MG)"), or its one ingredient is in the brand's catalogue
-          compositions (otherwise a single unbracketed ingredient stays a generic-name medicine line); or
+        ``stems``: segment index -> matched catalogue stem; computed here if not given.
+
+        The medicine line "above": with OCR boxes on every segment, the nearest medicine line above it in
+        the same column (horizontal overlap, at most ``COMPOSITION_REACH`` line heights up, skipping at most
+        ``COMPOSITION_GAP`` other segments). OCR engines return a table row by row, mixed with the dose,
+        route and duration cells, so the order of the segments is not used. Without boxes (typed text),
+        the last medicine line at most ``COMPOSITION_GAP`` segments earlier.
+
+        A segment that does not start with a list number or a form word is a composition line when
+        (a part is known if it is a catalogue ingredient name, or an OCR misreading of an ingredient of
+        the brand matched on the medicine line above, ``own_match``: "CONNARITINE(75 MG)" under Stugeron
+        Forte; a leading ':' is ignored), and always when it starts with a "Composition" label, also as
+        OCR misspells it (``composition_label``)
+        - every part (split at '+', ',', '&') is known, and it has two or more parts, a '+' or brackets
+          ("CINNARIZINE (75 MG)"), or its one ingredient is in the brand's catalogue compositions
+          (otherwise a single unbracketed ingredient stays a generic-name medicine line); or
         - it has two or more parts and a '+', with one unknown part, first or last (a name cut by a
           line wrap: "... + CHROMIUM" / "PICOLINATE 200 MCG + ..."); or
-        - it continues the composition line just above: it starts with '+' or ',', the line above ends
-          with one, one of its parts is a known ingredient, or it holds only a dose ("(75 MG)").
+        - it continues the composition line above, as the text shows: it starts with '+' or ',', the line
+          above ends with one or has an unclosed bracket, it holds only a dose with a unit ("50IU)"), a
+          name is cut by the wrap (as above), or it names an ingredient of the brand. A known ingredient
+          alone is not enough: a generic-name medicine line below a composition stays a medicine.
         """
         if not self.ingredients:
             return {}
         if stems is None:
             stems = {i: m.stem for i, m in enumerate(map(self._match_one, segments)) if m is not None}
+        texts = [str(seg.get("text", "")).strip() for seg in segments]
+        boxes = [seg.get("box") for seg in segments]
+        geo = bool(segments) and all(isinstance(b, (list, tuple)) and len(b) == 4 for b in boxes)
         out: dict[int, int] = {}
+        medicine: set[int] = set()
+        if geo:
+            done: set[int] = set()
+            for i in sorted(range(len(segments)), key=lambda k: (boxes[k][1], boxes[k][0])):
+                if texts[i]:
+                    for skipped, j in enumerate(self._line_above(i, boxes, done)):
+                        if skipped > COMPOSITION_GAP:
+                            break
+                        if j in out or j in medicine:
+                            owner = out.get(j, j)
+                            own_ings = self.ingredients.get(stems.get(owner, ""), ())
+                            if self._is_composition(texts[i], own_ings, j in out, texts[j]):
+                                out[i] = owner
+                            break
+                    if i not in out and self.candidate(texts[i]) is not None:
+                        medicine.add(i)
+                done.add(i)
+            return out
         owner, gap, prev_comp, prev_text = None, 0, False, ""
-        for i, seg in enumerate(segments):
-            t = str(seg.get("text", "")).strip()
+        for i, t in enumerate(texts):
             if not t:
                 continue
-            is_comp = False
-            if owner is not None and gap <= COMPOSITION_GAP and not self._starts_medicine(t):
-                chunks = split_chunks(t)
-                own_ings = self.ingredients.get(stems.get(owner, ""), ())    # empty if the line above matched no brand
-                known = [bool(self.vocab.lookup(c) or own_match(c, own_ings)) for c in chunks]
-                if prev_comp:
-                    is_comp = (t[:1] in "+,&" or prev_text[-1:] in "+,&" or any(known)
-                               or (not chunks and bool(re.search(r"\d", t))))
-                elif chunks and all(known):
-                    own = {comparison_key(x) for x in own_ings}
-                    is_comp = (len(chunks) > 1 or "+" in t or "(" in t
-                               or comparison_key(self.vocab.lookup(chunks[0]) or own_match(chunks[0], own_ings)) in own)
-                else:
-                    is_comp = (len(chunks) > 1 and "+" in t and known.count(False) == 1
-                               and (not known[0] or not known[-1]))
-            if is_comp:
+            if owner is not None and gap <= COMPOSITION_GAP and self._is_composition(
+                    t, self.ingredients.get(stems.get(owner, ""), ()), prev_comp, prev_text):
                 out[i], gap, prev_comp, prev_text = owner, 0, True, t
                 continue
             prev_comp = False
@@ -273,7 +342,7 @@ class BrandMatcher:
         """Join wrapped composition lines: with ' + ' where both sides are whole ingredients, else a space
         (a name cut by the wrap: 'CHROMIUM' + 'PICOLINATE 200 MCG' -> 'CHROMIUM PICOLINATE 200 MCG')."""
         out = ""
-        for line in map(str.strip, lines):
+        for line in (x[composition_label(x):].strip() for x in lines):
             if not out or out[-1:] in "+,&" or line[:1] in "+,&":
                 out = f"{out} {line}".strip()
                 continue

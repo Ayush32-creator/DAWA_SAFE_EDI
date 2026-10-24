@@ -32,7 +32,7 @@ VITAMIN_ALIASES = {"pyridoxine": "vitamin b6", "cyanocobalamin": "vitamin b12", 
 # a dose is a number that does not follow a letter ('B12', 'D3' are names, not doses)
 _DOSE = re.compile(r"(?<![A-Za-z0-9.])\d+(\.\d+)?\s*(mg|mcg|µg|g|gm|ml|iu|%|units?|lac|lakh)?\b", re.I)
 _PHARMACOPOEIA = re.compile(r"\b(ip|bp|usp|ph\.? ?eur|eq\.?|equivalent to|each tablet contains|contains)\b", re.I)
-_SPLIT = re.compile(r"\s*(?:\+|,|&|;|\band\b)\s*", re.I)
+_SPLIT = re.compile(r"\s*(?:\+|,|&|;|·|•|\band\b)\s*", re.I)
 _DIGIT_IN_WORD = re.compile(r"(?<=[A-Za-z])[015](?=[A-Za-z])")     # OCR digit inside a name: 'C1NNARIZINE'
 
 
@@ -124,14 +124,16 @@ class IngredientVocab:
 
 
 def differs(printed: list[str], unknown: list[str], catalogue: str) -> bool:
-    """True if the printed composition clearly differs from the catalogue composition ('a + b').
+    """True if the printed composition clearly differs from the catalogue composition ('a + b'):
+    a recognised printed ingredient is not in the catalogue composition.
 
-    It differs when a recognised printed ingredient is not in the catalogue composition, or when
-    every printed part was recognised and the two ingredient sets are not equal. Unrecognised parts
-    alone (OCR noise, a name missing from our ingredient list) never cause a "differs" note.
+    Fewer printed ingredients is not called different: on the real printed prescriptions OCR often
+    reads only part of a composition, or the rest is in another segment ("HALOBETASOL" with
+    "0.05+SALICYLIC ACID 3%" elsewhere). Unrecognised parts (OCR noise, a name missing from our
+    ingredient list) never cause a note. ``unknown`` is accepted for the callers' records only.
     """
     if not printed or not catalogue:
         return False
     p = {comparison_key(i) for i in printed}
     c = {comparison_key(i.strip()) for i in catalogue.split(" + ") if i.strip()}
-    return bool(p - c) or (not unknown and p != c)
+    return bool(p - c)
