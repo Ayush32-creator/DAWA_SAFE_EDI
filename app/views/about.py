@@ -36,7 +36,7 @@ Regional Health Southeast Asia article (2024), used as test data and as "known c
 <p><b>ISMP</b> List of Confused Drug Names and High-Alert Medications. {ismp}</p>"""), unsafe_allow_html=True)
 b.markdown(card("brain", "How the model works", f"""
 <p><b>1. Clean names.</b> Each product name is split into brand, suffix (Pan vs Pan-D), strength and form.</p>
-<p><b>2. Compare names.</b> Candidate pairs are compared with 32 similarity measures in five groups: spelling,
+<p><b>2. Compare names.</b> Candidate pairs are compared with {len(loaders.scorer()[1])} similarity measures in five groups: spelling,
 sound (Soundex, Metaphone, NYSIIS), Indian-English pronunciation rules, handwriting look-alike letters
 (rn/m, cl/d, a/o) and brand suffixes.</p>
 <p><b>3. Score.</b> A LightGBM model, trained on international (ISMP) and published Indian confused pairs against

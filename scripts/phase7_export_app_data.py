@@ -16,7 +16,8 @@ processed tables and the frozen Phase 4 audit scorer:
                           confusion types, top 25, same-name brands)
   scorer.joblib, scorer.json   frozen Phase 4 audit LightGBM and its threshold
   rx_alerts.json, danger.json  alert policy and danger config
-  manifest.json           what was exported, sizes, and the mode (local | deploy)
+  manifest.json           what was exported, sizes, the mode (local | deploy) and the counts the app
+                          prints (products, brand stems): the app never hard-codes a data count
 
 --deploy leaves out every ISMP-derived *list* (the ISMP known pairs), as required by the ISMP
 licence for anything that leaves the team; per-pair tiers and high-alert flags are derived labels.
@@ -112,6 +113,8 @@ def main(deploy: bool = False) -> None:
              and p.name != "manifest.json"}
     manifest = {"mode": "deploy" if deploy else "local", "strict_cutoff": STRICT, "audit_pairs": len(pairs),
                 "known_pair_stems": len(known),
+                "products": len(pd.read_parquet(paths.PROCESSED / "brands_clean.parquet", columns=["stem"])),
+                "brand_stems": len(stems),
                 "ismp_known_pairs_included": not deploy, "files": files,
                 "total_mb": round(sum(files.values()) / 1e6, 1)}
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")

@@ -125,8 +125,9 @@ with st.container(horizontal=True, horizontal_alignment="center"):
 
 # --- how it works ---
 ui.section("How it works", "From a name to a warning", "", "wave")
-steps = [("Step 1", "Name data", "253,973 Indian products from the A-Z catalogue, cleaned into 123,272 brand names, "
-          "their suffixes and ingredients."),
+man = loaders.manifest()
+steps = [("Step 1", "Name data", f"{man['products']:,} Indian products from the A-Z catalogue, cleaned into "
+          f"{man['brand_stems']:,} brand names, their suffixes and ingredients."),
          ("Step 2", "Similarity", "Each pair of names is compared on spelling, sound, Indian-English pronunciation and "
           "handwriting look-alike letters."),
          ("Step 3", "Score x danger", "A machine-learning model gives a confusability score, multiplied by how harmful "
