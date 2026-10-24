@@ -73,5 +73,12 @@ Which drug classes and confusion types give the highest-risk pairs?
 ## Validation (Phase 6): placeholders
 
 - Pharmacist ratings (200 pairs): Fleiss' kappa **[TBD]**; model precision / recall / F1 vs majority vote **[TBD]**; error analysis **[TBD]** (`tab_pharmacist`).
-- Real prescriptions (n = **[TBD]**): brand-match accuracy **[TBD]**, alert precision/recall **[TBD]**, compared with the synthetic results but never pooled (`tab_real_rx`).
+- Real printed prescriptions (n = 39, 207 medicine lines; `results/phase6/real_rx_metrics.md`, `tab_real_rx`). Never pooled with synthetic results. 95% CIs bootstrap over prescriptions.
+  - Catalogue coverage: 72.9% of medicine lines name a brand in the about-2022 catalogue.
+  - PaddleOCR reads brand names well (character accuracy 0.980 [0.965, 0.993]). Brand match on in-catalogue lines is only 0.722 [0.603, 0.823] (stem) and 0.656 [0.541, 0.755] (stem + variant), against 0.993 / 0.982 on synthetic pages.
+    - Of 42 misses, 27 are lines the line rules do not recognise (layouts not in the synthetic templates, e.g. the form word after the name, "TAB." joined to the name), 11 are read but not matched, and 4 are not read.
+  - Tesseract: character accuracy 0.881, brand match 0.391 (stem) and 0.205 (stem + variant).
+  - False matches: PaddleOCR gives 1.18 false matches per page (synthetic 0). 20% of its alerts (49 alerts) are on a falsely matched brand.
+  - Known-pair alerts: recall with the list 0.765 (13 of 17 expected), model only 0.000; precision 0.929 (13 of 14).
+  - Labels: AI-drafted. The 32 low-confidence rows were verified by one team member, and a 30-row random spot-check was 30/30 correct. No handwritten set.
 - The final alert cutoff for "possible confusion" will be set from the pharmacist ratings.

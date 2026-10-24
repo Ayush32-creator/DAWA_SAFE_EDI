@@ -43,7 +43,8 @@ def cluster_bootstrap_ci(df: pd.DataFrame, cluster: str, stat, n: int = 2000, se
 
     Used for the real prescriptions: lines on one prescription are not independent, so
     prescriptions (``cluster = "rx_id"``) are drawn with replacement and all their lines are kept.
-    ``stat`` receives the resampled lines, e.g. ``lambda d: d.correct.mean()``.
+    ``stat`` receives the resampled lines, e.g. ``lambda d: d.correct.mean()``. Resamples where
+    ``stat`` is undefined (NaN, e.g. a ratio with no denominator) are left out.
     """
     rng = np.random.default_rng(seed)
     groups = [g for _, g in df.groupby(cluster, sort=True)]
@@ -51,7 +52,7 @@ def cluster_bootstrap_ci(df: pd.DataFrame, cluster: str, stat, n: int = 2000, se
     for _ in range(n):
         pick = rng.integers(0, len(groups), size=len(groups))
         stats.append(stat(pd.concat([groups[i] for i in pick], ignore_index=True)))
-    return float(np.percentile(stats, 2.5)), float(np.percentile(stats, 97.5))
+    return float(np.nanpercentile(stats, 2.5)), float(np.nanpercentile(stats, 97.5))
 
 
 def paired_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 2000, seed: int = 42) -> dict[str, float]:

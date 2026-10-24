@@ -10,6 +10,8 @@ Run:  .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py [--limit N]
       laptop, call it repeatedly; done images are skipped). Images are processed one at a time.
       .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py --image IN.jpg --out OUT.json
       single-image mode, used by the Streamlit app (dawasafe.rx.ocr.PaddleSubprocessEngine).
+      .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py --dir IN_DIR --outdir OUT_DIR [--limit N]
+      folder mode (real prescriptions, scripts/real_rx_eval.py): every *.jpg in IN_DIR -> OUT_DIR/<name>.json.
 """
 import gc
 import json
@@ -43,14 +45,14 @@ def read_image(ocr: PaddleOCR, path: Path) -> dict:
     return {"segments": segs, "seconds": time.time() - t}
 
 
-def main(limit: int | None = None):
-    ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
+def main(limit: int | None = None, src: Path = SYN, out: Path = OCR_DIR / "paddleocr", ids: list[str] | None = None):
+    if ids is None:
+        ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
     ocr = make_ocr()
-    out = OCR_DIR / "paddleocr"
     out.mkdir(parents=True, exist_ok=True)
     todo = [rid for rid in ids if not (out / f"{rid}.json").exists()]
     for k, rid in enumerate(todo[:limit] if limit else todo, start=1):
-        res = read_image(ocr, SYN / f"{rid}.jpg")
+        res = read_image(ocr, src / f"{rid}.jpg")
         (out / f"{rid}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
         del res
         gc.collect()
@@ -62,4 +64,9 @@ if __name__ == "__main__":
         src, dst = Path(sys.argv[sys.argv.index("--image") + 1]), Path(sys.argv[sys.argv.index("--out") + 1])
         dst.write_text(json.dumps(read_image(make_ocr(), src), ensure_ascii=False), encoding="utf-8")
     else:
-        main(int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None)
+        lim = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
+        if "--dir" in sys.argv:
+            src = Path(sys.argv[sys.argv.index("--dir") + 1])
+            main(lim, src, Path(sys.argv[sys.argv.index("--outdir") + 1]), sorted(p.stem for p in src.glob("*.jpg")))
+        else:
+            main(lim)

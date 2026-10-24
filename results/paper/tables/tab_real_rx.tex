@@ -1,17 +1,21 @@
 \begin{table}[t]
 \centering
-\caption{PLACEHOLDER - Real anonymised prescriptions (Phase 6) vs. synthetic. Reported separately; never pooled.}
+\caption{Real printed prescriptions (n = 39, Phase 6) vs. the synthetic OCR benchmark (n = 100). Reported separately; never pooled.}
 \label{tab:realrx}
 \small
 \begin{tabular}{lrr}
 \toprule
-Measure & Real prescriptions & Synthetic (for comparison) \\
+Measure & Real (95\% CI) & Synthetic \\
 \midrule
-Prescriptions & TBD & 100 (benchmark) \\
-Brand-match accuracy (PaddleOCR) & TBD & 0.993 \\
-Stem + variant accuracy (PaddleOCR) & TBD & 0.982 \\
-Alert recall, known pairs (with list) & TBD & 1.000 \\
-Alert precision, known pairs & TBD & 1.000 \\
+PaddleOCR: character accuracy & 0.980 [0.965, 0.993] & 0.997 \\
+PaddleOCR: brand match (stem) & 0.722 [0.603, 0.823] & 0.993 \\
+PaddleOCR: brand match (stem + variant) & 0.656 [0.541, 0.755] & 0.982 \\
+PaddleOCR: false matches per page & 1.179 [0.821, 1.564] & 0.000 \\
+Tesseract: character accuracy & 0.881 [0.828, 0.926] & 0.718 \\
+Tesseract: brand match (stem) & 0.391 [0.280, 0.504] & 0.678 \\
+Tesseract: brand match (stem + variant) & 0.205 [0.121, 0.305] & 0.651 \\
+Tesseract: false matches per page & 0.615 [0.385, 0.846] & 0.030 \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize Real: 95\% bootstrap CIs over prescriptions; brand match over medicine lines whose brand is in the catalogue. Character accuracy: real on brand names, synthetic on whole medicine lines. Labels AI-drafted; low-confidence rows verified by one team member; 30-row random spot-check 30/30 correct.
 \end{table}
