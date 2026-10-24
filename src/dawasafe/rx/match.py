@@ -14,6 +14,21 @@
    written together with its suffix ("PanD") is split when the matcher knows the
    brand's suffixes (``unit_variants``) and the end of the word is one of them.
 
+Version 2 rules (2026-10-24, after the error analysis of the 39 real printed prescriptions;
+general patterns only, see ``clean_line`` and ``BrandMatcher.candidate``):
+- a list number glued to the line ("6)VELTAM", "5NICARDIA", ")TAB") is removed;
+- a form word joined to the name by a dot, comma or colon ("TAB.ISMET", "INJ.LANTUS") is split off;
+- "T" / "C" before a name are read as tablet / capsule ("T Ecosprin 75mg");
+- letters OCR confuses with digits are mapped back in strengths ("2OMG" -> "20MG", "BOMG" -> "80MG",
+  "S0/500" -> "50/500"): only in a token that ends in a unit (with a real digit, or all capitals),
+  or that starts with a digit or is a ratio with a digit, so names such as "B12" or "Lobg" are untouched;
+- a line is also a medicine line when a form word follows the name ("KETOHALTS DS TAB") or when the
+  name ends in a bare number or ratio of at most 4 digits ("PANTOCID 40", "TELMA AM 40 + 5"; not IDs);
+- text in brackets after the name (usually the composition) is cut ("FOLVITE (FOLIC ACID 5 MG)");
+- more header/column words are skipped (Composition, Timing, Notes, ...).
+Version 1 (the pre-declared rules) is the main real-prescription result; version 2 on the same 39
+prescriptions is reported only as "after error analysis (optimistic)".
+
 Returns one MatchedMedicine per accepted line. Matching only identifies what is
 printed; LASA alerts are added in dawasafe.rx.alerts.
 """
@@ -33,14 +48,47 @@ FORM_WORDS = {"tab": "tablet", "tabs": "tablet", "tablet": "tablet", "cap": "cap
               "capsule": "capsule", "syp": "syrup", "syrup": "syrup", "inj": "injection", "injection": "injection",
               "susp": "suspension", "oint": "ointment", "drops": "drop", "drop": "drop", "cream": "cream",
               "gel": "gel", "lotion": "lotion", "soln": "solution", "eye": "eye drop", "ear": "ear drop",
-              "nasal": "nasal spray", "spray": "nasal spray", "dry": "dry syrup"}
+              "nasal": "nasal spray", "spray": "nasal spray", "dry": "dry syrup", "tablets": "tablet",
+              "capsules": "capsule", "powder": "powder", "pow": "powder", "sachet": "sachet"}
+SHORT_FORMS = {"t": "tablet", "c": "capsule"}      # "T. Pan 40", "C. Pantop": first word only
 SKIP = {"patient", "signature", "medicine", "dose", "duration", "item", "qty", "mrp", "amount", "total", "date",
-        "reg", "rx", "opd", "prescription", "tax", "invoice"}
+        "reg", "rx", "opd", "prescription", "tax", "invoice", "composition", "timing", "notes", "note", "advice",
+        "diagnosis", "remarks", "instructions", "instruction", "schedule", "route", "frequency", "dosage", "daily",
+        "morning", "night", "investigations", "continue", "name", "sno", "sr", "no", "drug", "medicines",
+        "medication", "days", "months", "weeks"}
 _STRENGTH = re.compile(r"\d+(\.\d+)?\s*(mg|mcg|g|ml|iu|%|units?)\b", re.I)
 _LEAD_NUM = re.compile(r"^\s*\(?\d{1,2}[.)]?\s+")
+_LEAD_GLUED = re.compile(r"^\s*(?:[(\[]?\d{1,2}\s*[.)\]]|[)\]]|\d{1,2}(?=[A-Z][A-Za-z]{2}))\s*")
+_JOINED_FORM = re.compile(r"^([A-Za-z]{1,7})[.,:](?=[A-Za-z])")
+_DIGITLIKE = str.maketrans("OoIlSB", "001158")
+_UNIT_TOKEN = re.compile(r"^([0-9OoIlSB.]+)((?i:mg|mcg|ml|g|iu|gm))$")
+_RATIO_TOKEN = re.compile(r"^[0-9OoIlSB.]+(?:[/+][0-9OoIlSB.]+)+$")
+# a bare strength has at most 4 digits (IDs, phone and bill numbers are longer)
+_BARE_NUMBER_END = re.compile(r"[A-Za-z]{3,}[A-Za-z\- ]*?[\s-]\d{1,4}(\.\d+)?(\s*[/+]\s*\d{1,4}(\.\d+)?)*\.?$")
 # where the name part of a medicine line ends: dosing, duration, instructions, prices
 _TAIL = re.compile(r"(\s\S{1,3}\s*-\s*\S{1,3}\s*-\s*\S{1,3}(\s|$)|\bSOS\b|\bx\s*\d+\s*(day|week|month)s?\b"
                    r"|\bcontinue\b|\(x\d\)|\b(after|before) food\b|\bat bedtime\b|\s\d+\.\d{2}\b)", re.I)
+
+
+def _fix_digits(tok: str) -> str:
+    """'2OMG' -> '20MG', 'BOMG' -> '80MG', 'S0/500' -> '50/500'; other tokens unchanged."""
+    m = _UNIT_TOKEN.match(tok)
+    if m and (any(c.isdigit() for c in m.group(1)) or (len(m.group(1)) >= 2 and tok.isupper())):
+        return m.group(1).translate(_DIGITLIKE) + m.group(2)
+    if _RATIO_TOKEN.match(tok) and any(c.isdigit() for c in tok):
+        return tok.translate(_DIGITLIKE)
+    if tok[:1].isdigit() and _UNIT_TOKEN.match(tok) is None and re.fullmatch(r"[0-9OoIlSB.]+", tok):
+        return tok.translate(_DIGITLIKE)
+    return tok
+
+
+def clean_line(text: str) -> str:
+    """General OCR clean-up of one line before the medicine-line rules (version 2, see module docstring)."""
+    s = _LEAD_GLUED.sub("", text.strip())
+    m = _JOINED_FORM.match(s)
+    if m and (m.group(1).lower() in FORM_WORDS or m.group(1).lower() in SHORT_FORMS):
+        s = m.group(1) + " " + s[m.end():]
+    return " ".join(_fix_digits(t) for t in s.split())
 
 
 def name_part(text: str) -> str:
@@ -85,17 +133,24 @@ class BrandMatcher:
 
     def candidate(self, text: str) -> tuple[str, str] | None:
         """(remaining name text, form) if the segment looks like a medicine line, else None."""
-        s = _LEAD_NUM.sub("", text.strip())
+        s = _LEAD_NUM.sub("", clean_line(text))
         toks = s.split()
         if not toks or re.sub(r"[^a-z]", "", toks[0].lower()) in SKIP:
             return None
-        form = _form_word(toks[0])
+        first = re.sub(r"[^a-z]", "", toks[0].lower())
+        form = SHORT_FORMS.get(first, "") if len(toks) > 1 and toks[0].rstrip(".").isalpha() else ""
+        form = form or _form_word(toks[0])
         if form:
             rest = " ".join(toks[1:])
             if form in ("eye drop", "ear drop", "nasal spray", "dry syrup") and len(toks) > 1:
                 rest = " ".join(toks[2:]) if _form_word(toks[1]) else rest
             return (rest, form) if rest else None
         if _STRENGTH.search(s):
+            return s, ""
+        later = [FORM_WORDS[w] for w in (re.sub(r"[^a-z]", "", t.lower()) for t in toks[1:]) if w in FORM_WORDS]
+        if later:                                     # form word after the name: "KETOHALTS DS TAB"
+            return s, later[0]
+        if _BARE_NUMBER_END.fullmatch(name_part(s)):  # bare number or ratio: "PANTOCID 40"
             return s, ""
         return None
 
@@ -126,6 +181,7 @@ class BrandMatcher:
             if c is None:
                 continue
             rest, form = c
+            rest = re.sub(r"\s*\(.*$", "", rest) if re.match(r"\s*[A-Za-z]", rest) else rest   # bracketed composition
             p = parse_name(name_part(rest))
             if p["stem"] not in self.index and not p["variant"] and (sp := self.split_suffix(p["stem"])):
                 p["stem"], p["variant"] = sp

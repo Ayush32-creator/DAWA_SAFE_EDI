@@ -190,11 +190,18 @@ def medicine_card(r, why_all) -> str:
               '<span class="ds-tag neutral">Check the suffix</span>' if r.notes else
               '<span class="ds-tag ok">No mix-up found</span>')
     strength = f" {m.strength}" if m.strength else ""
-    read = ""
+    read, name = "", f"{r.display}{strength}"
     if m.score < 100:
-        read = (f'<div class="read">Printed text “{esc(m.text)}” was read as {esc(r.display)} (match {m.score:.0f}/100). '
-                "Please check the name on the prescription.</div>")
-    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(r.display)}{esc(strength)}</span>{status}</div>',
+        # not an exact catalogue name: say so first, and never present the closest brand as the medicine
+        cand = loaders.matcher().candidate(m.text)
+        printed = name_part(cand[0]) if cand else m.text
+        name = printed
+        status = '<span class="ds-tag warn">Not found in our data</span>' + status
+        read = (f'<div class="ds-note">“{esc(printed)}” was not found in our data, which is from 2022, so newer '
+                f'brands are missing. The closest name in our data is <b>{esc(r.display)}</b>, which may be a different '
+                f'medicine. Check the exact name on the strip with your pharmacist. The details below are for '
+                f'{esc(r.display)} only, in case that is the medicine you have.</div>')
+    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(name)}</span>{status}</div>',
              read, facts(r.composition, r.therapeutic_class, r.use)]
     if r.not_found_note:
         parts.append(f'<div class="ds-note">{esc(r.not_found_note)} Please check the exact name on the strip with '
@@ -223,8 +230,11 @@ ui.page_title("Prescription check", "Check a prescription for look-alike names",
               "Upload a photo of a printed prescription, e-prescription or pharmacy bill, or type the brand names. "
               "Handwritten prescriptions are not supported yet.", "doc")
 
+NOT_IN_DATA = ("These lines look like medicines but were not found in our data, which is from 2022 (newer brands "
+               "are missing); please check them with your pharmacist: ")
+
 eng = engines()
-report, segments = None, []
+report, segments, typed_missed = None, [], []
 with st.container(key="panel_input"):
     mode = st.segmented_control("How would you like to check?", ["Type brand names", "Upload a photo"],
                                 default="Type brand names", key="rx_mode", required=True)
@@ -259,6 +269,8 @@ with st.container(key="panel_input"):
         typed = st.session_state.get("rx_typed", "")
         if typed:
             report = check_typed(typed.splitlines(), loaders.matcher(), loaders.alert_index(), extensions=True)
+            typed_missed = [t.strip() for t in typed.splitlines() if t.strip()
+                            and not check_typed([t], loaders.matcher(), loaders.alert_index()).medicines]
 
 if report is not None:
     meds = report.medicines
@@ -269,9 +281,10 @@ if report is not None:
         st.caption(f"Read with {st.session_state.get('rx_engine_used', '')}.")
         missed = unread_lines(segments)
         if missed:
-            st.warning("These lines look like medicines but could not be matched to a known brand; please check "
-                       "them yourself: " + "; ".join(f"'{t}'" for t in missed))
-    if not meds:
+            st.warning(NOT_IN_DATA + "; ".join(f"'{t}'" for t in missed))
+    if typed_missed:
+        st.warning(NOT_IN_DATA + "; ".join(f"'{t}'" for t in typed_missed))
+    if not meds and not typed_missed:
         st.info("No medicine names were recognised. Try typing the names, one per line.")
     for r in meds:
         why = partner_reasons(r.medicine.stem, r.medicine.variant, r.display, r.warnings)

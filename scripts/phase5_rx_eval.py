@@ -37,7 +37,7 @@ Metrics
 Synthetic results only; real prescriptions are reported separately (Phase 6).
 
 Output: results/phase5_rx_metrics.csv, results/phase5_rx_metrics.md, results/phase5_rx_per_page.csv
-Run:    python scripts/phase5_rx_eval.py
+Run:    python scripts/phase5_rx_eval.py [--out results/phase5_v2]
 """
 from __future__ import annotations
 
@@ -190,7 +190,8 @@ def summarise(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([by, tot]).sort_values(["source", "difficulty"]).reset_index(drop=True)
 
 
-def main() -> None:
+def main(out=None) -> None:
+    out = out or paths.RESULTS
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
     index = load_alert_index(paths.PROCESSED)
     matcher = BrandMatcher(stems, index.unit_suffixes())
@@ -208,10 +209,10 @@ def main() -> None:
                 segs = json.loads(f.read_text(encoding="utf-8"))["segments"]
                 rows.append({"source": eng, **base, **evaluate_page(label, segs, matcher, index)})
     df = pd.DataFrame(rows)
-    df.to_csv(paths.RESULTS / "phase5_rx_per_page.csv", index=False)
+    df.to_csv(out / "phase5_rx_per_page.csv", index=False)
     sub = df[(df.source == PERFECT) & df.benchmark].assign(source=PERFECT + ", benchmark 100")
     res = summarise(pd.concat([df, sub], ignore_index=True))
-    res.to_csv(paths.RESULTS / "phase5_rx_metrics.csv", index=False)
+    res.to_csv(out / "phase5_rx_metrics.csv", index=False)
 
     cfg = index.cfg
     lines = ["# Phase 5c: prescription checker on synthetic prescriptions", "",
@@ -247,9 +248,13 @@ def main() -> None:
     lines += table("disamb_correct", "Disambiguation: correct (written + swapped; always-trust-printed = 0.5)")
     lines += table("disamb_uncertain", "Disambiguation: flagged uncertain (shown as 'Uncertain: both are possible')")
     lines += table("disamb_wrong", "Disambiguation: wrong")
-    (paths.RESULTS / "phase5_rx_metrics.md").write_text("\n".join(lines), encoding="utf-8")
+    (out / "phase5_rx_metrics.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    from pathlib import Path
+    # --out DIR: write the result files there instead of results/ (used for the version 2 line-rule re-run,
+    # results/phase5_v2/; results/phase5_* stay the reported version 1 results)
+    main(Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None)

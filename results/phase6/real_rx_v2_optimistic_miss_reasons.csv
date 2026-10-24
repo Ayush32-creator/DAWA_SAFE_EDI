@@ -1,0 +1,5 @@
+miss_reason,paddleocr,tesseract
+brand not read,4,30
+line not found,3,20
+not matched,3,26
+total misses,10,76

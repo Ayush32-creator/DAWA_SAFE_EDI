@@ -2,8 +2,9 @@
 
 Steps (run in order; each prints only counts, never image content):
 
-  strip    remove metadata from every image in data/prescriptions/real/printed/ and
-           data/prescriptions/real/excluded/ (when present), losslessly. Re-run it after any
+  strip    remove metadata from every image in data/prescriptions/real/printed/,
+           data/prescriptions/real/handwritten/ and data/prescriptions/real/excluded/ (when present),
+           losslessly. Re-run it after any
            manual edit (e.g. redaction), because image editors can write metadata back.
            JPEG: APP1-APP15 segments (EXIF, XMP, IPTC, maker notes: location, date, device) and
            comment segments are dropped without re-encoding; only APP0 JFIF, APP2 ICC colour profile
@@ -20,20 +21,27 @@ Steps (run in order; each prints only counts, never image content):
            (original_name, new_name, status).
            --exclude c.jpeg  images that do not belong in the printed set (not a prescription, or a
            handwritten prescription) are moved to data/prescriptions/real/excluded/ (not deleted)
-           and get no rx number. There is no handwritten set (team decision 2026-10-24: handwriting
-           is a limitation and future work), so a handwritten prescription stays excluded.
+           and get no rx number.
+  number-handwritten
+           handwritten prescriptions (team decision 2026-10-24: 10-15 images in
+           data/prescriptions/real/handwritten/, reported separately from the printed ones). Every image
+           there that is not yet numbered gets the next number after the highest rx number in use
+           (printed rx_001-rx_039, so the first is rx_040), in file-name order, as rx_NNN.jpg; the rows
+           are appended to file_mapping.csv with status "handwritten". Run strip and hash first.
 
 data/ is git-ignored: images, the mapping and the labels never enter Git.
 
 Run:  python scripts/real_rx_prepare.py strip
       python scripts/real_rx_prepare.py hash
       python scripts/real_rx_prepare.py apply --duplicates rx_040.jpeg --exclude rx_041.jpeg,rx_042.jpeg
+      python scripts/real_rx_prepare.py number-handwritten
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import itertools
+import re
 import shutil
 from pathlib import Path
 
@@ -44,6 +52,7 @@ from dawasafe.utils import paths
 
 REAL = paths.ROOT / "data" / "prescriptions" / "real"
 PRINTED = REAL / "printed"
+HANDWRITTEN = REAL / "handwritten"
 DUPES = REAL / "duplicates"
 EXCLUDED = REAL / "excluded"
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -105,7 +114,7 @@ def has_metadata(p: Path) -> bool:
 
 
 def cmd_strip() -> None:
-    files = [p for f in (PRINTED, EXCLUDED) if f.is_dir() for p in images(f)]
+    files = [p for f in (PRINTED, HANDWRITTEN, EXCLUDED) if f.is_dir() for p in images(f)]
     for p in files:
         im = Image.open(p)
         if im.format == "JPEG":
@@ -186,11 +195,34 @@ def cmd_apply(duplicates: list[str], excluded: list[str] | None = None) -> None:
     print(f"moved {len(duplicates)} duplicates, {len(excluded)} excluded; renamed {len(keep)} images; data/prescriptions/real/file_mapping.csv")
 
 
+def cmd_number_handwritten() -> None:
+    mapping = list(csv.DictReader(open(REAL / "file_mapping.csv", encoding="utf-8")))
+    done = {r["new_name"].split("/")[-1] for r in mapping if r["status"] == "handwritten"}
+    used = [int(m.group(1)) for r in mapping if r["status"] in ("kept", "handwritten")   # not excluded/deleted
+            and (m := re.search(r"rx_(\d{3})\.", r["new_name"]))]
+    todo = [p for p in images(HANDWRITTEN) if p.name not in done]
+    nxt = max(used, default=0) + 1
+    for k, p in enumerate(todo):
+        ext = ".jpg" if p.suffix.lower() in (".jpg", ".jpeg") else p.suffix.lower()
+        t = p.with_name(f"__tmp_hw_{k:03d}{ext}")
+        p.rename(t)
+        todo[k] = (p.name, t, f"rx_{nxt + k:03d}{ext}")
+    for orig, t, new in todo:
+        t.rename(HANDWRITTEN / new)
+        mapping.append({"original_name": f"handwritten/{orig}", "new_name": f"handwritten/{new}", "status": "handwritten"})
+    with open(REAL / "file_mapping.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["original_name", "new_name", "status"])
+        w.writeheader()
+        w.writerows(mapping)
+    print(f"numbered {len(todo)} handwritten images" + (f": rx_{nxt:03d}-rx_{nxt + len(todo) - 1:03d}" if todo else ""))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("strip")
     sub.add_parser("hash")
+    sub.add_parser("number-handwritten")
     a = sub.add_parser("apply")
     a.add_argument("--duplicates", default="", help="comma-separated file names confirmed as duplicates")
     a.add_argument("--exclude", default="", help="comma-separated file names that are not printed prescriptions")
@@ -199,6 +231,8 @@ def main() -> None:
         cmd_strip()
     elif args.cmd == "hash":
         cmd_hash()
+    elif args.cmd == "number-handwritten":
+        cmd_number_handwritten()
     else:
         split = lambda v: [d.strip() for d in v.split(",") if d.strip()]  # noqa: E731
         cmd_apply(split(args.duplicates), split(args.exclude))

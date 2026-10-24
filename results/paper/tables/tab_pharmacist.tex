@@ -1,17 +1,24 @@
 \begin{table}[t]
 \centering
-\caption{PLACEHOLDER - Pharmacist validation (Phase 6, 200 stratified pairs). To be filled after the rating study.}
+\caption{Pharmacist validation, SINGLE RATER (one licensed pharmacist, 200 stratified pairs). Pre-set thresholds; none tuned on the ratings.}
 \label{tab:pharm}
 \small
 \begin{tabular}{lr}
 \toprule
-Measure & Value \\
+Measure & Value (95\% CI) \\
 \midrule
-Pairs rated / raters & TBD \\
-Fleiss' kappa (all raters) & TBD \\
-Model precision vs majority vote & TBD \\
-Model recall vs majority vote & TBD \\
-Model F1 vs majority vote & TBD \\
+Pairs rated / raters & 200 / 1 \\
+Share rated confusable & 0.725 \\
+Fleiss' kappa & not computable (one rater) \\
+Audit model ROC-AUC & 0.788 [0.725, 0.852] \\
+Runner-up (FDA-style) ROC-AUC & 0.818 [0.753, 0.877] \\
+Audit model at 0.342: precision vs the single rater & 0.777 [0.711, 0.841] \\
+Audit model at 0.342: recall vs the single rater & 0.841 [0.777, 0.897] \\
+Audit model at 0.342: F1 vs the single rater & 0.808 [0.758, 0.854] \\
+Audit model at 0.9: precision vs the single rater & 0.982 [0.941, 1.000] \\
+Audit model at 0.9: recall vs the single rater & 0.379 [0.299, 0.461] \\
+Audit model at 0.9: F1 vs the single rater & 0.547 [0.457, 0.627] \\
 \bottomrule
 \end{tabular}
+\par\smallskip\footnotesize Pairs sampled by score stratum, not in proportion to the market: precision and recall describe this sample. CIs: bootstrap over pairs.
 \end{table}

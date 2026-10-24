@@ -6,7 +6,8 @@ Input:  data/prescriptions/real/labels_draft.csv   draft medicine lines, read fr
 Output: data/prescriptions/real/labels.xlsx
         sheet "Labels": rx_id | type | line_no | line_category | brand_as_written | strength | form |
               ai_draft_confidence | verified_by | corrected_brand | corrected_strength | notes
-              rows with ai_draft_confidence = low are highlighted yellow; verified_by and the
+              rows with ai_draft_confidence = low, and every handwritten row (type = handwritten),
+              are highlighted yellow: they all need human verification. verified_by and the
               corrected_ columns are left empty for the team.
         sheet "Instructions": how the team verifies the draft (two people per prescription).
 
@@ -59,9 +60,10 @@ INSTRUCTIONS = [
     "",
     "The rows in 'Labels' were drafted by reading each image by eye. They are a starting point, not ground truth.",
     "Rows highlighted yellow (ai_draft_confidence = low) are blurry, faded, struck through or otherwise uncertain: check them most carefully.",
+    "Handwritten prescriptions (type = handwritten, images in data/prescriptions/real/handwritten/) are all highlighted: every one of their rows must be verified, whatever its draft confidence.",
     "",
     "For each prescription (rx_id):",
-    "1. Open the image data/prescriptions/real/printed/<rx_id>.jpg at full size.",
+    "1. Open the image data/prescriptions/real/printed/<rx_id>.jpg (or handwritten/<rx_id>.jpg) at full size.",
     "2. Check every row against the image: brand name, strength and form, exactly as printed (keep misspellings as printed).",
     "3. If a value is wrong, write only the correct value in corrected_brand or corrected_strength (e.g. '20 mg'; leave it empty if there is no strength). Comments go in notes. Leave them empty if the draft is right. Do not overwrite brand_as_written or strength.",
     "4. If a medicine line is missing, add a new row with the same rx_id, the next line_no, type 'printed', a line_category, and the values in the corrected_ columns; write 'added by <initials>' in notes.",
@@ -133,7 +135,7 @@ def main() -> None:
         c.font = Font(bold=True)
     for row in d.itertuples(index=False):
         ws.append([v if v != "" else None for v in row])
-        if row.ai_draft_confidence == "low":
+        if row.ai_draft_confidence == "low" or row.type == "handwritten":
             for c in ws[ws.max_row]:
                 c.fill = YELLOW
     for i, col in enumerate(COLUMNS, 1):

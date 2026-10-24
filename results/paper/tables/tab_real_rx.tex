@@ -1,20 +1,20 @@
 \begin{table}[t]
 \centering
-\caption{Real printed prescriptions (n = 39, Phase 6) vs. the synthetic OCR benchmark (n = 100). Reported separately; never pooled.}
+\caption{Real printed prescriptions (n = 39, Phase 6) vs. the synthetic OCR benchmark (n = 100). Reported separately; never pooled. v1 (pre-declared medicine-line rules) is the main result; v2 rules were written after the error analysis of the same 39 prescriptions, so v2 is optimistic.}
 \label{tab:realrx}
 \small
-\begin{tabular}{lrr}
+\begin{tabular}{lrrr}
 \toprule
-Measure & Real (95\% CI) & Synthetic \\
+Measure & Real, v1 main (95\% CI) & Real, v2 after error analysis (optimistic) & Synthetic \\
 \midrule
-PaddleOCR: character accuracy & 0.980 [0.965, 0.993] & 0.997 \\
-PaddleOCR: brand match (stem) & 0.722 [0.603, 0.823] & 0.993 \\
-PaddleOCR: brand match (stem + variant) & 0.656 [0.541, 0.755] & 0.982 \\
-PaddleOCR: false matches per page & 1.179 [0.821, 1.564] & 0.000 \\
-Tesseract: character accuracy & 0.881 [0.828, 0.926] & 0.718 \\
-Tesseract: brand match (stem) & 0.391 [0.280, 0.504] & 0.678 \\
-Tesseract: brand match (stem + variant) & 0.205 [0.121, 0.305] & 0.651 \\
-Tesseract: false matches per page & 0.615 [0.385, 0.846] & 0.030 \\
+PaddleOCR: character accuracy & 0.980 [0.965, 0.993] & 0.980 [0.965, 0.993] & 0.997 \\
+PaddleOCR: brand match (stem) & 0.722 [0.603, 0.823] & 0.934 [0.888, 0.970] & 0.993 \\
+PaddleOCR: brand match (stem + variant) & 0.656 [0.541, 0.755] & 0.894 [0.837, 0.944] & 0.982 \\
+PaddleOCR: false matches per page & 1.179 [0.821, 1.564] & 1.359 [0.974, 1.795] & 0.000 \\
+Tesseract: character accuracy & 0.881 [0.828, 0.926] & 0.881 [0.828, 0.926] & 0.718 \\
+Tesseract: brand match (stem) & 0.391 [0.280, 0.504] & 0.497 [0.391, 0.603] & 0.678 \\
+Tesseract: brand match (stem + variant) & 0.205 [0.121, 0.305] & 0.298 [0.209, 0.405] & 0.651 \\
+Tesseract: false matches per page & 0.615 [0.385, 0.846] & 0.872 [0.615, 1.154] & 0.030 \\
 \bottomrule
 \end{tabular}
 \par\smallskip\footnotesize Real: 95\% bootstrap CIs over prescriptions; brand match over medicine lines whose brand is in the catalogue. Character accuracy: real on brand names, synthetic on whole medicine lines. Labels AI-drafted; low-confidence rows verified by one team member; 30-row random spot-check 30/30 correct.

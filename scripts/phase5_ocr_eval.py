@@ -17,7 +17,7 @@ Metrics, per engine and difficulty (clean / medium / hard):
 Input:  data/prescriptions/ocr/<engine>/rx_XXXX.json, data/prescriptions/synthetic/rx_XXXX.json
 Output: results/phase5_ocr_comparison.csv, results/phase5_ocr_comparison.md
 
-Run:  python scripts/phase5_ocr_eval.py
+Run:  python scripts/phase5_ocr_eval.py [--out results/phase5_v2]
 """
 from __future__ import annotations
 
@@ -67,7 +67,8 @@ def evaluate_page(label: dict, segments: list[dict], matcher: BrandMatcher, inde
             "extra_matches": len(stems - truth_stems), "n_medicines": len(meds)}
 
 
-def main() -> None:
+def main(out=None) -> None:
+    out = out or paths.RESULTS
     ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
     index = load_alert_index(paths.PROCESSED)
@@ -87,7 +88,7 @@ def main() -> None:
             rows.append({"engine": eng, "rx_id": rid, "difficulty": label["difficulty"],
                          **evaluate_page(label, o["segments"], matcher, index), "seconds": o["seconds"]})
     df = pd.DataFrame(rows)
-    df.to_csv(paths.RESULTS / "phase5_ocr_per_image.csv", index=False)
+    df.to_csv(out / "phase5_ocr_per_image.csv", index=False)
     agg = {"images": ("rx_id", "count"), "char_acc": ("char_acc", "mean"), "brand_hits": ("brand_hits", "sum"),
            "unit_hits": ("unit_hits", "sum"), "n_medicines": ("n_medicines", "sum"),
            "extra_matches_per_page": ("extra_matches", "mean"), "sec_per_image": ("seconds", "mean")}
@@ -98,7 +99,7 @@ def main() -> None:
     res["unit_acc"] = res.unit_hits / res.n_medicines
     res = res[["engine", "difficulty", "images", "char_acc", "brand_acc", "unit_acc", "extra_matches_per_page",
                "sec_per_image"]]
-    res.to_csv(paths.RESULTS / "phase5_ocr_comparison.csv", index=False)
+    res.to_csv(out / "phase5_ocr_comparison.csv", index=False)
 
     def pivot(col):
         return res.pivot(index="engine", columns="difficulty", values=col)[["clean", "medium", "hard", "all"]].round(3)
@@ -119,9 +120,13 @@ def main() -> None:
                        ("extra_matches_per_page", "False brand matches per page"),
                        ("sec_per_image", "Seconds per image")):
         lines += [f"## {title}", "", pivot(col).to_markdown(), ""]
-    (paths.RESULTS / "phase5_ocr_comparison.md").write_text("\n".join(lines), encoding="utf-8")
+    (out / "phase5_ocr_comparison.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    from pathlib import Path
+    # --out DIR: write the result files there instead of results/ (used for the version 2 line-rule re-run,
+    # results/phase5_v2/; results/phase5_* stay the reported version 1 results)
+    main(Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None)

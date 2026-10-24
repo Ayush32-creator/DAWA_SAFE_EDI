@@ -55,6 +55,23 @@ def cluster_bootstrap_ci(df: pd.DataFrame, cluster: str, stat, n: int = 2000, se
     return float(np.nanpercentile(stats, 2.5)), float(np.nanpercentile(stats, 97.5))
 
 
+def fleiss_kappa(counts: np.ndarray) -> float:
+    """Fleiss' kappa from an items x categories matrix of rating counts (same number of raters per item).
+
+    >>> round(fleiss_kappa(np.array([[2, 0], [0, 2], [2, 0]])), 3)
+    1.0
+    """
+    counts = np.asarray(counts, dtype=np.float64)
+    n = counts.sum(axis=1)
+    if len(counts) == 0 or not np.all(n == n[0]) or n[0] < 2:
+        raise ValueError("every item needs the same number (>= 2) of ratings")
+    r = n[0]
+    p_j = counts.sum(axis=0) / counts.sum()
+    p_i = ((counts ** 2).sum(axis=1) - r) / (r * (r - 1))
+    p_bar, p_e = p_i.mean(), (p_j ** 2).sum()
+    return float((p_bar - p_e) / (1 - p_e)) if p_e < 1 else 1.0
+
+
 def paired_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 2000, seed: int = 42) -> dict[str, float]:
     """Mean difference a - b with a 95% interval and the share of resamples where a <= b."""
     rng = np.random.default_rng(seed)

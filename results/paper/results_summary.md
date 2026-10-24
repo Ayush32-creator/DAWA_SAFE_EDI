@@ -72,7 +72,13 @@ Which drug classes and confusion types give the highest-risk pairs?
 
 ## Validation (Phase 6): placeholders
 
-- Pharmacist ratings (200 pairs): Fleiss' kappa **[TBD]**; model precision / recall / F1 vs majority vote **[TBD]**; error analysis **[TBD]** (`tab_pharmacist`).
+- Pharmacist ratings (200 pairs), **single rater** (one licensed pharmacist; `results/phase6/pharmacist_rating_report.md`, `tab_pharmacist`). Fleiss' kappa and a majority vote need more raters.
+  - 72.5% of pairs rated confusable: 98.2% of the high-score stratum, 72.7% medium, 52.7% low, 62.9% Critical.
+  - Ranking: audit model ROC-AUC 0.788 [0.725, 0.852]. The runner-up (FDA-style average) is 0.818 [0.753, 0.877]: slightly higher, with overlapping intervals.
+  - At the audit threshold 0.342: precision 0.777, recall 0.841, F1 0.808 (157 of 200 flagged).
+  - At the app threshold 0.9: precision 0.982, recall 0.379.
+  - At 0.342 there are 35 false positives and 23 false negatives (`pharmacist_rating_errors.csv`; reasons for the team). The false negatives share almost no first letters (mean shared prefix 0.04), e.g. rhyming names.
+  - Stratified sample, so these values are not market-wide rates.
 - Real printed prescriptions (n = 39, 207 medicine lines; `results/phase6/real_rx_metrics.md`, `tab_real_rx`). Never pooled with synthetic results. 95% CIs bootstrap over prescriptions.
   - Catalogue coverage: 72.9% of medicine lines name a brand in the about-2022 catalogue.
   - PaddleOCR reads brand names well (character accuracy 0.980 [0.965, 0.993]). Brand match on in-catalogue lines is only 0.722 [0.603, 0.823] (stem) and 0.656 [0.541, 0.755] (stem + variant), against 0.993 / 0.982 on synthetic pages.
@@ -80,5 +86,11 @@ Which drug classes and confusion types give the highest-risk pairs?
   - Tesseract: character accuracy 0.881, brand match 0.391 (stem) and 0.205 (stem + variant).
   - False matches: PaddleOCR gives 1.18 false matches per page (synthetic 0). 20% of its alerts (49 alerts) are on a falsely matched brand.
   - Known-pair alerts: recall with the list 0.765 (13 of 17 expected), model only 0.000; precision 0.929 (13 of 14).
-  - Labels: AI-drafted. The 32 low-confidence rows were verified by one team member, and a 30-row random spot-check was 30/30 correct. No handwritten set.
+  - Labels: AI-drafted. The 32 low-confidence rows were verified by one team member, and a 30-row random spot-check was 30/30 correct.
+  - Version 2 line rules, **after error analysis (optimistic)**, on the same 39 (`results/phase6/real_rx_v2_optimistic_metrics.md`):
+    - PaddleOCR brand match 0.934 [0.888, 0.970] (stem) and 0.894 (stem + variant); known-pair alert recall with the list 1.000 (17 of 17).
+    - Wrong matches also rise, from 1.18 to 1.36 per page.
+    - Tesseract brand match 0.497.
+    - Version 1 stays the main result.
+  - Handwritten prescriptions (exploratory OCR and a typed-input test) will be reported separately: **[TBD]**.
 - The final alert cutoff for "possible confusion" will be set from the pharmacist ratings.

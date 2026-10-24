@@ -1,7 +1,7 @@
 """Phase 6: the prescription checker on the real printed prescriptions.
 
 Reported separately from the synthetic results (Phase 5) and never pooled with them. Printed
-prescriptions only: there is no handwritten set (team decision 2026-10-24).
+prescriptions only (data/prescriptions/real/printed/); the handwritten prescriptions are evaluated separately.
 
 Steps
   ocr     Tesseract on data/prescriptions/real/printed/*.jpg -> data/prescriptions/ocr_real/tesseract/
@@ -47,8 +47,16 @@ Confidence intervals: 95% percentile bootstrap, 2,000 resamples, seed 42, resamp
 prescriptions, not lines (dawasafe.models.metrics.cluster_bootstrap_ci). Some prescriptions are
 repeat visits of the same patient, so even prescriptions are not fully independent.
 
+Versions (team decision 2026-10-24):
+  v1  the pre-declared medicine-line rules: the MAIN real-prescription result
+      (results/phase6/real_rx_metrics.*, produced at commit 74800de; frozen, never overwritten).
+  v2  general rules added after the error analysis of these same 39 prescriptions
+      (dawasafe.rx.match docstring). Reported only next to v1, labelled "after error analysis
+      (optimistic)": the rules were designed on these prescriptions, so v2 overestimates
+      performance on new ones. Output: results/phase6/real_rx_v2_optimistic_metrics.*
+
 Run:  python scripts/real_rx_eval.py ocr
-      python scripts/real_rx_eval.py eval
+      python scripts/real_rx_eval.py eval --version v2      (v1 is frozen; the script refuses to overwrite it)
 """
 from __future__ import annotations
 
@@ -189,11 +197,16 @@ def cmd_ocr() -> None:
     print(f"tesseract: {len(files)} images -> {out}")
 
 
-def cmd_eval() -> None:
+def cmd_eval(version: str) -> None:
+    prefix = {"v1": "real_rx", "v2": "real_rx_v2_optimistic"}[version]
+    if version == "v1" and (OUT / "real_rx_metrics.csv").exists():
+        raise SystemExit("version 1 results are frozen (commit 74800de); use --version v2")
+    syn_dir = paths.RESULTS if version == "v1" else paths.RESULTS / "phase5_v2"
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
     index = load_alert_index(paths.PROCESSED)
     matcher = BrandMatcher(stems, index.unit_suffixes())
     labels = label_units(load_labels(), matcher, index)
+    labels = labels[labels.type == "printed"]        # handwritten prescriptions are evaluated separately
     ids = sorted(labels.rx_id.unique())
     have = sorted(p.stem for p in IMAGES.glob("*.jpg"))
     if ids != have:
@@ -244,15 +257,15 @@ def cmd_eval() -> None:
     reasons = pd.crosstab(miss.miss_reason, miss.engine).reindex(
         ["brand not read", "line not found", "not matched"], fill_value=0)
     reasons.loc["total misses"] = reasons.sum()
-    reasons.to_csv(OUT / "real_rx_miss_reasons.csv")
     OUT.mkdir(parents=True, exist_ok=True)
     DETAIL.mkdir(parents=True, exist_ok=True)
-    res.to_csv(OUT / "real_rx_metrics.csv", index=False)
-    lines_df.to_csv(DETAIL / "real_rx_per_line.csv", index=False)
-    pd.concat(all_pages, ignore_index=True).to_csv(DETAIL / "real_rx_per_page.csv", index=False)
+    reasons.to_csv(OUT / f"{prefix}_miss_reasons.csv")
+    res.to_csv(OUT / f"{prefix}_metrics.csv", index=False)
+    lines_df.to_csv(DETAIL / f"{prefix}_per_line.csv", index=False)
+    pd.concat(all_pages, ignore_index=True).to_csv(DETAIL / f"{prefix}_per_page.csv", index=False)
 
     cats = labels.line_category.value_counts()
-    syn = pd.read_csv(paths.RESULTS / "phase5_ocr_comparison.csv")
+    syn = pd.read_csv(syn_dir / "phase5_ocr_comparison.csv")
     syn = syn[(syn.engine.isin(ENGINES)) & (syn.difficulty == "all")].set_index("engine")
     tab = res.assign(cell=[f"{v:.3f} [{lo:.3f}, {hi:.3f}]" if not np.isnan(lo) else ("–" if np.isnan(v) else f"{v:.3f}")
                            for v, lo, hi in zip(res.value, res.ci_low, res.ci_high)])
@@ -260,10 +273,21 @@ def cmd_eval() -> None:
     piv.insert(0, "n (PaddleOCR / Tesseract)",
                [" / ".join(str(int(tab[(tab.metric == m) & (tab.engine == e)].n.iloc[0])) for e in ENGINES)
                 for m in piv.index])
-    lines = [
-        "# Phase 6: prescription checker on real printed prescriptions", "",
+    head = ["# Phase 6: prescription checker on real printed prescriptions (version 1, main result)", ""]
+    if version == "v2":
+        v1 = pd.read_csv(OUT / "real_rx_metrics.csv")
+        both = v1.merge(res, on=["engine", "metric"], suffixes=("_v1", "_v2"))
+        cmp_ = both.assign(**{"version 1 (main)": [f"{v:.3f}" for v in both.value_v1],
+                              "version 2 (optimistic)": [f"{v:.3f}" for v in both.value_v2]})
+        head = ["# Phase 6: real printed prescriptions, version 2 rules: after error analysis (optimistic)", "",
+                "**Not the main result.** The version 2 medicine-line rules were written after the error analysis of "
+                "these same 39 prescriptions, so these numbers overestimate performance on new prescriptions. The "
+                "main result is version 1 (`real_rx_metrics.md`, pre-declared rules).", "",
+                "## Version 1 vs version 2 (same prescriptions, same labels, same OCR output)", "",
+                cmp_[["engine", "metric", "version 1 (main)", "version 2 (optimistic)"]].to_markdown(index=False), ""]
+    lines = head + [
         "Generated by `scripts/real_rx_eval.py`. Real prescriptions only; synthetic results are in "
-        "`results/phase5_*` and are never pooled with these. Printed prescriptions only (no handwritten set). "
+        "`results/phase5_*` and are never pooled with these. Printed prescriptions only; handwritten prescriptions are reported separately. "
         "Metric definitions are in the script docstring.", "",
         f"- Prescriptions: {len(ids)}; label lines: {len(labels)} "
         f"({', '.join(f'{k} {v}' for k, v in cats.items())}).",
@@ -277,15 +301,20 @@ def cmd_eval() -> None:
         "- Not evaluated: disambiguation (no ground truth for the intended drug), strip check.", "",
         "## Results (value [95% CI])", "", piv.to_markdown(), "",
         "## Why medicine lines in the catalogue were not matched (number of lines)", "",
-        "Definitions in the script docstring. Nothing was changed in the checker on these prescriptions.", "",
+        ("Definitions in the script docstring. Nothing was changed in the checker on these prescriptions."
+         if version == "v1" else "Definitions in the script docstring. Misses left after the version 2 rules."), "",
         reasons.to_markdown(), "",
-        "## Synthetic benchmark for comparison (Phase 5, 100 images, all difficulty levels; not pooled)", "",
+        f"## Synthetic benchmark for comparison (Phase 5, 100 images, all difficulty levels, {version} rules; "
+        "not pooled)", "",
         "Character accuracy there is on whole printed medicine lines, here on brand names only.", "",
         syn[["images", "char_acc", "brand_acc", "unit_acc", "extra_matches_per_page", "sec_per_image"]].round(3).to_markdown(),
         ""]
-    (OUT / "real_rx_metrics.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / f"{prefix}_metrics.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
 if __name__ == "__main__":
-    {"ocr": cmd_ocr, "eval": cmd_eval}[sys.argv[1]]()
+    if sys.argv[1] == "ocr":
+        cmd_ocr()
+    else:
+        cmd_eval(sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else "v1")

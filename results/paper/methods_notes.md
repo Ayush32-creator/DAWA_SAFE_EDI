@@ -165,19 +165,25 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
   - Source: `results/phase5_rx_metrics.md`.
 - **App alert burden** (clean pages, `scripts/phase7_alert_burden.py`): share of pages with at least one warning, with extension alerts counted vs as notes.
 
-## 8. Validation (Phase 6): to be completed by the team
+## 8. Validation (Phase 6)
 
 - **Pharmacist rating study:** 200 pairs, stratified by model score (high/medium/low), shuffled, scores hidden (`results/phase6/pharmacist_form_pairs.csv`, Google Form in 4 sections of 50). Analysis plan: Fleiss' kappa across raters; model precision/recall/F1 against the majority vote; error analysis of false positives and negatives.
-  - **[PLACEHOLDER: number of pharmacists, their experience, rating scale, dates, consent procedure]**
+  - **[PLACEHOLDER: the pharmacist's experience, dates, consent procedure]** So far one licensed pharmacist rated all 200 pairs. The ratings were typed in a document as Yes/No, with a 1–5 likelihood score for Yes, and transcribed as written to `results/phase6/pharmacist_ratings_rater1.xlsx`. There were no "Unsure" answers.
+  - Analysis (`scripts/phase6_ratings.py`, output `results/phase6/pharmacist_rating_report.md`): **single-rater**. The reference is this one pharmacist's Yes/No, not a majority vote, and Fleiss' kappa cannot be computed. The same script computes kappa and the majority vote when more rater files are added.
+    - Model scores come from the hidden key (audit model and runner-up); nothing was re-trained.
+    - Metrics: ROC-AUC and PR-AUC; precision, recall and F1 at the pre-set thresholds 0.342 (audit) and 0.9 (app); Spearman correlation with the rating; share rated confusable per stratum.
+    - Error analysis: false positives and negatives, with name-similarity descriptors; the reasons are for the team to fill in.
+    - CIs: bootstrap over pairs (2,000, seed 42). No threshold was tuned on these ratings, and `config/rx_alerts.json` is unchanged.
+    - Because the pairs were sampled by score stratum, precision and recall describe the form's sample, not the market.
 - **Real prescriptions:** 20–40 anonymised printed prescriptions, labels typed by the team. Run through the same pipeline and reported separately from synthetic results, never pooled.
   - **[PLACEHOLDER: source settings and how the team collected and anonymised the prescriptions]** n = 39 printed prescriptions; OCR engines: PaddleOCR (PP-OCRv5 mobile, CPU) and Tesseract, each evaluated separately.
-  - Preparation (`scripts/real_rx_prepare.py`, 2026-10-24): 42 images received. Metadata was stripped losslessly and stripped again after the team's manual redaction. One duplicate (an uncropped copy of another image) and one non-prescription image were deleted. One handwritten prescription is excluded: there is no handwritten set. 39 printed images remain (`rx_001`–`rx_039`).
+  - Preparation (`scripts/real_rx_prepare.py`, 2026-10-24): 42 images received. Metadata was stripped losslessly and stripped again after the team's manual redaction. One duplicate (an uncropped copy of another image) and one non-prescription image were deleted. One handwritten prescription was excluded from the printed set. 39 printed images remain (`rx_001`–`rx_039`).
   - Labels (`scripts/real_rx_labels_xlsx.py`): 229 lines were AI-drafted by eye from the images, without OCR, the app or the brand database.
     - The 32 low-confidence rows were verified by one team member.
     - The other 197 were not checked individually. A random spot-check of 30 of them (seed 42, `scripts/real_rx_spotcheck.py`) found **30 of 30 correct** (brand and strength as printed; one team member). With 30/30 the 95% upper bound on the error rate of the unchecked rows is about 10% (rule of three), so a few label errors may remain.
   - Each label line gets a `line_category`, which decides the metrics it counts in:
     - `medicine`: all metrics.
-    - `handwritten_line` (written by hand on a printed prescription): excluded from the printed OCR metrics. There is no typed-input test.
+    - `handwritten_line` (written by hand on a printed prescription): excluded from the printed OCR metrics.
     - `non_medicine` (sweetener, nutritional product): excluded from brand-match accuracy and still counted for false alarms.
     - `unreadable` (marked by the team): excluded from accuracy.
     - `struck_through` (the whole line crossed out by the doctor): excluded from accuracy.
@@ -187,6 +193,24 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
     - Metrics: brand-name character accuracy; brand match (stem, and stem + variant) over in-catalogue lines; false matches per page; alerts per page and the share on false matches; known-pair alert recall and precision; seconds per image.
     - Misses are sorted into three groups: brand not read, medicine line not recognised by the line rules, and read but not matched.
     - Disambiguation and the strip check are not evaluated: there is no ground truth for the intended drug, and no strips.
+  - **Version 1 and version 2 medicine-line rules.**
+    - **Version 1** (the pre-declared rules) is the main real-prescription result: `results/phase6/real_rx_metrics.md`, frozen at commit 74800de.
+    - **Version 2** adds general rules found in the error analysis (`dawasafe.rx.match` docstring):
+      - form word after the name;
+      - form word joined by "." or ",";
+      - list number glued to the line;
+      - "T"/"C" for tablet/capsule;
+      - letters misread as digits in strengths (O→0, B→8, S→5, I/l→1);
+      - bare-number strengths of at most 4 digits;
+      - bracketed composition cut;
+      - more header words skipped.
+    - Nothing in version 2 was written for a specific prescription. Each pattern has a unit test.
+    - On the synthetic pages version 2 is no worse, except EasyOCR on hard pages: +0.03 false matches per page, 1 more in 100 pages (`results/phase5_v2/README.md`).
+    - Version 2 on the same 39 prescriptions is reported only next to version 1, labelled **"after error analysis (optimistic)"** (`results/phase6/real_rx_v2_optimistic_metrics.md`). The rules were designed on these prescriptions, so it overestimates performance on new ones. No fresh printed test set will be collected.
+  - **Handwritten prescriptions (planned, team decision 2026-10-24):** 10–15 handwritten prescriptions in `data/prescriptions/real/handwritten/` (numbered from `rx_040`).
+    - Preparation: metadata strip, privacy check and label drafts by vision only (`type = handwritten`, every row verified by a person).
+    - After verification: (a) the OCR pipeline, as an exploratory handwriting result; (b) a typed-input test using the verified labels.
+    - Both are reported separately from the printed results.
   - Confidence intervals: 95% percentile bootstrap, 2,000 resamples, seed 42, resampling **prescriptions, not lines** (`dawasafe.models.metrics.cluster_bootstrap_ci`). Lines on one prescription are not independent.
   - Some prescriptions look like repeat visits of the same patient (similar medicine lists on different visits). Prescriptions are therefore not fully independent either. This is reported as a limitation; patient identity is not recorded, so the grouping cannot be checked.
 

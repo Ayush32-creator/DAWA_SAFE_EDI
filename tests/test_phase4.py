@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 
-from dawasafe.models.metrics import best_f1_threshold, cluster_bootstrap_ci, expected_rank, ranking_metrics
+from dawasafe.models.metrics import (best_f1_threshold, cluster_bootstrap_ci, expected_rank, fleiss_kappa,
+                                     ranking_metrics)
 from dawasafe.models.pairdata import name_features, unordered_key
 from dawasafe.models.train import monotone_constraints
 from dawasafe.pairs.query import CandidateIndex
@@ -68,3 +69,11 @@ def test_generic_named_stems():
     assert generic_named("tramadol hydrochloride", "tramadol")
     assert not generic_named("pantocid", "pantoprazole")
     assert not generic_named("olvance", "olmesartan")
+
+
+def test_fleiss_kappa():
+    # perfect agreement -> 1; Wikipedia example (10 items, 14 raters, 5 categories) -> 0.210
+    assert fleiss_kappa(np.array([[3, 0], [0, 3], [3, 0]])) == 1.0
+    wiki = np.array([[0, 0, 0, 0, 14], [0, 2, 6, 4, 2], [0, 0, 3, 5, 6], [0, 3, 9, 2, 0], [2, 2, 8, 1, 1],
+                     [7, 7, 0, 0, 0], [3, 2, 6, 3, 0], [2, 5, 3, 2, 2], [6, 5, 2, 1, 0], [0, 2, 2, 3, 7]])
+    assert round(fleiss_kappa(wiki), 3) == 0.210

@@ -6,7 +6,7 @@ from PIL import Image
 from dawasafe.rx.alerts import (EXTENSION, KNOWN, POSSIBLE, AlertIndex, Partner, coarse_form, context_likelihood,
                                 different_company, dose_note, extension_escalation, fmt_strengths, norm_strength, verdict)
 from dawasafe.rx.degrade import degrade
-from dawasafe.rx.match import BrandMatcher, name_part
+from dawasafe.rx.match import BrandMatcher, clean_line, name_part
 from dawasafe.rx.pipeline import check_prescription, check_typed
 from dawasafe.rx.synth import Med, printed_name, render
 
@@ -224,7 +224,7 @@ def test_composition_is_that_of_the_exact_unit():
 def test_unknown_variant_is_reported_not_guessed():
     r = _check("Pan Q")
     assert r.variant_status == "not found" and r.composition == ""
-    assert r.not_found_note.startswith("Pan Q not found exactly") and "closest:" in r.not_found_note
+    assert r.not_found_note.startswith("Pan Q was not found in our data, which is from 2022") and "closest:" in r.not_found_note
 
 
 def test_brand_extension_alerts_both_directions():
@@ -309,3 +309,64 @@ def test_same_drug_different_strength_wording():
     assert dose_note({"1mg"}, {"5mg", "10mg"}, True) == ("Same drug, different strength (1 mg vs 5/10 mg). High-alert "
                                                          "medicine: a strength mix-up can cause serious harm.")
     assert dose_note({"1mg"}, {"1mg"}, False) == "Same drug, different strength."
+
+
+# ---------------------------------------------------------------- version 2 line rules (general patterns)
+def _v2():
+    return BrandMatcher(["ketohalts", "veltam", "ismet", "lantus", "pan", "ecosprin", "reclide", "pantocid",
+                         "telma", "folvite", "glycomet", "choltran", "kerendia", "istamet", "timing"])
+
+
+def _stems(m, text):
+    return [(x.stem, x.variant, x.strength, x.form) for x in m.match_segments([{"text": text}])]
+
+
+def test_v2_form_word_after_name():
+    assert _stems(_v2(), "KETOHALTS DS TAB") == [("ketohalts", "ds", "", "tablet")]
+    assert _stems(_v2(), "VELTAM PLUS TABLET")[0][:2] == ("veltam", "plus")
+
+
+def test_v2_joined_form_word():
+    assert clean_line("TAB.ISMET P") == "TAB ISMET P"
+    assert _stems(_v2(), "INJ.LANTUS 100") == [("lantus", "", "100", "injection")]
+    assert _stems(_v2(), "TAB,PAN 40 MG")[0][0] == "pan"
+
+
+def test_v2_glued_list_number():
+    assert clean_line("6)VELTAM PLUS TABLET") == "VELTAM PLUS TABLET"
+    assert clean_line(")TAB.PAN 40 MG") == "TAB PAN 40 MG"
+    assert clean_line("3)GLYCOMET SR 500MG") == "GLYCOMET SR 500MG"
+    assert clean_line("5NICARDIA RETARD") == "NICARDIA RETARD"
+
+
+def test_v2_single_letter_form():
+    assert _stems(_v2(), "T Ecosprin 75mg") == [("ecosprin", "", "75mg", "tablet")]
+    assert _stems(_v2(), "C. Pan 40 mg")[0][3] == "capsule"
+
+
+def test_v2_digit_lookalikes_in_strengths():
+    assert clean_line("KERENDIA TAB 2OMG") == "KERENDIA TAB 20MG"
+    assert clean_line("RECLIDE BOMG") == "RECLIDE 80MG"
+    assert clean_line("ISTAMET S0/500") == "ISTAMET 50/500"
+    assert clean_line("1O") == "10"
+    # names and words are left alone
+    assert clean_line("Vitamin B12 SOS") == "Vitamin B12 SOS"
+    assert clean_line("BOLO ISMO") == "BOLO ISMO"
+    assert clean_line("Tab. Lobg") == "Tab. Lobg" and clean_line("Amo soomg") == "Amo soomg"
+
+
+def test_v2_bare_number_strength():
+    assert _stems(_v2(), "PANTOCID 40") == [("pantocid", "", "40", "")]
+    assert _stems(_v2(), "TELMA AM 40 + 5")[0][:2] == ("telma", "am")
+    assert _stems(_v2(), "Qty 90") == []
+    assert _stems(_v2(), "TIMING-75122") == [] and _stems(_v2(), "Pantocid 2507002") == []   # IDs, not strengths
+
+
+def test_v2_bracketed_composition_cut():
+    assert _stems(_v2(), "TAB FOLVITE (FOLIC ACID 5 MG)") == [("folvite", "", "", "tablet")]
+
+
+def test_v2_header_words_skipped():
+    # 'timing' is in the toy catalogue on purpose: header/column words are never medicine lines
+    assert _stems(_v2(), "Timing : 1 (tab) after food 10 mg") == []
+    assert _stems(_v2(), "Composition : Pioglitazone 15 MG") == []

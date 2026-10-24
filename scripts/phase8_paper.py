@@ -9,8 +9,8 @@ Figures (PDF for LaTeX + PNG 300 dpi): one style, grey-scale with hatching so th
 readable in black and white, Okabe-Ito-free (no colour is needed to read them).
 Tables: booktabs LaTeX (``\\usepackage{booktabs}``), one file per table.
 
-Phase 6: the pharmacist table is a placeholder marked TBD until the rating study is done; the real-
-prescription table is read from results/phase6/real_rx_metrics.csv (placeholder if it is missing).
+Phase 6 tables are read from results/phase6/ when the files exist (pharmacist ratings, single-rater while one
+rater has returned the form; real prescriptions v1 and v2), else written as placeholders marked TBD.
 
 Output: results/paper/figures/*.pdf|png, results/paper/tables/*.tex, results/paper/README.md
 Run:    python scripts/phase8_paper.py
@@ -400,14 +400,38 @@ def data_and_placeholders(c: dict) -> None:
     write_table("tab_data", pd.DataFrame(rows, columns=["Item", "Count"]), "Data used in this study.", "tab:data", "lr",
                 "A-Z catalogue as of about 2022. ISMP lists are used for internal research only and not redistributed.")
     tbd = "TBD"
-    write_table("tab_pharmacist", pd.DataFrame([
-        {"Measure": "Pairs rated / raters", "Value": tbd},
-        {"Measure": "Fleiss' kappa (all raters)", "Value": tbd},
-        {"Measure": "Model precision vs majority vote", "Value": tbd},
-        {"Measure": "Model recall vs majority vote", "Value": tbd},
-        {"Measure": "Model F1 vs majority vote", "Value": tbd}]),
-        "PLACEHOLDER - Pharmacist validation (Phase 6, 200 stratified pairs). To be filled after the rating "
-        "study.", "tab:pharm", "lr")
+    pharm = paths.RESULTS / "phase6" / "pharmacist_rating_metrics.csv"
+    if not pharm.exists():
+        write_table("tab_pharmacist", pd.DataFrame([
+            {"Measure": "Pairs rated / raters", "Value": tbd},
+            {"Measure": "Fleiss' kappa (all raters)", "Value": tbd},
+            {"Measure": "Model precision vs majority vote", "Value": tbd},
+            {"Measure": "Model recall vs majority vote", "Value": tbd},
+            {"Measure": "Model F1 vs majority vote", "Value": tbd}]),
+            "PLACEHOLDER - Pharmacist validation (Phase 6, 200 stratified pairs). To be filled after the rating "
+            "study.", "tab:pharm", "lr")
+    else:
+        pm = pd.read_csv(pharm).set_index("measure")
+        n_r = int(pm.loc["raters", "value"])
+
+        def pc(m):
+            v = pm.loc[m]
+            return f"{v.value:.3f} [{v.ci_low:.3f}, {v.ci_high:.3f}]" if pd.notna(v.get("ci_low")) else f"{v.value:.3f}"
+        ref = "the single rater" if n_r == 1 else "the majority vote"
+        prow = [("Pairs rated / raters", f"{int(pm.loc['pairs with a reference label', 'value'])} / {n_r}"),
+                ("Share rated confusable", f"{pm.loc['share rated confusable', 'value']:.3f}"),
+                ("Fleiss' kappa", "not computable (one rater)" if n_r == 1 else f"{pm.loc[chr(70) + 'leiss' + chr(39) + ' kappa', 'value']:.3f}"),
+                ("Audit model ROC-AUC", pc("audit model (LightGBM): ROC-AUC")),
+                ("Runner-up (FDA-style) ROC-AUC", pc("runner-up (FDA-style average): ROC-AUC"))]
+        for t, tl in (("audit threshold 0.342", "0.342"), ("app alert threshold 0.9", "0.9")):
+            for m_ in ("precision", "recall", "F1"):
+                prow.append((f"Audit model at {tl}: {m_} vs {ref}", pc(f"audit model at {t}: {m_}")))
+        write_table("tab_pharmacist", pd.DataFrame(prow, columns=["Measure", "Value (95% CI)"]),
+                    ("Pharmacist validation, SINGLE RATER (one licensed pharmacist, 200 stratified pairs). "
+                     if n_r == 1 else f"Pharmacist validation ({n_r} raters, 200 stratified pairs). ")
+                    + "Pre-set thresholds; none tuned on the ratings.", "tab:pharm", "lr",
+                    "Pairs sampled by score stratum, not in proportion to the market: precision and recall describe "
+                    "this sample. CIs: bootstrap over pairs.")
     real = paths.RESULTS / "phase6" / "real_rx_metrics.csv"
     if not real.exists():
         write_table("tab_real_rx", pd.DataFrame([
@@ -419,10 +443,12 @@ def data_and_placeholders(c: dict) -> None:
             "tab:realrx", "lrr")
         return
     r = pd.read_csv(real).set_index(["engine", "metric"])
+    v2f = paths.RESULTS / "phase6" / "real_rx_v2_optimistic_metrics.csv"
+    r2 = pd.read_csv(v2f).set_index(["engine", "metric"]) if v2f.exists() else None
     syn = pd.read_csv(paths.RESULTS / "phase5_ocr_comparison.csv").set_index(["engine", "difficulty"])
 
-    def cell(eng, metric):
-        v = r.loc[(eng, metric)]
+    def cell(eng, metric, src=r):
+        v = src.loc[(eng, metric)]
         return f"{v.value:.3f} [{v.ci_low:.3f}, {v.ci_high:.3f}]" if pd.notna(v.ci_low) else f"{v.value:.3f}"
     rows = []
     for eng, name in (("paddleocr", "PaddleOCR"), ("tesseract", "Tesseract")):
@@ -430,11 +456,16 @@ def data_and_placeholders(c: dict) -> None:
                                     ("brand match, stem", "brand match (stem)", "brand_acc"),
                                     ("brand match, stem + variant", "brand match (stem + variant)", "unit_acc"),
                                     ("false matches per page", "false matches per page", "extra_matches_per_page")):
-            rows.append({"Measure": f"{name}: {label}", "Real (95% CI)": cell(eng, metric),
-                         "Synthetic": f"{syn.loc[(eng, 'all'), scol]:.3f}"})
+            row = {"Measure": f"{name}: {label}", "Real, v1 main (95% CI)": cell(eng, metric)}
+            if r2 is not None:
+                row["Real, v2 after error analysis (optimistic)"] = cell(eng, metric, r2)
+            row["Synthetic"] = f"{syn.loc[(eng, 'all'), scol]:.3f}"
+            rows.append(row)
     write_table("tab_real_rx", pd.DataFrame(rows),
                 "Real printed prescriptions (n = 39, Phase 6) vs. the synthetic OCR benchmark (n = 100). Reported "
-                "separately; never pooled.", "tab:realrx", "lrr",
+                "separately; never pooled. v1 (pre-declared medicine-line rules) is the main result; v2 rules were "
+                "written after the error analysis of the same 39 prescriptions, so v2 is optimistic.", "tab:realrx",
+                "lrrr" if r2 is not None else "lrr",
                 "Real: 95% bootstrap CIs over prescriptions; brand match over medicine lines whose brand is in the "
                 "catalogue. Character accuracy: real on brand names, synthetic on whole medicine lines. Labels "
                 "AI-drafted; low-confidence rows verified by one team member; 30-row random spot-check 30/30 correct.")
@@ -447,8 +478,9 @@ def readme() -> None:
             "Generated by `scripts/phase8_paper.py` from the result files (no model re-run). Figures are grey-scale "
             "with hatching (readable in black and white), PDF for LaTeX and PNG at 300 dpi. Tables are booktabs "
             "LaTeX (`\\usepackage{booktabs}`); include them with `\\input{tables/<name>.tex}`.", "",
-            "Placeholder (Phase 6, pharmacist study pending): `tab_pharmacist.tex` (cells marked TBD). `tab_real_rx.tex` "
-            "is filled from `results/phase6/real_rx_metrics.csv` when it exists.",
+            "Phase 6 tables are filled from `results/phase6/` when the files exist (`tab_pharmacist.tex`: "
+            "`pharmacist_rating_metrics.csv`, single-rater while only one rater has returned the form; "
+            "`tab_real_rx.tex`: `real_rx_metrics.csv` (v1, main) and `real_rx_v2_optimistic_metrics.csv`).",
             "", "Text material: `methods_notes.md`, `results_summary.md`, `limitations_future_work.md`.", "",
             "## Figures", ""] + [f"- `figures/{f}.pdf`" for f in figs] + ["", "## Tables", ""] + \
            [f"- `tables/{t}.tex`" for t in tabs] + [""]

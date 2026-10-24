@@ -144,3 +144,16 @@ def test_medzol_same_drug_wording_and_extension_notes_on_catalogue():
            "serious harm." in mid.message("Medzol", med.composition)
     pan_d = check_typed(["Pan D"], m, idx, extensions=True).medicines[0]
     assert pan_d.notes and not pan_d.warnings and not pan_d.flagged
+
+
+def test_names_not_in_the_2022_data_are_reported_as_such():
+    at = _app("prescription")
+    at.text_area(key="rx_text").input("Dollo 650\nQzxwv Forte 10mg").run()
+    next(b for b in at.button if b.label == "Check names").click().run()
+    assert not at.exception, at.exception
+    text = _all_text(at)
+    # near spelling: shown as not found, with the closest name as a possibly different medicine
+    assert "Dollo" in text and "was not found in our data, which is from 2022" in text
+    assert "which may be a different medicine" in text
+    # no catalogue brand at all: listed, never silently dropped
+    assert "were not found in our data, which is from 2022" in text and "Qzxwv Forte 10mg" in text

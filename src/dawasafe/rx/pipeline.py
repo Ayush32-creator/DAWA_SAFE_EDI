@@ -45,7 +45,7 @@ class MedicineReport:
         if self.variant_status != NOT_FOUND:
             return ""
         near = "; ".join(f"{c['display']} ({c['composition'] or 'composition not listed'})" for c in self.closest)
-        return f"{self.written} not found exactly in our data" + (f"; closest: {near}." if near else ".")
+        return f"{self.written} was not found in our data, which is from 2022" + (f"; closest: {near}." if near else ".")
 
     @property
     def warnings(self) -> list[Partner]:
