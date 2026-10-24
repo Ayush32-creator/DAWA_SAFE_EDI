@@ -37,7 +37,7 @@ Metrics
 Synthetic results only; real prescriptions are reported separately (Phase 6).
 
 Output: results/phase5_rx_metrics.csv, results/phase5_rx_metrics.md, results/phase5_rx_per_page.csv
-Run:    python scripts/phase5_rx_eval.py [--out results/phase5_v2]
+Run:    python scripts/phase5_rx_eval.py [--out results/phase5_v2] [--compositions]
 """
 from __future__ import annotations
 
@@ -55,6 +55,7 @@ from dawasafe.utils import paths
 SYN = paths.DATA / "prescriptions" / "synthetic"
 OCR_DIR = paths.DATA / "prescriptions" / "ocr"
 ENGINES = ["tesseract", "easyocr", "paddleocr"]
+COMPOSITIONS = False     # --compositions: the app's composition-line rule (2026-10-25), not reported
 PERFECT = "perfect text (no OCR)"
 OUTCOMES = ("correct", "uncertain", "wrong")
 
@@ -91,10 +92,11 @@ def expected_partner(index, printed: dict, pair_id: str, partner_name: str) -> t
 def evaluate_page(label: dict, segments: list[dict], matcher: BrandMatcher, index) -> dict:
     """All per-page counts for one text source."""
     meds = label["medicines"]
-    reps = {"before": check_prescription(segments, matcher, index, use_known=True, policy="all"),
-            "after": check_prescription(segments, matcher, index, use_known=True, policy="tiered"),
-            "model_before": check_prescription(segments, matcher, index, use_known=False, policy="all"),
-            "model_after": check_prescription(segments, matcher, index, use_known=False, policy="tiered")}
+    kw = {"compositions": COMPOSITIONS}
+    reps = {"before": check_prescription(segments, matcher, index, use_known=True, policy="all", **kw),
+            "after": check_prescription(segments, matcher, index, use_known=True, policy="tiered", **kw),
+            "model_before": check_prescription(segments, matcher, index, use_known=False, policy="all", **kw),
+            "model_after": check_prescription(segments, matcher, index, use_known=False, policy="tiered", **kw)}
     rep = reps["after"]
     stems = {r.medicine.stem for r in rep.medicines}
     units = {(r.medicine.stem, r.medicine.variant) for r in rep.medicines}
@@ -194,7 +196,7 @@ def main(out=None) -> None:
     out = out or paths.RESULTS
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
     index = load_alert_index(paths.PROCESSED)
-    matcher = BrandMatcher(stems, index.unit_suffixes())
+    matcher = BrandMatcher(stems, index.unit_suffixes(), index.stem_ingredients() if COMPOSITIONS else None)
     ids = sorted(pd.read_csv(SYN / "manifest.csv").rx_id)
     bench = set((OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split())
     rows = []
@@ -257,4 +259,9 @@ if __name__ == "__main__":
     from pathlib import Path
     # --out DIR: write the result files there instead of results/ (used for the version 2 line-rule re-run,
     # results/phase5_v2/; results/phase5_* stay the reported version 1 results)
+    # --compositions: also attach printed composition lines to the medicine above (the app's rule,
+    # 2026-10-25), only to confirm on the synthetic pages that it makes nothing worse; use with --out
+    COMPOSITIONS = "--compositions" in sys.argv
+    if COMPOSITIONS and "--out" not in sys.argv:
+        sys.exit("--compositions needs --out (results/phase5_* and results/phase5_v2/ stay as reported)")
     main(Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None)

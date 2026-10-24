@@ -17,7 +17,7 @@ Metrics, per engine and difficulty (clean / medium / hard):
 Input:  data/prescriptions/ocr/<engine>/rx_XXXX.json, data/prescriptions/synthetic/rx_XXXX.json
 Output: results/phase5_ocr_comparison.csv, results/phase5_ocr_comparison.md
 
-Run:  python scripts/phase5_ocr_eval.py [--out results/phase5_v2]
+Run:  python scripts/phase5_ocr_eval.py [--out results/phase5_v2] [--compositions]
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ from dawasafe.utils import paths
 SYN = paths.DATA / "prescriptions" / "synthetic"
 OCR_DIR = paths.DATA / "prescriptions" / "ocr"
 ENGINES = ["tesseract", "easyocr", "paddleocr"]
+COMPOSITIONS = False     # --compositions: the app's composition-line rule (2026-10-25), not reported
 
 
 def char_accuracy(truth: str, segments: list[str]) -> float:
@@ -54,7 +55,7 @@ def char_accuracy(truth: str, segments: list[str]) -> float:
 def evaluate_page(label: dict, segments: list[dict], matcher: BrandMatcher, index=None) -> dict:
     meds = label["medicines"]
     texts = [s["text"] for s in segments]
-    found = matcher.match_segments(segments)
+    found = matcher.match_segments(segments, compositions=COMPOSITIONS)
     if index is not None:                    # printed suffix -> catalogue unit, as in the checker
         for m in found:
             m.variant, _ = index.resolve_variant(m.stem, m.variant)
@@ -72,7 +73,7 @@ def main(out=None) -> None:
     ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
     index = load_alert_index(paths.PROCESSED)
-    matcher = BrandMatcher(stems, index.unit_suffixes())
+    matcher = BrandMatcher(stems, index.unit_suffixes(), index.stem_ingredients() if COMPOSITIONS else None)
     rows = []
     for rid in ids:
         label = json.loads((SYN / f"{rid}.json").read_text(encoding="utf-8"))
@@ -129,4 +130,9 @@ if __name__ == "__main__":
     from pathlib import Path
     # --out DIR: write the result files there instead of results/ (used for the version 2 line-rule re-run,
     # results/phase5_v2/; results/phase5_* stay the reported version 1 results)
+    # --compositions: also attach printed composition lines to the medicine above (the app's rule,
+    # 2026-10-25), only to confirm on the synthetic pages that it makes nothing worse; use with --out
+    COMPOSITIONS = "--compositions" in sys.argv
+    if COMPOSITIONS and "--out" not in sys.argv:
+        sys.exit("--compositions needs --out (results/phase5_* and results/phase5_v2/ stay as reported)")
     main(Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None)

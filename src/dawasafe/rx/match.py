@@ -29,19 +29,26 @@ general patterns only, see ``clean_line`` and ``BrandMatcher.candidate``):
 Version 1 (the pre-declared rules) is the main real-prescription result; version 2 on the same 39
 prescriptions is reported only as "after error analysis (optimistic)".
 
+Composition lines (app improvement, 2026-10-25; ``match_segments(compositions=True)``, used by the app,
+off in the Phase 5/6 evaluation scripts so the reported results are unchanged): lines that list the
+ingredients of the medicine above ("ALPHA LIPOIC ACID 200 MG + CHROMIUM ...", "CINNARIZINE (75 MG)",
+possibly wrapped over several lines) are attached to that medicine instead of being matched as brands;
+see ``BrandMatcher.composition_lines`` and dawasafe.rx.printed_composition.
+
 Returns one MatchedMedicine per accepted line. Matching only identifies what is
 printed; LASA alerts are added in dawasafe.rx.alerts.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 from rapidfuzz import fuzz, process
 
 from dawasafe.data.brand_parser import parse_name
+from dawasafe.rx.printed_composition import IngredientVocab, comparison_key, split_chunks
 
 MATCH_MIN = 85
 FORM_WORDS = {"tab": "tablet", "tabs": "tablet", "tablet": "tablet", "cap": "capsule", "caps": "capsule",
@@ -57,6 +64,8 @@ SKIP = {"patient", "signature", "medicine", "dose", "duration", "item", "qty", "
         "morning", "night", "investigations", "continue", "name", "sno", "sr", "no", "drug", "medicines",
         "medication", "days", "months", "weeks"}
 _STRENGTH = re.compile(r"\d+(\.\d+)?\s*(mg|mcg|g|ml|iu|%|units?)\b", re.I)
+_LIST_START = re.compile(r"^\s*[(\[]?\d{1,2}\s*[.)\]]")
+COMPOSITION_GAP = 2        # a composition line may follow its medicine line after at most 2 other segments
 _LEAD_NUM = re.compile(r"^\s*\(?\d{1,2}[.)]?\s+")
 _LEAD_GLUED = re.compile(r"^\s*(?:[(\[]?\d{1,2}\s*[.)\]]|[)\]]|\d{1,2}(?=[A-Z][A-Za-z]{2}))\s*")
 _JOINED_FORM = re.compile(r"^([A-Za-z]{1,7})[.,:](?=[A-Za-z])")
@@ -97,6 +106,21 @@ def name_part(text: str) -> str:
     return text[:m.start()].strip() if m else text.strip()
 
 
+def printed_name(text: str) -> str:
+    """The brand as printed, without list number, form words, strength or dosing:
+    'TAB. SPETAM PLUS 1-0-1' -> 'Spetam PLUS'; 'Tolagen 4mg' -> 'Tolagen'."""
+    toks = _LEAD_NUM.sub("", clean_line(text)).split()
+    if len(toks) > 1 and (_form_word(toks[0]) or re.sub(r"[^a-z]", "", toks[0].lower()) in SHORT_FORMS):
+        toks = toks[1:]
+    s = re.sub(r"\s*\(.*$", "", name_part(" ".join(toks)))
+    s = _STRENGTH.sub(" ", s)
+    s = " ".join(w for w in s.split() if re.sub(r"[^a-z]", "", w.lower()) not in FORM_WORDS)
+    s = re.sub(r"[\s\-]+\d+(\.\d+)?(\s*[/+]\s*\d+(\.\d+)?)*\.?$", "", s).strip(" .,-")
+    if s.isupper():                    # 'SPETAM PLUS' -> 'Spetam PLUS' (short words are suffixes: DS, MR, D)
+        s = " ".join(w.title() if i == 0 or len(w) > 4 else w for i, w in enumerate(s.split()))
+    return s
+
+
 @dataclass
 class MatchedMedicine:
     """A medicine line read from the prescription and its catalogue match."""
@@ -108,6 +132,9 @@ class MatchedMedicine:
     form: str
     score: float               # 100 = exact stem match
     box: list | None = None
+    composition_text: str = ""          # ingredients printed under the brand line (``compositions=True``)
+    printed_ingredients: list = field(default_factory=list)   # recognised catalogue ingredient names in it
+    printed_unknown: list = field(default_factory=list)       # parts of it not recognised as ingredients
 
 
 def _form_word(tok: str) -> str:
@@ -123,11 +150,16 @@ def _form_word(tok: str) -> str:
 class BrandMatcher:
     """Stem index over the catalogue (stems.parquet order)."""
 
-    def __init__(self, stems: list[str], unit_variants: dict[str, set[str]] | None = None):
+    def __init__(self, stems: list[str], unit_variants: dict[str, set[str]] | None = None,
+                 ingredients: dict[str, set[str]] | None = None):
         """``unit_variants``: stem -> first suffix words of its catalogue units ({'pan': {'d', 'l', ...}}),
-        used to split "PanD" into Pan + D; without it, only exact and fuzzy stem matching are used."""
+        used to split "PanD" into Pan + D; without it, only exact and fuzzy stem matching are used.
+        ``ingredients``: stem -> ingredient names of its units (``AlertIndex.stem_ingredients``), used to
+        recognise composition lines; without it, ``compositions=True`` finds none."""
         self.stems = list(map(str, stems))
         self.unit_variants = unit_variants or {}
+        self.ingredients = ingredients or {}
+        self.vocab = IngredientVocab(set().union(*self.ingredients.values()) if self.ingredients else ())
         self.index = {s: i for i, s in enumerate(self.stems)}
         self.by_first = pd.Series(np.arange(len(self.stems))).groupby([s[:1] for s in self.stems]).apply(list).to_dict()
 
@@ -173,22 +205,111 @@ class BrandMatcher:
         best = process.extractOne(stem, [self.stems[i] for i in pool], scorer=fuzz.ratio, score_cutoff=MATCH_MIN)
         return (best[0], float(best[1])) if best else ("", 0.0)
 
-    def match_segments(self, segments: list[dict]) -> list[MatchedMedicine]:
-        """``segments``: [{'text': ..., 'box': ...}] from an OCR engine."""
-        out = []
-        for seg in segments:
-            c = self.candidate(seg["text"])
-            if c is None:
+    def _starts_medicine(self, text: str) -> bool:
+        """A list number or a dosage-form word at the start: a medicine line, never a composition line."""
+        if _LIST_START.match(text):
+            return True
+        toks = clean_line(text).split()
+        if not toks:
+            return False
+        first = re.sub(r"[^a-z]", "", toks[0].lower())
+        return bool((first in SHORT_FORMS and len(toks) > 1 and toks[0].rstrip(".").isalpha())
+                    or _form_word(toks[0]))
+
+    def composition_lines(self, segments: list[dict], stems: dict[int, str] | None = None) -> dict[int, int]:
+        """{index of a composition line: index of the medicine line above it}.
+
+        ``stems``: segment index -> matched catalogue stem (for the single-ingredient rule below);
+        computed here if not given.
+        A segment is a composition line of the medicine line above it (at most ``COMPOSITION_GAP``
+        segments earlier) when it does not start with a list number or a form word, and
+        - every part (split at '+', ',', '&') is a known ingredient, and it has two or more parts, a '+'
+          or brackets ("CINNARIZINE (75 MG)"), or its one ingredient is in the brand's catalogue
+          compositions (otherwise a single unbracketed ingredient stays a generic-name medicine line); or
+        - it has two or more parts and a '+', with one unknown part, first or last (a name cut by a
+          line wrap: "... + CHROMIUM" / "PICOLINATE 200 MCG + ..."); or
+        - it continues the composition line just above: it starts with '+' or ',', the line above ends
+          with one, one of its parts is a known ingredient, or it holds only a dose ("(75 MG)").
+        """
+        if not self.ingredients:
+            return {}
+        if stems is None:
+            stems = {i: m.stem for i, m in enumerate(map(self._match_one, segments)) if m is not None}
+        out: dict[int, int] = {}
+        owner, gap, prev_comp, prev_text = None, 0, False, ""
+        for i, seg in enumerate(segments):
+            t = str(seg.get("text", "")).strip()
+            if not t:
                 continue
-            rest, form = c
-            rest = re.sub(r"\s*\(.*$", "", rest) if re.match(r"\s*[A-Za-z]", rest) else rest   # bracketed composition
-            p = parse_name(name_part(rest))
-            if p["stem"] not in self.index and not p["variant"] and (sp := self.split_suffix(p["stem"])):
-                p["stem"], p["variant"] = sp
-            stem, score = self.match_stem(p["stem"])
-            if not stem:
+            is_comp = False
+            if owner is not None and gap <= COMPOSITION_GAP and not self._starts_medicine(t):
+                chunks = split_chunks(t)
+                known = [bool(self.vocab.lookup(c)) for c in chunks]
+                if prev_comp:
+                    is_comp = (t[:1] in "+,&" or prev_text[-1:] in "+,&" or any(known)
+                               or (not chunks and bool(re.search(r"\d", t))))
+                elif chunks and all(known):
+                    own = {comparison_key(x) for x in self.ingredients.get(stems.get(owner, ""), ())}
+                    is_comp = (len(chunks) > 1 or "+" in t or "(" in t
+                               or comparison_key(self.vocab.lookup(chunks[0])) in own)
+                else:
+                    is_comp = (len(chunks) > 1 and "+" in t and known.count(False) == 1
+                               and (not known[0] or not known[-1]))
+            if is_comp:
+                out[i], gap, prev_comp, prev_text = owner, 0, True, t
                 continue
-            out.append(MatchedMedicine(text=seg["text"], query_stem=p["stem"], stem=stem, variant=p["variant"],
-                                       strength=p["strength"], form=form or p["form"], score=score,
-                                       box=seg.get("box")))
+            prev_comp = False
+            if self.candidate(t) is not None:
+                owner, gap = i, 0
+            else:
+                gap += 1
         return out
+
+    def join_composition(self, lines: list[str]) -> str:
+        """Join wrapped composition lines: with ' + ' where both sides are whole ingredients, else a space
+        (a name cut by the wrap: 'CHROMIUM' + 'PICOLINATE 200 MCG' -> 'CHROMIUM PICOLINATE 200 MCG')."""
+        out = ""
+        for line in map(str.strip, lines):
+            if not out or out[-1:] in "+,&" or line[:1] in "+,&":
+                out = f"{out} {line}".strip()
+                continue
+            a, b = split_chunks(out), split_chunks(line)
+            whole = not b or bool(a and self.vocab.lookup(a[-1]) and self.vocab.lookup(b[0]))
+            out = f"{out} + {line}" if whole else f"{out} {line}"
+        return out
+
+    def _match_one(self, seg: dict) -> MatchedMedicine | None:
+        c = self.candidate(seg["text"])
+        if c is None:
+            return None
+        rest, form = c
+        rest = re.sub(r"\s*\(.*$", "", rest) if re.match(r"\s*[A-Za-z]", rest) else rest   # bracketed composition
+        p = parse_name(name_part(rest))
+        if p["stem"] not in self.index and not p["variant"] and (sp := self.split_suffix(p["stem"])):
+            p["stem"], p["variant"] = sp
+        stem, score = self.match_stem(p["stem"])
+        if not stem:
+            return None
+        return MatchedMedicine(text=seg["text"], query_stem=p["stem"], stem=stem, variant=p["variant"],
+                               strength=p["strength"], form=form or p["form"], score=score, box=seg.get("box"))
+
+    def match_segments(self, segments: list[dict], compositions: bool = False) -> list[MatchedMedicine]:
+        """``segments``: [{'text': ..., 'box': ...}] from an OCR engine.
+
+        ``compositions=True`` (the app): composition lines are not matched as brands; their text is
+        attached to the medicine line above (``composition_text``, ``printed_ingredients``). Off by
+        default, so the Phase 5/6 evaluation scripts run the rules they report.
+        """
+        matched = {i: m for i, m in enumerate(map(self._match_one, segments)) if m is not None}
+        if not compositions:
+            return list(matched.values())
+        comp = self.composition_lines(segments, {i: m.stem for i, m in matched.items()})
+        lines: dict[int, list[str]] = {}
+        for i, owner in comp.items():
+            lines.setdefault(owner, []).append(segments[i]["text"])
+        for owner, ls in lines.items():
+            if owner in matched:
+                m = matched[owner]
+                m.composition_text = self.join_composition(ls)
+                m.printed_ingredients, m.printed_unknown = self.vocab.read(m.composition_text)
+        return [m for i, m in matched.items() if i not in comp]

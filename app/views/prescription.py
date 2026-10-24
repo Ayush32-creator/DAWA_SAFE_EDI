@@ -9,7 +9,6 @@ user which one to take.
 """
 from __future__ import annotations
 
-import re
 import tempfile
 from pathlib import Path
 
@@ -19,7 +18,7 @@ import loaders
 import ui
 from dawasafe.models.explain import contributions_and_reasons
 from dawasafe.models.pairdata import unit_features
-from dawasafe.rx.alerts import EXTENSION, KNOWN, POSSIBLE
+from dawasafe.rx.alerts import EXTENSION, KNOWN, POSSIBLE, use_phrase
 from dawasafe.rx.match import name_part
 from dawasafe.rx.ocr import ENGINES, available_engines
 from dawasafe.risk.danger import danger_levels
@@ -73,20 +72,16 @@ def partner_reasons(stem: str, variant: str, display: str, partners) -> list[lis
 
 
 def unread_lines(segments: list[dict]) -> list[str]:
-    """Lines that look like medicines but match no catalogue brand (shown so nothing is silently dropped)."""
+    """Lines that look like medicines but match no catalogue brand (shown so nothing is silently dropped).
+    Composition lines printed under a brand are not medicines and are not listed."""
     m, out = loaders.matcher(), []
     found = {f.text for f in m.match_segments(segments)}
-    for s in segments:
+    comp = m.composition_lines(segments)
+    for i, s in enumerate(segments):
         c = m.candidate(s["text"])
-        if c and s["text"] not in found and name_part(c[0]):
+        if c and i not in comp and s["text"] not in found and name_part(c[0]):
             out.append(s["text"])
     return out
-
-
-def use_phrase(use: str) -> str:
-    """'Treatment of Hypertension (high blood pressure)' -> 'hypertension (high blood pressure)'."""
-    u = re.sub(r"^(treatment|prevention|treatment and prevention) of\s+", "", str(use or "").strip(), flags=re.I)
-    return u[:1].lower() + u[1:] if u[:2] and not u[:2].isupper() else u
 
 
 def compare_line(a: str, a_use: str, b: str, b_use: str) -> str:
@@ -182,30 +177,45 @@ def same_name_card(med) -> str:
             f'pharmacist.</div>' + (f'<ul class="why">{rows}{more}</ul>' if rows else "") + "</div>")
 
 
-def medicine_card(r, why_all) -> str:
+def n_warnings(r) -> int:
+    """Warnings counted for one medicine: partner and same-name warnings, or the look-alike warning of a
+    medicine that is not in our data (its closest name's own alerts are not shown)."""
+    if not r.found:
+        return int(bool(r.lookalikes))
+    return len(r.warnings) + int(r.same_name_warning)
+
+
+def not_found_card(r) -> str:
+    """A medicine that is not a catalogue product: one message, no details of the similar name as if it were
+    this medicine (no Contains/Class/Used for, no alerts of the similar name)."""
     m = r.medicine
-    n = len(r.warnings) + int(r.same_name_warning)
+    strength = f" {m.strength}" if m.strength else ""
+    name = f"{r.printed or r.written}{strength}"
+    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(name)}</span><span class="ds-tags">'
+             '<span class="ds-tag warn">Not found in our data (2022)</span></span></div>',
+             f'<div class="ds-note">Not found in our data (2022). Newer brands are missing, so we cannot show what '
+             f'{esc(r.printed or r.written)} contains.' + ("" if r.lookalikes else
+             " Please check the exact name on the strip with your pharmacist.") + "</div>"]
+    if r.lookalikes:
+        parts.append('<div class="ds-partner possible"><div class="phead"><span class="ds-tag warn">Look-alike name'
+                     f'</span></div><div class="msg">{esc(r.lookalike_message)}</div></div>')
+    return "".join(parts) + "</div>"
+
+
+def medicine_card(r, why_all) -> str:
+    if not r.found:
+        return not_found_card(r)
+    m = r.medicine
+    n = n_warnings(r)
     status = (f'<span class="ds-tag alert">{n} warning{"s" if n > 1 else ""}</span>' if n else
               '<span class="ds-tag neutral">Check the suffix</span>' if r.notes else
               '<span class="ds-tag ok">No mix-up found</span>')
     strength = f" {m.strength}" if m.strength else ""
-    read, name = "", f"{r.display}{strength}"
-    if m.score < 100:
-        # not an exact catalogue name: say so first, and never present the closest brand as the medicine
-        cand = loaders.matcher().candidate(m.text)
-        printed = name_part(cand[0]) if cand else m.text
-        name = printed
-        status = '<span class="ds-tag warn">Not found in our data</span>' + status
-        read = (f'<div class="ds-note">“{esc(printed)}” was not found in our data, which is from 2022, so newer '
-                f'brands are missing. The closest name in our data is <b>{esc(r.display)}</b>, which may be a different '
-                f'medicine. Check the exact name on the strip with your pharmacist. The details below are for '
-                f'{esc(r.display)} only, in case that is the medicine you have.</div>')
-    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(name)}</span>'
+    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(r.display + strength)}</span>'
              f'<span class="ds-tags">{status}</span></div>',
-             read, facts(r.composition, r.therapeutic_class, r.use)]
-    if r.not_found_note:
-        parts.append(f'<div class="ds-note">{esc(r.not_found_note)} Please check the exact name on the strip with '
-                     "your pharmacist.</div>")
+             facts(r.composition, r.therapeutic_class, r.use)]
+    if r.composition_note:
+        parts.append(f'<div class="ds-note">{esc(r.composition_note)}</div>')
     if r.same_name_warning:
         parts.append(same_name_card(r))
     for p, why in zip(r.warnings, why_all):
@@ -260,7 +270,8 @@ with st.container(key="panel_input"):
                     st.session_state["rx_segments"], st.session_state["rx_engine_used"] = segments, used
             segments = st.session_state.get("rx_segments", []) if up is not None else []
             if segments:
-                report = check_prescription(segments, loaders.matcher(), loaders.alert_index(), extensions=True)
+                report = check_prescription(segments, loaders.matcher(), loaders.alert_index(), extensions=True,
+                                            compositions=True)
     else:
         text = st.text_area("One medicine per line", height=170, key="rx_text",
                             placeholder="e.g.\nOlvance 20mg\nTab. Pan D\nTelma H")
@@ -274,7 +285,7 @@ with st.container(key="panel_input"):
 
 if report is not None:
     meds = report.medicines
-    flagged = len(report.flagged)
+    flagged = sum(n_warnings(r) > 0 for r in meds)
     ui.section("Results", f"{len(meds)} medicine{'s' if len(meds) != 1 else ''} found, {flagged} with a warning",
                "Each warning is a possible mix-up, not an error. Confirm with your doctor or pharmacist.", "shield")
     if segments:
@@ -287,7 +298,7 @@ if report is not None:
     if not meds and not typed_missed:
         st.info("No medicine names were recognised. Try typing the names, one per line.")
     for r in meds:
-        why = partner_reasons(r.medicine.stem, r.medicine.variant, r.display, r.warnings)
+        why = partner_reasons(r.medicine.stem, r.medicine.variant, r.display, r.warnings) if r.found else []
         html_block(medicine_card(r, why))
     st.write("")
     with st.container(horizontal=True, horizontal_alignment="center", gap="small"):

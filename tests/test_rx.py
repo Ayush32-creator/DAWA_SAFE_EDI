@@ -370,3 +370,95 @@ def test_v2_header_words_skipped():
     # 'timing' is in the toy catalogue on purpose: header/column words are never medicine lines
     assert _stems(_v2(), "Timing : 1 (tab) after food 10 mg") == []
     assert _stems(_v2(), "Composition : Pioglitazone 15 MG") == []
+
+
+# ---------------------------------------------------------------- app improvements 2026-10-25
+# (not-found medicines, printed composition lines, composition check; off in the Phase 5/6 evaluations)
+def _app_index():
+    units = pd.DataFrame([
+        ("tolvagen", "", "tolvaptan", "Treatment of Low levels of sodium in the blood"),
+        ("setam", "", "piracetam", ""),
+        ("renerve", "", "methylcobalamin", ""), ("renerve", "plus", "methylcobalamin + vitamin b6", ""),
+        ("stugeron", "", "cinnarizine", "Treatment of Motion sickness"),
+        ("pan", "", "pantoprazole", ""), ("dolo", "", "paracetamol", ""),
+        ("neurobion", "forte", "vitamin b1 + vitamin b12 + vitamin b6", ""),
+        ("alfadol", "", "alpha lipoic acid + chromium picolinate + folic acid", "")],
+        columns=["stem", "variant", "composition", "primary_use"]).assign(therapeutic_class="X", n_products=1)
+    info = units.drop_duplicates("stem").assign(display=lambda d: d.stem.str.title(), strengths="", forms="tablet")
+    cols = ["stem", "variant", "partner", "partner_variant", "partner_display", "partner_composition",
+            "partner_class", "confusability", "tier", "kind"]
+    cfg = {"model_alert_min": 0.9, "possible_tiers": ["Critical"], "max_possible_per_medicine": 2,
+           "max_extension_siblings": 3}
+    return AlertIndex(pd.DataFrame(columns=cols), info, set(), known={}, cfg=cfg, units=units)
+
+
+def _app_check(lines):
+    idx = _app_index()
+    m = BrandMatcher(sorted(set(idx.units.index.get_level_values("stem"))), idx.unit_suffixes(), idx.stem_ingredients())
+    return check_prescription([{"text": t} for t in lines], m, idx, extensions=True, compositions=True).medicines
+
+
+def test_printed_brand_name_without_form_strength_or_dosing():
+    from dawasafe.rx.match import printed_name as brand_as_printed
+    assert brand_as_printed("1) TAB. TOLAGEN 4MG 1-0-0 x 5 days") == "Tolagen"
+    assert brand_as_printed("TAB. SPETAM PLUS 1-0-1") == "Spetam PLUS"
+    assert brand_as_printed("Pantocid 40") == "Pantocid"
+
+
+def test_not_found_brand_is_a_lookalike_warning_not_the_closest_medicine():
+    r = _app_check(["TAB. TOLAGEN 4MG 1-0-0"])[0]
+    assert not r.found and r.medicine.stem == "tolvagen"
+    assert r.lookalike_message == ("A medicine with a similar name, Tolvagen (tolvaptan, used for low levels of sodium "
+                                   "in the blood), exists. Check that your strip says Tolagen; if unsure, confirm "
+                                   "with your pharmacist.")
+    assert r.composition_note == ""
+    ok = _app_check(["TAB. STUGERON"])[0]
+    assert ok.found and ok.lookalike_message == "" and ok.composition == "cinnarizine"
+
+
+def test_nested_not_found_gives_one_message_about_a_real_product():
+    # Spetam plus -> stem Setam (similar spelling) -> 'Setam PLUS' is not a catalogue product either
+    r = _app_check(["TAB. SPETAM PLUS 1-0-1"])[0]
+    assert not r.found and r.composition == "" and len(r.lookalikes) == 1
+    assert r.lookalike_message == ("A medicine with a similar name, Setam (piracetam), exists. Check that your strip "
+                                   "says Spetam PLUS; if unsure, confirm with your pharmacist.")
+    assert "Not listed" not in r.lookalike_message and "PLUS" not in r.lookalikes[0]["display"]
+
+
+def test_composition_lines_are_attached_to_the_medicine_above():
+    meds = _app_check(["1) TAB. RENERVE PLUS 1-0-0", "ALPHA LIPOIC ACID 200 MG + CHROMIUM",
+                       "PICOLINATE 200 MCG + FOLIC ACID 1.5 MG +", "METHYLCOBALAMIN 1500 MCG",
+                       "2) TAB. STUGERON 1-0-1", "CINNARIZINE (75 MG)", "3) TAB. DOLO 650"])
+    assert [m.medicine.stem for m in meds] == ["renerve", "stugeron", "dolo"]       # no ingredient as a medicine
+    ren = meds[0].medicine
+    assert ren.printed_ingredients == ["alpha lipoic acid", "chromium picolinate", "folic acid", "methylcobalamin"]
+    assert meds[1].medicine.printed_ingredients == ["cinnarizine"]
+    assert meds[2].medicine.composition_text == ""
+
+
+def test_generic_medicine_lines_are_not_taken_as_compositions():
+    # a single unbracketed ingredient that is not in the brand above stays a medicine line;
+    # a list number or form word always starts a medicine line
+    idx = _app_index()
+    m = BrandMatcher(["pan", "dolo", "paracetamol"], idx.unit_suffixes(), idx.stem_ingredients())
+    segs = [{"text": t} for t in ["Tab. Pan 40", "Paracetamol 650 mg", "2) Tab. Dolo 650", "Tab. Pan 40",
+                                  "PANTOPRAZOLE 40 MG"]]
+    assert m.composition_lines(segs) == {4: 3}
+    assert [x.stem for x in m.match_segments(segs, compositions=True)] == ["pan", "paracetamol", "dolo", "pan"]
+    # off by default: the evaluation scripts keep their reported rules
+    assert all(x.composition_text == "" for x in m.match_segments(segs))
+
+
+def test_composition_check_notes_only_a_clear_difference():
+    from dawasafe.rx.printed_composition import differs
+    ren = _app_check(["TAB. RENERVE PLUS", "ALPHA LIPOIC ACID 200 MG + METHYLCOBALAMIN 1500 MCG"])[0]
+    assert ren.composition_note == ("The composition printed on your prescription differs from our data (2022), which "
+                                    "lists methylcobalamin + vitamin b6. The product may have changed; confirm with "
+                                    "your pharmacist.")
+    # same ingredients, other spelling or order: no note
+    assert _app_check(["TAB. RENERVE PLUS", "PYRIDOXINE 3 MG + METHYLCOBALAMIN 1500 MCG"])[0].composition_note == ""
+    assert _app_check(["TAB. STUGERON", "CINNARIZINE (25 MG)"])[0].composition_note == ""
+    assert not differs(["vitamin b12", "thiamine", "pyridoxine"], [], "vitamin b1 + vitamin b12 + vitamin b6")
+    # a part we cannot read never causes a note by itself; a recognised extra ingredient does
+    assert not differs(["methylcobalamin"], ["xqzv"], "methylcobalamin + vitamin b6")
+    assert differs(["methylcobalamin", "pregabalin"], ["xqzv"], "methylcobalamin + vitamin b6")

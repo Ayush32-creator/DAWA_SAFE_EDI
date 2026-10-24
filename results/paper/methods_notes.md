@@ -150,6 +150,11 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
   - **possible confusion:** model partners with score ≥ 0.9, Critical tier only, at most 2 per medicine.
   - **same-name warning.**
   - The app adds **brand-extension** alerts as soft "Check the suffix" notes, which are full warnings only if the extension adds a high-alert drug or changes the therapeutic class. When the two units' main manufacturers differ (same stem, different company), an escalated alert is labelled "Similar name, different company" instead of "Brand extension"; the escalation rule is the same (5,661 of 13,738 escalated pairs; `results/phase8/extension_escalation_counts.csv`). These are **not** part of the Phase 5 metrics.
+  - **App improvements (2026-10-25, after testing the app on a new bilingual hospital printout; not part of any reported metric).** The Phase 5 and Phase 6 results (synthetic; real v1 main, v2 optimistic) are unchanged.
+    - A medicine that is not a catalogue product (a near spelling, or a suffix the brand does not have) shows "Not found in our data (2022)". The similar catalogue product appears only as a look-alike warning, never with its composition, class, use or alerts as if it were the prescribed medicine.
+    - Ingredient lines printed under a brand (also when they wrap over several lines) are attached to that medicine instead of being matched as brands. Ingredients are recognised against the catalogue's ingredient names.
+    - When a printed composition clearly differs from the catalogue's, a neutral note says so and says the product may have changed.
+    - These rules are on only in the app. A synthetic re-run with the composition rule switched on gave output identical to version 2 (`results/phase5_v2_compositions/README.md`).
 - **Context disambiguation** (fixed heuristic log-odds, not learned):
   - prior +1.0 for the printed name;
   - ±2.0 if the printed strength exists for only one brand;

@@ -52,9 +52,9 @@ c, d = st.columns(2, gap="small")
 c.markdown(card("alert", "Limitations", """<ul>
 <li>The model ranks true Indian partners only moderately well; scores are a screening aid, not a verdict.</li>
 <li>Indian-pronunciation features did not improve ranking in our tests (a negative result).</li>
-<li>The catalogue is from about 2022; new, renamed or withdrawn brands may be missing.</li>
+<li>The catalogue is from about 2022; new, renamed or withdrawn brands may be missing, and the composition of some brands has changed since.</li>
 <li>Ground-truth sources are old (2010 to 2024), and some document handwriting rather than speech.</li>
-<li>Prescription photos: printed text only, tested mainly on synthetic prescriptions; handwriting is not read.</li>
+<li>Prescription photos: printed text only, tested mainly on synthetic prescriptions; handwriting is not read. On bilingual prescriptions only the English medicine lines are read.</li>
 <li>Packaging look-alikes (similar strips or boxes) are not covered.</li>
 <li>Indian-accent rules cover common sound merges, not regional accents.</li>
 <li>Context clues (strength, form, other medicines) use fixed, hand-set weights.</li>

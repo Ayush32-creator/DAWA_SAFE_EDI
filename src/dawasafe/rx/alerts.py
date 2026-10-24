@@ -213,6 +213,12 @@ def different_company(own: dict, sib: dict) -> bool:
     return bool(mo and ms and mo != ms)
 
 
+def use_phrase(use: str) -> str:
+    """'Treatment of Hypertension (high blood pressure)' -> 'hypertension (high blood pressure)'."""
+    u = re.sub(r"^(treatment|prevention|treatment and prevention) of\s+", "", str(use or "").strip(), flags=re.I)
+    return u[:1].lower() + u[1:] if u[:2] and not u[:2].isupper() else u
+
+
 def _nice(c: str) -> str:
     """'NEURO CNS' -> 'Neuro CNS' (short words are abbreviations)."""
     return " ".join(w if len(w) <= 3 else w.title() for w in str(c or "").split())
@@ -345,6 +351,17 @@ class AlertIndex:
         for stem, v in self.units.index:
             if v:
                 out.setdefault(stem, set()).add(v.split()[0])
+        return out
+
+    def stem_ingredients(self) -> dict[str, set[str]]:
+        """stem -> ingredient names in its units' compositions, for ``BrandMatcher(ingredients=...)``
+        (recognising compositions printed under a brand line)."""
+        comps = pd.concat([self.info["composition"].rename_axis("stem").reset_index()] +
+                          ([self.units.reset_index()[["stem", "composition"]]] if self.units is not None else []))
+        out: dict[str, set[str]] = {}
+        for stem, c in zip(comps["stem"].astype(str), comps["composition"]):
+            if isinstance(c, str) and c:
+                out.setdefault(stem, set()).update(x.strip() for x in c.split(" + ") if x.strip())
         return out
 
     def closest_units(self, stem: str, variant: str = "", n: int = 3) -> list[dict]:

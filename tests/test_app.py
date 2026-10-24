@@ -152,8 +152,53 @@ def test_names_not_in_the_2022_data_are_reported_as_such():
     next(b for b in at.button if b.label == "Check names").click().run()
     assert not at.exception, at.exception
     text = _all_text(at)
-    # near spelling: shown as not found, with the closest name as a possibly different medicine
-    assert "Dollo" in text and "was not found in our data, which is from 2022" in text
-    assert "which may be a different medicine" in text
+    # near spelling: not found, the similar catalogue name only as a look-alike warning (2026-10-25)
+    assert "Dollo" in text and "Not found in our data (2022)" in text
+    assert "A medicine with a similar name, Doll" in text and "Check that your strip says Dollo" in text
     # no catalogue brand at all: listed, never silently dropped
     assert "were not found in our data, which is from 2022" in text and "Qzxwv Forte 10mg" in text
+
+
+def _catalogue():
+    import pandas as pd
+
+    from dawasafe.rx.alerts import load_alert_index
+    from dawasafe.rx.match import BrandMatcher
+    art = ROOT / "app" / "artifacts"
+    idx = load_alert_index(art)
+    stems = pd.read_parquet(art / "rx_stem_info.parquet").stem.astype(str).tolist()
+    return BrandMatcher(stems, idx.unit_suffixes(), idx.stem_ingredients()), idx
+
+
+def test_new_real_prescription_patterns_on_the_catalogue():
+    """App improvements (2026-10-25), from a bilingual hospital printout tested in the app: not-found brands,
+    a not-found brand whose closest name is not a product either, composition lines, the composition check."""
+    from dawasafe.rx.pipeline import check_prescription
+    m, idx = _catalogue()
+    lines = ["1) TAB. TOLAGEN 4MG 1-0-0", "2) TAB. SPETAM PLUS 1-0-1", "3) TAB. RENERVE PLUS 1-0-0",
+             "ALPHA LIPOIC ACID 200 MG + CHROMIUM", "PICOLINATE 200 MCG + FOLIC ACID 1.5 MG +",
+             "METHYLCOBALAMIN 1500 MCG", "4) TAB. STUGERON 1-0-1", "CINNARIZINE (75 MG)"]
+    segs = [{"text": t} for t in lines]
+    assert set(m.composition_lines(segs)) == {3, 4, 5, 7}
+    tol, spe, ren, stu = check_prescription(segs, m, idx, extensions=True, compositions=True).medicines
+    assert not tol.found and tol.lookalike_message.startswith("A medicine with a similar name, Tolvagen (tolvaptan, "
+                                                              "used for low levels of sodium")
+    assert "Check that your strip says Tolagen; if unsure, confirm with your pharmacist." in tol.lookalike_message
+    assert not spe.found and spe.lookalike_message.startswith("A medicine with a similar name, Setam (piracetam)")
+    assert ren.found and ren.composition_note.startswith("The composition printed on your prescription differs "
+                                                         "from our data (2022), which lists methylcobalamin + vitamin b6.")
+    assert stu.found and stu.composition_note == ""
+    # the evaluation scripts' default is unchanged: composition lines are not attached there
+    assert all(x.composition_text == "" for x in m.match_segments(segs))
+
+
+def test_not_found_card_shows_no_details_of_the_similar_name():
+    at = _app("prescription")
+    at.text_area(key="rx_text").input("Tolagen 4mg\nStugeron").run()
+    next(b for b in at.button if b.label == "Check names").click().run()
+    assert not at.exception, at.exception
+    text = _all_text(at)
+    assert "Not found in our data (2022)" in text and "A medicine with a similar name, Tolvagen" in text
+    tol_card = next(t for t in text.split('<div class="ds-med">') if "Tolagen" in t)
+    assert "Contains" not in tol_card and "Not listed in our data" not in tol_card
+    assert "Contains" in next(t for t in text.split('<div class="ds-med">') if "Stugeron" in t)
