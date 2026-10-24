@@ -232,4 +232,5 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
 - Python 3.14 project environment (`.venv`); PaddleOCR in a separate Python 3.12 environment (`.venv-paddle`). CPU only, on a 6 GB RAM laptop.
 - Fixed seed 42 everywhere (training data, folds, models, bootstrap, generator).
 - Each phase runs from `scripts/` (see the README). The tests (`pytest`) cover the parser, normaliser, features, matching, alerts and the app.
+- **Frozen app version for the final evaluation (team decision 2026-10-25): commit `12b42d5936cffe8486693b8245618763cf33593a`** (`12b42d5`). The prescription checker, its matching rules (including the app rules of 2026-10-25) and `config/rx_alerts.json` are fixed at this commit. No more fixes based on the 39 real printed prescriptions. A fresh test set of 10–15 new printed prescriptions, not seen during development, will be evaluated with this version and reported separately.
 - Frozen artefacts: Phase 4 audit model (`models/phase4_audit_lgbm.joblib`, local only), `config/danger.json`, `config/rx_alerts.json`.
