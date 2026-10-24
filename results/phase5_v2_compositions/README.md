@@ -4,8 +4,8 @@ App improvement only; not a reported result. The rule attaches ingredient lines 
 
 The Phase 5 evaluation was re-run with this rule switched on:
 
-    python scripts/phase5_ocr_eval.py --out results/phase5_v2_compositions --compositions
-    python scripts/phase5_rx_eval.py  --out results/phase5_v2_compositions --compositions
+    python scripts/phase5_ocr_eval.py --out results/phase5_v2_compositions --app-rules
+    python scripts/phase5_rx_eval.py  --out results/phase5_v2_compositions --app-rules
 
 All four output files were byte-identical to the version 2 files in `results/phase5_v2/`: `phase5_ocr_comparison.csv`, `phase5_ocr_per_image.csv`, `phase5_rx_metrics.csv` and `phase5_rx_per_page.csv`. So nothing got worse. The synthetic pages print no compositions, so the rule never fires on them. The duplicate output files were removed.
 
@@ -24,3 +24,5 @@ Re-checked again on 2026-10-25 after a re-test with the photo. With OCR boxes, a
 - A partly read composition (fewer ingredients than our data) is not called different.
 
 The output was again byte-identical to version 2.
+
+Re-checked on 2026-10-25 with the full set of app rules (`--app-rules`: also list markers such as "i)", "iv.", "a)" removed before matching, and brand names of one or two letters matched only when the line is just that brand). The output equals version 2 except for one Tesseract page (rx_0225): one fewer wrong match, so Tesseract extra matches per page go from 0.030 to 0.020 overall and from 0.030 to 0.000 on medium. A first version of the short-name rule missed real catalogue brands written with numbers ("Tab. A 3 100 mg/500 mg", "Tab. XL 80 4 mg/10 mg"). The check caught this, and the rule now compares letters only. Nothing is worse.

@@ -64,7 +64,10 @@ SKIP = {"patient", "signature", "medicine", "dose", "duration", "item", "qty", "
         "morning", "night", "investigations", "continue", "name", "sno", "sr", "no", "drug", "medicines",
         "medication", "days", "months", "weeks"}
 _STRENGTH = re.compile(r"\d+(\.\d+)?\s*(mg|mcg|g|ml|iu|%|units?)\b", re.I)
-_LIST_START = re.compile(r"^\s*[(\[]?\d{1,2}\s*[.)\]]")
+# list markers other than numbers (app rules, 2026-10-25): "i)", "(ii)", "iv.", "a)" ... "h)"; "C." and "T." stay forms
+_LIST_MARKER = re.compile(r"^\s*[(\[]?(?:(?:[ivx]{1,4}|[a-h])\s*[)\]]|[ivx]{1,4}\.(?=\s|[A-Za-z]{2}))\s*", re.I)
+_LIST_START = re.compile(r"^\s*[(\[]?\d{1,2}\s*[.)\]]|" + _LIST_MARKER.pattern[1:], re.I)
+SHORT_STEM = 2             # brand names of at most 2 letters match only when the line is just that brand
 COMPOSITION_GAP = 2        # a composition line may follow its medicine line after at most 2 other segments
 COMPOSITION_REACH = 4      # with OCR boxes: at most 4 line heights below its medicine line
 _LEAD_WORD = re.compile(r"^\W*([A-Za-z]{6,})")
@@ -129,10 +132,16 @@ def name_part(text: str) -> str:
     return text[:m.start()].strip() if m else text.strip()
 
 
+def strip_list_marker(text: str) -> str:
+    """'i) TAB, PRAZINDIA 2,5MG' -> 'TAB, PRAZINDIA 2,5MG'; also '(ii)', 'iv.', 'a)'. Numbers are removed by
+    ``clean_line``; 'C. ...' and 'T. ...' are kept (capsule / tablet)."""
+    return _LIST_MARKER.sub("", text, count=1)
+
+
 def printed_name(text: str) -> str:
     """The brand as printed, without list number, form words, strength or dosing:
     'TAB. SPETAM PLUS 1-0-1' -> 'Spetam PLUS'; 'Tolagen 4mg' -> 'Tolagen'."""
-    toks = _LEAD_NUM.sub("", clean_line(text)).split()
+    toks = _LEAD_NUM.sub("", clean_line(strip_list_marker(text))).split()
     if len(toks) > 1 and (_form_word(toks[0]) or re.sub(r"[^a-z]", "", toks[0].lower()) in SHORT_FORMS):
         toks = toks[1:]
     s = re.sub(r"\s*\(.*$", "", name_part(" ".join(toks)))
@@ -170,15 +179,30 @@ def _form_word(tok: str) -> str:
     return FORM_WORDS[best[0]] if best else ""
 
 
+def short_brand_ok(text: str, stem: str, variant: str = "") -> bool:
+    """A brand name of at most ``SHORT_STEM`` letters ('i', 'ab') is accepted only when the line is clearly
+    just that brand: the letters of the printed name (without list marker, form word, strength and dosing)
+    are the brand, with or without its suffix. Longer names are always accepted."""
+    if len(stem) > SHORT_STEM:
+        return True
+    name = re.sub(r"[^a-z]", "", printed_name(text).lower())    # numbers are strengths: 'Tab. XL 80 4 mg/10 mg'
+    return name in {re.sub(r"[^a-z]", "", stem), re.sub(r"[^a-z]", "", stem + variant.lower())}
+
+
 class BrandMatcher:
     """Stem index over the catalogue (stems.parquet order)."""
 
     def __init__(self, stems: list[str], unit_variants: dict[str, set[str]] | None = None,
-                 ingredients: dict[str, set[str]] | None = None):
+                 ingredients: dict[str, set[str]] | None = None, app_rules: bool = False):
         """``unit_variants``: stem -> first suffix words of its catalogue units ({'pan': {'d', 'l', ...}}),
         used to split "PanD" into Pan + D; without it, only exact and fuzzy stem matching are used.
         ``ingredients``: stem -> ingredient names of its units (``AlertIndex.stem_ingredients``), used to
-        recognise composition lines; without it, ``compositions=True`` finds none."""
+        recognise composition lines; without it, ``compositions=True`` finds none.
+        ``app_rules=True`` (the app; off in the Phase 5/6 evaluation scripts so their reported rules are
+        unchanged): list markers such as "i)", "(ii)", "iv.", "a)" are removed before matching, and a brand
+        name of at most ``SHORT_STEM`` letters matches only when the line is just that brand
+        (``short_brand_ok``)."""
+        self.app_rules = app_rules
         self.stems = list(map(str, stems))
         self.unit_variants = unit_variants or {}
         self.ingredients = ingredients or {}
@@ -188,6 +212,8 @@ class BrandMatcher:
 
     def candidate(self, text: str) -> tuple[str, str] | None:
         """(remaining name text, form) if the segment looks like a medicine line, else None."""
+        if self.app_rules:
+            text = strip_list_marker(text)
         s = _LEAD_NUM.sub("", clean_line(text))
         toks = s.split()
         if not toks or re.sub(r"[^a-z]", "", toks[0].lower()) in SKIP:
@@ -361,7 +387,7 @@ class BrandMatcher:
         if p["stem"] not in self.index and not p["variant"] and (sp := self.split_suffix(p["stem"])):
             p["stem"], p["variant"] = sp
         stem, score = self.match_stem(p["stem"])
-        if not stem:
+        if not stem or (self.app_rules and not short_brand_ok(seg["text"], stem, p["variant"])):
             return None
         return MatchedMedicine(text=seg["text"], query_stem=p["stem"], stem=stem, variant=p["variant"],
                                strength=p["strength"], form=form or p["form"], score=score, box=seg.get("box"))

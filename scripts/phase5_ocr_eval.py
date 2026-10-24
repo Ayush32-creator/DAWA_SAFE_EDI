@@ -17,7 +17,7 @@ Metrics, per engine and difficulty (clean / medium / hard):
 Input:  data/prescriptions/ocr/<engine>/rx_XXXX.json, data/prescriptions/synthetic/rx_XXXX.json
 Output: results/phase5_ocr_comparison.csv, results/phase5_ocr_comparison.md
 
-Run:  python scripts/phase5_ocr_eval.py [--out results/phase5_v2] [--compositions]
+Run:  python scripts/phase5_ocr_eval.py [--out results/phase5_v2] [--app-rules]
 """
 from __future__ import annotations
 
@@ -35,7 +35,8 @@ from dawasafe.utils import paths
 SYN = paths.DATA / "prescriptions" / "synthetic"
 OCR_DIR = paths.DATA / "prescriptions" / "ocr"
 ENGINES = ["tesseract", "easyocr", "paddleocr"]
-COMPOSITIONS = False     # --compositions: the app's composition-line rule (2026-10-25), not reported
+COMPOSITIONS = False     # --app-rules: the app's rules (2026-10-25: composition lines, list markers,
+                         # short brand names), only to check they make nothing worse; not reported
 
 
 def char_accuracy(truth: str, segments: list[str]) -> float:
@@ -73,7 +74,8 @@ def main(out=None) -> None:
     ids = (OCR_DIR / "benchmark_ids.txt").read_text(encoding="utf-8").split()
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem"])["stem"].astype(str).tolist()
     index = load_alert_index(paths.PROCESSED)
-    matcher = BrandMatcher(stems, index.unit_suffixes(), index.stem_ingredients() if COMPOSITIONS else None)
+    matcher = BrandMatcher(stems, index.unit_suffixes(), index.stem_ingredients() if COMPOSITIONS else None,
+                           app_rules=COMPOSITIONS)
     rows = []
     for rid in ids:
         label = json.loads((SYN / f"{rid}.json").read_text(encoding="utf-8"))
@@ -130,9 +132,9 @@ if __name__ == "__main__":
     from pathlib import Path
     # --out DIR: write the result files there instead of results/ (used for the version 2 line-rule re-run,
     # results/phase5_v2/; results/phase5_* stay the reported version 1 results)
-    # --compositions: also attach printed composition lines to the medicine above (the app's rule,
-    # 2026-10-25), only to confirm on the synthetic pages that it makes nothing worse; use with --out
-    COMPOSITIONS = "--compositions" in sys.argv
+    # --app-rules: the app's matching rules (BrandMatcher(app_rules=True), compositions=True; 2026-10-25),
+    # only to confirm on the synthetic pages that they make nothing worse; use with --out
+    COMPOSITIONS = "--app-rules" in sys.argv
     if COMPOSITIONS and "--out" not in sys.argv:
-        sys.exit("--compositions needs --out (results/phase5_* and results/phase5_v2/ stay as reported)")
+        sys.exit("--app-rules needs --out (results/phase5_* and results/phase5_v2/ stay as reported)")
     main(Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None)

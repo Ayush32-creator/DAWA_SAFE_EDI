@@ -107,4 +107,5 @@ Which drug classes and confusion types give the highest-risk pairs?
     - Tesseract brand match 0.497.
     - Version 1 stays the main result.
   - Handwritten prescriptions (exploratory OCR and a typed-input test) will be reported separately: **[TBD]**.
+  - **Qualitative observation (not verified; app testing, 2026-10-25).** In rx_028 the printed brand "Mex" has the printed composition gliclazide + metformin. Our 2022 data lists "Mex" as mebendazole. This may be the same brand name used for different drugs, or a product that has changed. The products were not checked against current sources. The app flags the case with its neutral "composition differs" note.
 - The final alert cutoff for "possible confusion" will be set from the pharmacist ratings.

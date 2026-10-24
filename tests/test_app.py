@@ -167,7 +167,7 @@ def _catalogue():
     art = ROOT / "app" / "artifacts"
     idx = load_alert_index(art)
     stems = pd.read_parquet(art / "rx_stem_info.parquet").stem.astype(str).tolist()
-    return BrandMatcher(stems, idx.unit_suffixes(), idx.stem_ingredients()), idx
+    return BrandMatcher(stems, idx.unit_suffixes(), idx.stem_ingredients(), app_rules=True), idx
 
 
 def test_new_real_prescription_patterns_on_the_catalogue():

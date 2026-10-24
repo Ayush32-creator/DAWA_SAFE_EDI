@@ -34,7 +34,8 @@ def stem_info() -> pd.DataFrame:
 @st.cache_resource(show_spinner="Loading brand matcher ...")
 def matcher() -> BrandMatcher:
     idx = alert_index()
-    return BrandMatcher(stem_info().stem.astype(str).tolist(), idx.unit_suffixes(), idx.stem_ingredients())
+    return BrandMatcher(stem_info().stem.astype(str).tolist(), idx.unit_suffixes(), idx.stem_ingredients(),
+                        app_rules=True)
 
 
 @st.cache_resource(show_spinner="Loading alert tables ...")

@@ -395,7 +395,7 @@ def _app_index():
 
 def _app_check(lines):
     idx = _app_index()
-    m = BrandMatcher(sorted(set(idx.units.index.get_level_values("stem"))), idx.unit_suffixes(), idx.stem_ingredients())
+    m = BrandMatcher(sorted(set(idx.units.index.get_level_values("stem"))), idx.unit_suffixes(), idx.stem_ingredients(), app_rules=True)
     return check_prescription([{"text": t} for t in lines], m, idx, extensions=True, compositions=True).medicines
 
 
@@ -441,7 +441,7 @@ def test_generic_medicine_lines_are_not_taken_as_compositions():
     # a single unbracketed ingredient that is not in the brand above stays a medicine line;
     # a list number or form word always starts a medicine line
     idx = _app_index()
-    m = BrandMatcher(["pan", "dolo", "paracetamol"], idx.unit_suffixes(), idx.stem_ingredients())
+    m = BrandMatcher(["pan", "dolo", "paracetamol"], idx.unit_suffixes(), idx.stem_ingredients(), app_rules=True)
     segs = [{"text": t} for t in ["Tab. Pan 40", "Paracetamol 650 mg", "2) Tab. Dolo 650", "Tab. Pan 40",
                                   "PANTOPRAZOLE 40 MG"]]
     assert m.composition_lines(segs) == {4: 3}
@@ -511,7 +511,7 @@ def test_composition_line_found_by_position_when_table_cells_come_in_between():
 
 def test_dosing_cells_and_other_columns_are_never_attached():
     idx = _app_index()
-    m = BrandMatcher(["stugeron", "dolo", "paracetamol"], idx.unit_suffixes(), idx.stem_ingredients())
+    m = BrandMatcher(["stugeron", "dolo", "paracetamol"], idx.unit_suffixes(), idx.stem_ingredients(), app_rules=True)
     segs = _rows([(40, 100, "TAB. STUGERON"), (44, 126, "CINNARIZINE (75 MG)"), (44, 152, "1-0-0"),
                   (330, 128, "(25 MG)"),                      # another column: no horizontal overlap
                   (40, 180, "Paracetamol 650 mg")])           # a real different medicine below
@@ -540,5 +540,38 @@ def test_partly_read_composition_is_not_called_different():
 
 def _app_check_segments(segs):
     idx = _app_index()
-    m = BrandMatcher(sorted(set(idx.units.index.get_level_values("stem"))), idx.unit_suffixes(), idx.stem_ingredients())
+    m = BrandMatcher(sorted(set(idx.units.index.get_level_values("stem"))), idx.unit_suffixes(), idx.stem_ingredients(), app_rules=True)
     return check_prescription(segs, m, idx, extensions=True, compositions=True).medicines
+
+
+def test_list_markers_are_removed_before_matching():
+    from dawasafe.rx.match import strip_list_marker
+    for t, rest in [("i) TAB, PRAZINDIA 2,5MG", "TAB, PRAZINDIA 2,5MG"), ("(ii) TAB. PAN 40", "TAB. PAN 40"),
+                    ("iv. Tab Dolo 650", "Tab Dolo 650"), ("a) TAB. TELMA 40", "TAB. TELMA 40"),
+                    ("c) Pan 40", "Pan 40"), ("x)Stugeron", "Stugeron")]:
+        assert strip_list_marker(t) == rest, t
+    for t in ["C. Pan 40 mg", "T Ecosprin 75mg", "Tab. Ivabrad 5mg", "Ivabrad 5mg", "Dolo 650"]:
+        assert strip_list_marker(t) == t, t
+    idx = _app_index()
+    m = BrandMatcher(["i", "imitab", "pan", "dolo", "telma", "ica"], idx.unit_suffixes(), app_rules=True)
+    assert [x.stem for x in m.match_segments([{"text": "ii) TAB. PAN 40"}])] == ["pan"]
+    assert [x.stem for x in m.match_segments([{"text": "(i) Cap. Pan D"}])] == ["pan"]
+    assert [x.stem for x in m.match_segments([{"text": "iv. Tab Dolo 650"}])] == ["dolo"]
+    assert [x.stem for x in m.match_segments([{"text": "a) TAB. TELMA 40"}])] == ["telma"]
+    # off by default: the evaluation scripts keep their reported rules
+    assert [x.stem for x in BrandMatcher(["i", "imitab", "pan"]).match_segments([{"text": "ii) TAB. PAN 40"}])] == ["imitab"]
+
+
+def test_short_brand_names_match_only_a_line_that_is_just_that_brand():
+    from dawasafe.rx.match import short_brand_ok
+    m = BrandMatcher(["i", "ab", "abphylline", "prazindia"], app_rules=True)
+    assert m.match_segments([{"text": "i) TAB, PRAZINDIA 2,5MG"}])[0].stem == "prazindia"
+    assert m.match_segments([{"text": "I TAB, PRAZNDA 2,5MG"}]) == []       # 'i' plus other words: not the brand 'I'
+    assert [x.stem for x in m.match_segments([{"text": "Tab. AB 10mg 1-0-1"}])] == ["ab"]
+    assert [x.stem for x in m.match_segments([{"text": "Tab. AB Phylline 100"}])] == ["abphylline"]
+    assert short_brand_ok("TAB. AB 10MG", "ab") and not short_brand_ok("TAB. AB XYZ 10MG", "ab")
+    assert short_brand_ok("Tab. Telma 40 xyz", "telma")                     # longer names: always
+    # numbers after a short brand are strengths, not other words (synthetic pages: real catalogue names)
+    for t, stem in [("Tab. A 3 100 mg/500 mg", "a"), ("Tab. XL 80 4 mg/10 mg", "xl"), ("Susp. C 37 250mg/5ml", "c")]:
+        assert short_brand_ok(t, stem), t
+    assert not short_brand_ok("CAPSULES I FOR U10", "i")
