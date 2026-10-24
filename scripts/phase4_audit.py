@@ -110,7 +110,10 @@ def relabel_scores(log) -> pd.DataFrame:
     Rows are in the same order in both files (both follow candidate_pairs.parquet);
     the pair ids are checked before the labels are replaced. Scores are not touched.
     """
-    d = pd.read_parquet(SCORES)
+    d = pd.read_parquet(SCORES, columns=["pair_type", "stem_id_a", "stem_id_b", "variant_a", "variant_b",
+                                         "relation", "either_high_alert", "p_main", "p_runner"])
+    # only the saved scores are kept: derived columns (danger, risk, tier) from older runs would go stale
+    # once the labels change (data_issues row 53)
     ids = ["pair_type", "stem_id_a", "stem_id_b", "variant_a", "variant_b"]
     rel, ha, i = [], [], 0
     src = pq.ParquetFile(paths.PROCESSED / "pair_features.parquet")

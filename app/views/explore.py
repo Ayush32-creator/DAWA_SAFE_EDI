@@ -42,13 +42,13 @@ with left:
         curve = loaders.audit_table("rq1_threshold_curve.csv")
         fig = go.Figure()
         fig.add_scatter(x=curve.threshold, y=curve["confusable, different compositions"], name="all confusable pairs",
-                        mode="lines", line=dict(color=ui.PRIMARY, width=3))
+                        mode="lines", line=dict(color=ui.c("chart-primary"), width=3))
         fig.add_scatter(x=curve.threshold, y=curve["of which high-alert (Critical)"], name="with a high-alert drug",
-                        mode="lines", line=dict(color=ui.TIER_COLORS["Critical"], width=3))
-        fig.add_vline(x=thr, line_dash="dot", line_color=ui.MUTED, annotation_text="model threshold",
-                      annotation_font_color=ui.MUTED)
-        fig.add_vline(x=0.9, line_dash="dash", line_color=ui.NAVY, annotation_text="strict 0.9",
-                      annotation_font_color=ui.NAVY)
+                        mode="lines", line=dict(color=ui.tier_color("Critical"), width=3))
+        fig.add_vline(x=thr, line_dash="dot", line_color=ui.c("muted"), annotation_text="model threshold",
+                      annotation_font_color=ui.c("muted"))
+        fig.add_vline(x=0.9, line_dash="dash", line_color=ui.c("heading"), annotation_text="strict 0.9",
+                      annotation_font_color=ui.c("heading"))
         fig.update_yaxes(type="log", title="pairs")
         fig.update_xaxes(title="model score threshold")
         st.plotly_chart(ui.style_fig(fig, 330), config={"displayModeBar": False})
@@ -72,7 +72,7 @@ with a:
         fig = go.Figure()
         for tier in TIERS:
             fig.add_bar(y=[ui.nice_class(c) for c in cls["class"]], x=cls[tier], name=tier, orientation="h",
-                        marker_color=ui.TIER_COLORS[tier], hovertemplate=tier + ": %{x:,}<extra></extra>")
+                        marker_color=ui.tier_color(tier), hovertemplate=tier + ": %{x:,}<extra></extra>")
         fig.update_layout(barmode="stack", legend_traceorder="normal")
         fig.update_yaxes(showgrid=False)
         st.plotly_chart(ui.style_fig(fig, 380), config={"displayModeBar": False})

@@ -184,8 +184,15 @@ files; the Inter font is bundled in `app/static/fonts/` (OFL 1.1), so it looks t
 - After changing the alert index, re-run `scripts/phase7_export_app_data.py` (`app/artifacts/` is not
   refreshed automatically).
 
-Screenshots for the report: start the app, then `python scripts/phase7_screenshots.py` (needs
-`pip install playwright` and `python -m playwright install chromium`); output `results/app_screenshots/`.
+- Light / dark mode: the sun/moon button at the right end of the top bar. The default follows the system
+  setting (light if unknown). The choice is kept while moving between pages and in the URL (`?theme=dark`), so
+  a refresh keeps it. Colours are CSS variables generated from `app/theme.py` (`PALETTES`, WCAG AA checked in
+  `tests/test_theme.py`); `.streamlit/config.toml` defines matching `[theme.light]` / `[theme.dark]` sections.
+
+Screenshots for the report: start the app, then `python scripts/phase7_screenshots.py --theme light` and
+`--theme dark` (needs `pip install playwright` and `python -m playwright install chromium`); output
+`results/app_screenshots/light/` and `results/app_screenshots/dark/` (desktop and phone width). The images
+directly in `results/app_screenshots/` are the earlier light-only set (app revision, 2026-10-20).
 
 ### Deploying to Streamlit Community Cloud
 

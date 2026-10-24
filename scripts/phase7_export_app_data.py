@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 
 from dawasafe.risk.audit_filters import generic_named
+from dawasafe.risk.danger import danger_levels, load_config, tiers
 from dawasafe.utils import paths
 
 OUT = paths.ROOT / "app" / "artifacts"
@@ -66,12 +67,18 @@ def main(deploy: bool = False) -> None:
     stems = pd.read_parquet(paths.PROCESSED / "stems.parquet", columns=["stem", "stem_display"])
     sp = pd.read_parquet(paths.PROCESSED / "stem_profiles.parquet", columns=["primary_ingredients", "primary_class"])
     gen = np.array([generic_named(s, i) for s, i in zip(stems.stem_display, sp.primary_ingredients.fillna(""))])
+    # danger, risk and tier are recomputed here from the current labels with the audit's own functions
+    # (data_issues row 53: the saved file can carry derived columns from an older audit run)
     d = pd.read_parquet(paths.PROCESSED / "audit_pair_scores.parquet",
                         columns=["pair_type", "stem_id_a", "stem_id_b", "variant_a", "variant_b", "relation",
-                                 "either_high_alert", "p_main", "risk", "tier"])
+                                 "either_high_alert", "p_main"])
     keep = ((d.p_main.to_numpy() >= STRICT) & (d.relation.astype(str).to_numpy() != "same_composition")
             & ~gen[d.stem_id_a.to_numpy()] & ~gen[d.stem_id_b.to_numpy()])
     d = d[keep].reset_index(drop=True)
+    cfg = load_config()
+    danger = danger_levels(d.relation.astype(str).to_numpy(dtype=object), d.either_high_alert.to_numpy(), cfg)
+    d["risk"] = (d.p_main.to_numpy() * danger).astype(np.float32)
+    d["tier"] = tiers(d.p_main.to_numpy(), STRICT, danger, cfg)
     disp = stems.stem_display.str.title().to_numpy(dtype=object)
     comp = sp.primary_ingredients.fillna("").to_numpy(dtype=object)
     cls = sp.primary_class.fillna("").to_numpy(dtype=object)

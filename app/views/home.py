@@ -89,9 +89,9 @@ tiers = ["Critical", "High", "Moderate"]
 with c1:
     with ui.chart_card("tiers", "Risk tiers", "Confusable pairs by how harmful a mix-up could be"):
         v = [h["tiers"][t] for t in tiers]
-        fig = go.Figure(go.Bar(x=v, y=tiers, orientation="h", marker_color=[ui.TIER_COLORS[t] for t in tiers],
+        fig = go.Figure(go.Bar(x=v, y=tiers, orientation="h", marker_color=[ui.tier_color(t) for t in tiers],
                                text=[f"{x:,}" for x in v], textposition="outside", cliponaxis=False,
-                               textfont=dict(color=ui.NAVY), hovertemplate="%{y}: %{x:,}<extra></extra>"))
+                               textfont=dict(color=ui.c("heading")), hovertemplate="%{y}: %{x:,}<extra></extra>"))
         fig.update_yaxes(autorange="reversed", showgrid=False)
         fig.update_xaxes(showticklabels=False, showgrid=False, range=[0, max(v) * 1.25])
         st.plotly_chart(ui.style_fig(fig, 260, legend=False), config={"displayModeBar": False})
@@ -99,7 +99,7 @@ with c2:
     with ui.chart_card("classes", "Top therapeutic classes", "Confusable pairs involving each class"):
         cc = loaders.strict_class_counts(6).iloc[::-1]
         labels = [ui.nice_class(x) for x in cc.index]
-        fig = go.Figure(go.Bar(x=cc["total"], y=labels, orientation="h", marker_color=ui.PRIMARY,
+        fig = go.Figure(go.Bar(x=cc["total"], y=labels, orientation="h", marker_color=ui.c("chart-primary"),
                                hovertemplate="%{y}: %{x:,} pairs<extra></extra>"))
         st.plotly_chart(ui.style_fig(fig, 260, legend=False), config={"displayModeBar": False})
 with c3:
@@ -108,15 +108,15 @@ with c3:
         fig = go.Figure()
         for t in tiers:
             fig.add_bar(name=t, x=[tc.loc[i, t] if i in tc.index else 0 for i in ["different brands", "brand extension"]],
-                        y=["Different brands", "Same brand, other suffix"], orientation="h", marker_color=ui.TIER_COLORS[t],
+                        y=["Different brands", "Same brand, other suffix"], orientation="h", marker_color=ui.tier_color(t),
                         hovertemplate=t + ": %{x:,}<extra></extra>")
         totals = [int(tc.loc[i].sum()) if i in tc.index else 0 for i in ["different brands", "brand extension"]]
         fig.add_scatter(x=totals, y=["Different brands", "Same brand, other suffix"], mode="text", showlegend=False,
                         text=[f"  {t:,}" for t in totals], textposition="middle right", hoverinfo="skip",
-                        textfont=dict(color=ui.NAVY), cliponaxis=False)
+                        textfont=dict(color=ui.c("heading")), cliponaxis=False)
         fig.update_layout(barmode="stack", legend_traceorder="normal")
         fig.update_yaxes(autorange="reversed", showgrid=False)
-        fig.update_xaxes(range=[0, max(totals) * 1.6])
+        fig.update_xaxes(range=[0, max(totals) * 1.6], showticklabels=False)   # totals are printed on the bars
         st.plotly_chart(ui.style_fig(fig, 260).update_layout(margin=dict(r=60)), config={"displayModeBar": False})
 
 with st.container(horizontal=True, horizontal_alignment="center"):

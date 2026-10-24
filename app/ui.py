@@ -1,5 +1,8 @@
 """Shared look of the DawaSafe app: CSS, top navigation, disclaimer, footer, cards, chart style.
 
+Colours come from the light/dark palettes in theme.py (CSS variables for the page, ``c`` and
+``tier_color`` for Plotly), so nothing here hard-codes a colour.
+
 Every page calls nothing here directly except the small HTML helpers; ``streamlit_app.py``
 draws the header, disclaimer band and footer around the page. Text taken from the data is
 HTML-escaped before it goes into an HTML card (``esc``).
@@ -11,6 +14,8 @@ from pathlib import Path
 
 import streamlit as st
 
+import theme
+
 APP = Path(__file__).resolve().parent
 PAGES = {"home": "views/home.py", "rx": "views/prescription.py", "regulator": "views/regulator.py",
          "explore": "views/explore.py", "about": "views/about.py"}
@@ -19,9 +24,17 @@ DISCLAIMER = ("Decision support and research only, not medical advice. A warning
               "error. Always confirm with your doctor or pharmacist; do not stop, switch or change any medicine "
               "on your own.")
 
-# risk colours are used only for risk tiers, always next to the tier name (styles.css: .ds-tier)
-TIER_COLORS = {"Critical": "#B91C1C", "High": "#EA580C", "Moderate": "#D97706", "Low": "#16A34A"}
-PRIMARY, PRIMARY_LIGHT, NAVY, MUTED, GRID = "#1D4ED8", "#93C5FD", "#0F172A", "#64748B", "#E2E8F0"
+
+
+def c(key: str) -> str:
+    """Colour ``key`` of the current mode's palette (theme.PALETTES), for charts."""
+    return theme.palette(theme.current())[key]
+
+
+def tier_color(tier: str) -> str:
+    """Bar colour of a risk tier in the current mode (risk colours are used only for risk tiers, always next
+    to the tier name; styles.css: .ds-tier)."""
+    return c(f"tier-bar-{str(tier).lower()}")
 
 # small line icons (24x24, stroke = currentColor), drawn for this app
 _ICONS = {
@@ -60,7 +73,8 @@ def _css() -> str:
 
 
 def load_css() -> None:
-    st.markdown(f"<style>{_css()}</style>", unsafe_allow_html=True)
+    """Both colour sets (theme.css_variables) and the stylesheet; the mode itself is picked by theme.apply."""
+    st.markdown(f"<style>{theme.css_variables()}{_css()}</style>", unsafe_allow_html=True)
 
 
 def html_block(markup: str) -> None:
@@ -68,7 +82,8 @@ def html_block(markup: str) -> None:
 
 
 def header() -> None:
-    """Slim top bar: wordmark (links Home) on the left, page links on the right; wraps on phones."""
+    """Slim top bar: wordmark (links Home) on the left, page links and the light/dark toggle on the right;
+    wraps on phones."""
     with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap="small"):
         with st.container(key="nav_logo", width="content"):
             st.page_link(PAGES["home"], label="Dawa:blue[Safe]", icon=":material/health_and_safety:")
@@ -78,6 +93,8 @@ def header() -> None:
         st.page_link(PAGES["about"], label="About & method")
         with st.container(key="nav_cta", width="content"):
             st.page_link(PAGES["rx"], label="Check a prescription")
+        with st.container(key="nav_theme", width="content"):
+            theme.toggle_button()
     html_block(f'<div class="ds-disclaimer">{esc(DISCLAIMER)}</div>')
 
 
@@ -142,13 +159,21 @@ def chart_card(key: str, title: str, sub: str = ""):
 
 
 def style_fig(fig, height: int = 320, legend: bool = True):
-    """One chart style: Inter/system font, no gridline clutter, readable labels, transparent background."""
-    fig.update_layout(height=height, margin=dict(l=8, r=8, t=8, b=8), paper_bgcolor="rgba(0,0,0,0)",
+    """One chart style for the current mode: Inter/system font, no gridline clutter, readable labels,
+    transparent background (the card colour shows through), light or dark Plotly template, same palette."""
+    dark = theme.current() == "dark"
+    fig.update_layout(template="plotly_dark" if dark else "plotly_white",
+                      height=height, margin=dict(l=8, r=8, t=8, b=8), paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, system-ui, Segoe UI, sans-serif",
-                                                              size=13, color=NAVY),
-                      showlegend=legend, legend=dict(orientation="h", y=-0.18, x=0, title=None),
-                      hoverlabel=dict(bgcolor="white", font_size=13), bargap=0.35)
-    fig.update_xaxes(showgrid=False, zeroline=False, linecolor=GRID, title_font=dict(color=MUTED), tickfont=dict(color=MUTED))
-    fig.update_yaxes(showgrid=True, gridcolor="#EEF2F7", zeroline=False, title_font=dict(color=MUTED),
-                     tickfont=dict(color=NAVY))
+                                                              size=13, color=c("heading")),
+                      showlegend=legend, legend=dict(orientation="h", y=-0.18, x=0, title=None,
+                                                     font=dict(color=c("text"))),
+                      hoverlabel=dict(bgcolor=c("surface"), bordercolor=c("border"), font=dict(size=13, color=c("text"))),
+                      bargap=0.35)
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor=c("chart-axis"), title_font=dict(color=c("muted")),
+                     tickfont=dict(color=c("muted")))
+    fig.update_yaxes(showgrid=True, gridcolor=c("chart-grid"), zeroline=False, linecolor=c("chart-axis"),
+                     title_font=dict(color=c("muted")), tickfont=dict(color=c("heading")))
+    for a in fig.layout.annotations or ():
+        a.font.color = a.font.color or c("muted")
     return fig

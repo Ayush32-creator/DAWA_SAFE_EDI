@@ -137,8 +137,7 @@ def partner_card(med, p, why: list[str]) -> str:
             facts(p.composition, p.therapeutic_class, p.use),
             f'<div class="msg">{esc(p.message(med.display, med.composition))}</div>']
     if why:
-        body.append('<div class="k" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;'
-                    'color:#64748B;font-weight:600;margin-top:.5rem">Why the names are similar</div>'
+        body.append('<div class="ds-subhead">Why the names are similar</div>'
                     '<ul class="why">' + "".join(f"<li>{esc(w)}</li>" for w in why) + "</ul>")
     body.append(f'<div class="cmp">{esc(compare_line(med.display, med.use, p.display, p.use))}</div>')
     if p.alert_type != EXTENSION:          # within one brand the context clues cannot tell the units apart
@@ -201,7 +200,8 @@ def medicine_card(r, why_all) -> str:
                 f'brands are missing. The closest name in our data is <b>{esc(r.display)}</b>, which may be a different '
                 f'medicine. Check the exact name on the strip with your pharmacist. The details below are for '
                 f'{esc(r.display)} only, in case that is the medicine you have.</div>')
-    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(name)}</span>{status}</div>',
+    parts = [f'<div class="ds-med"><div class="head"><span class="name">{esc(name)}</span>'
+             f'<span class="ds-tags">{status}</span></div>',
              read, facts(r.composition, r.therapeutic_class, r.use)]
     if r.not_found_note:
         parts.append(f'<div class="ds-note">{esc(r.not_found_note)} Please check the exact name on the strip with '

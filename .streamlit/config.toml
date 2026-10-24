@@ -1,13 +1,10 @@
 # DawaSafe app theme (Streamlit reads this from the directory `streamlit run` is started in: the repo root).
 # Colours: calm blue primary; red/orange/amber/green are reserved for risk tiers (app/styles.css).
 
+# Light and dark: both sections are defined, so Streamlit's own widgets (inputs, dataframes, menus) follow the
+# user's system setting by default ("Custom Theme Auto"). The app's toggle (app/theme.py) can override it; the
+# CSS variables in app/styles.css then restyle the page and widgets for the chosen mode.
 [theme]
-base = "light"
-primaryColor = "#1D4ED8"
-backgroundColor = "#F5F7FB"
-secondaryBackgroundColor = "#EEF2F8"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
 showWidgetBorder = true
 baseRadius = "0.75rem"
 buttonRadius = "full"
@@ -15,6 +12,26 @@ linkUnderline = false
 # Inter is bundled in app/static/fonts (OFL 1.1, served by static serving below), so the app looks the same offline
 font = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
 chartCategoricalColors = ["#1D4ED8", "#60A5FA", "#0F766E", "#94A3B8", "#1E3A8A"]
+
+# keep these in sync with the --ds-* variables in app/styles.css (and app/theme.py PALETTES)
+[theme.light]
+primaryColor = "#1D4ED8"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#EEF2F8"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+linkColor = "#1D4ED8"
+blueTextColor = "#1D4ED8"
+
+[theme.dark]
+primaryColor = "#3B82F6"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#172238"
+textColor = "#E2E8F0"
+borderColor = "#26334D"
+linkColor = "#8AB4FF"
+blueTextColor = "#8AB4FF"
+dataframeHeaderBackgroundColor = "#172238"
 
 [[theme.fontFaces]]
 family = "Inter"
