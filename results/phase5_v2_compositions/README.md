@@ -14,3 +14,5 @@ The reported results are unchanged:
 - Real prescriptions: `results/phase6/real_rx_metrics.*` (v1, main) and `real_rx_v2_optimistic_metrics.*` (v2, optimistic).
 
 The evaluation scripts keep the rule off by default.
+
+Re-checked on 2026-10-25 after the rule was made tolerant of OCR errors. A composition line is now also attached when its ingredient words are an OCR misreading of the ingredients of the brand on the line above (`own_match`: rapidfuzz ratio of at least 80 on the plain or OCR-folded spelling, e.g. "CONNARITINE(75 MG)" under Stugeron Forte). The output was again byte-identical to version 2.

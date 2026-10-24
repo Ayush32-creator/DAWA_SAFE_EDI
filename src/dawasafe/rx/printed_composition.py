@@ -29,15 +29,21 @@ VITAMIN_ALIASES = {"pyridoxine": "vitamin b6", "cyanocobalamin": "vitamin b12", 
                    "nicotinamide": "vitamin b3", "niacin": "vitamin b3", "ascorbic acid": "vitamin c",
                    "cholecalciferol": "vitamin d3", "folic acid": "vitamin b9", "folate": "vitamin b9",
                    "tocopherol": "vitamin e", "tocopheryl": "vitamin e"}
-_DOSE = re.compile(r"\d+(\.\d+)?\s*(mg|mcg|µg|g|gm|ml|iu|%|units?|lac|lakh)?\b", re.I)
+# a dose is a number that does not follow a letter ('B12', 'D3' are names, not doses)
+_DOSE = re.compile(r"(?<![A-Za-z0-9.])\d+(\.\d+)?\s*(mg|mcg|µg|g|gm|ml|iu|%|units?|lac|lakh)?\b", re.I)
 _PHARMACOPOEIA = re.compile(r"\b(ip|bp|usp|ph\.? ?eur|eq\.?|equivalent to|each tablet contains|contains)\b", re.I)
 _SPLIT = re.compile(r"\s*(?:\+|,|&|;|\band\b)\s*", re.I)
+_DIGIT_IN_WORD = re.compile(r"(?<=[A-Za-z])[015](?=[A-Za-z])")     # OCR digit inside a name: 'C1NNARIZINE'
 
 
 def clean_chunk(text: str) -> str:
-    """'ALPHA LIPOIC ACID 200 MG' -> 'alpha lipoic acid'; '(75 MG)' -> ''; 'Folic Acid IP 1.5mg' -> 'folic acid'."""
-    s = _PHARMACOPOEIA.sub(" ", _DOSE.sub(" ", str(text)))
-    s = re.sub(r"[^A-Za-z\- ]+", " ", s)
+    """'ALPHA LIPOIC ACID 200 MG' -> 'alpha lipoic acid'; '(75 MG)' -> ''; 'Folic Acid IP 1.5mg' -> 'folic acid';
+    'VITAMIN B12 500 MCG' -> 'vitamin b12'; 'C1NNARIZINE' -> 'cinnarizine'."""
+    s = _DIGIT_IN_WORD.sub(lambda m: {"0": "o", "1": "i", "5": "s"}[m.group()], str(text))
+    s = re.sub(r"(?<=[A-Za-z])\(", " (", s)                          # 'CONNARITINE(75 MG)'
+    s = _PHARMACOPOEIA.sub(" ", _DOSE.sub(" ", s))
+    s = re.sub(r"[^A-Za-z0-9\- ]+", " ", s)
+    s = " ".join(w for w in s.split() if not w.isdigit())
     return " ".join(normalize_ingredient(s).split()).strip(" -")
 
 
@@ -50,6 +56,37 @@ def comparison_key(ingredient: str) -> str:
     """Name used to compare two compositions: salt words removed, vitamin names unified."""
     b = base_ingredient(ingredient)
     return VITAMIN_ALIASES.get(b, VITAMIN_ALIASES.get(ingredient, b))
+
+
+OWN_MIN = 80               # OCR-tolerant match against the ingredients of the brand on the line above only
+# letters OCR engines confuse with each other, mapped to one letter before the OCR-tolerant comparison
+_OCR_PAIRS = (("rn", "m"), ("vv", "w"), ("cl", "d"))
+_OCR_FOLD = str.maketrans("lj1!|o0tz25ecvq9", "iiiiiiizzzzccugg")
+
+
+def ocr_fold(s: str) -> str:
+    """'connaritine' -> 'cinnarizinc' and 'cinnarizine' -> 'cinnarizinc': i/l/1/o/0, t/z/2/s, e/c, u/v, g/q/9,
+    rn/m, vv/w and cl/d count as the same letter."""
+    s = s.lower()
+    for a, b in _OCR_PAIRS:
+        s = s.replace(a, b)
+    return s.translate(_OCR_FOLD)
+
+
+def own_match(chunk: str, own) -> str:
+    """The brand's own ingredient that ``chunk`` is an OCR misreading of ('connaritine' -> 'cinnarizine'), or ''.
+
+    Used only for the brand on the line above, never against the whole catalogue: rapidfuzz ratio >= OWN_MIN
+    on the plain or the OCR-folded spelling (names shorter than 5 letters must match exactly).
+    """
+    if len(chunk) < 5:
+        return ""
+    best, score = "", 0.0
+    for ing in own:
+        r = max(fuzz.ratio(chunk, ing), fuzz.ratio(ocr_fold(chunk), ocr_fold(ing)))
+        if r > score:
+            best, score = ing, r
+    return best if score >= OWN_MIN else ""
 
 
 class IngredientVocab:
@@ -73,11 +110,12 @@ class IngredientVocab:
         best = process.extractOne(chunk, self._long, scorer=fuzz.ratio, score_cutoff=FUZZY_MIN)
         return best[0] if best else ""
 
-    def read(self, text: str) -> tuple[list[str], list[str]]:
-        """(recognised ingredients, unrecognised parts) of a printed composition."""
+    def read(self, text: str, own=()) -> tuple[list[str], list[str]]:
+        """(recognised ingredients, unrecognised parts) of a printed composition; ``own``: the ingredients of
+        the brand it is printed under, also matched with OCR errors (``own_match``)."""
         known, unknown = [], []
         for c in split_chunks(text):
-            hit = self.lookup(c)
+            hit = self.lookup(c) or own_match(c, own)
             if hit and hit not in known:
                 known.append(hit)
             elif not hit:

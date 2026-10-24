@@ -202,3 +202,15 @@ def test_not_found_card_shows_no_details_of_the_similar_name():
     tol_card = next(t for t in text.split('<div class="ds-med">') if "Tolagen" in t)
     assert "Contains" not in tol_card and "Not listed in our data" not in tol_card
     assert "Contains" in next(t for t in text.split('<div class="ds-med">') if "Stugeron" in t)
+
+
+def test_ocr_misread_composition_line_on_the_catalogue():
+    """The exact PaddleOCR misread from the re-test photo (2026-10-25) is attached to Stugeron Forte."""
+    from dawasafe.rx.pipeline import check_prescription
+    m, idx = _catalogue()
+    segs = [{"text": t} for t in ["4) TAB. STUGERON FORTE 1-0-1", "CONNARITINE(75 MG)", "5) TAB. DOLO 650"]]
+    assert m.composition_lines(segs) == {1: 0}
+    stu, dolo = check_prescription(segs, m, idx, extensions=True, compositions=True).medicines
+    assert (stu.medicine.stem, stu.medicine.variant) == ("stugeron", "forte")
+    assert stu.medicine.printed_ingredients == ["cinnarizine"] and stu.composition_note == ""
+    assert dolo.medicine.stem == "dolo"

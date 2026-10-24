@@ -48,7 +48,7 @@ import pandas as pd
 from rapidfuzz import fuzz, process
 
 from dawasafe.data.brand_parser import parse_name
-from dawasafe.rx.printed_composition import IngredientVocab, comparison_key, split_chunks
+from dawasafe.rx.printed_composition import IngredientVocab, comparison_key, own_match, split_chunks
 
 MATCH_MIN = 85
 FORM_WORDS = {"tab": "tablet", "tabs": "tablet", "tablet": "tablet", "cap": "capsule", "caps": "capsule",
@@ -223,6 +223,9 @@ class BrandMatcher:
         computed here if not given.
         A segment is a composition line of the medicine line above it (at most ``COMPOSITION_GAP``
         segments earlier) when it does not start with a list number or a form word, and
+        A part is known if it is a catalogue ingredient name, or an OCR misreading of one of the
+        ingredients of the brand matched on the medicine line above (``own_match``: "CONNARITINE(75 MG)"
+        under Stugeron Forte; app revision 2026-10-25). Then the segment is a composition line if
         - every part (split at '+', ',', '&') is a known ingredient, and it has two or more parts, a '+'
           or brackets ("CINNARIZINE (75 MG)"), or its one ingredient is in the brand's catalogue
           compositions (otherwise a single unbracketed ingredient stays a generic-name medicine line); or
@@ -244,14 +247,15 @@ class BrandMatcher:
             is_comp = False
             if owner is not None and gap <= COMPOSITION_GAP and not self._starts_medicine(t):
                 chunks = split_chunks(t)
-                known = [bool(self.vocab.lookup(c)) for c in chunks]
+                own_ings = self.ingredients.get(stems.get(owner, ""), ())    # empty if the line above matched no brand
+                known = [bool(self.vocab.lookup(c) or own_match(c, own_ings)) for c in chunks]
                 if prev_comp:
                     is_comp = (t[:1] in "+,&" or prev_text[-1:] in "+,&" or any(known)
                                or (not chunks and bool(re.search(r"\d", t))))
                 elif chunks and all(known):
-                    own = {comparison_key(x) for x in self.ingredients.get(stems.get(owner, ""), ())}
+                    own = {comparison_key(x) for x in own_ings}
                     is_comp = (len(chunks) > 1 or "+" in t or "(" in t
-                               or comparison_key(self.vocab.lookup(chunks[0])) in own)
+                               or comparison_key(self.vocab.lookup(chunks[0]) or own_match(chunks[0], own_ings)) in own)
                 else:
                     is_comp = (len(chunks) > 1 and "+" in t and known.count(False) == 1
                                and (not known[0] or not known[-1]))
@@ -311,5 +315,6 @@ class BrandMatcher:
             if owner in matched:
                 m = matched[owner]
                 m.composition_text = self.join_composition(ls)
-                m.printed_ingredients, m.printed_unknown = self.vocab.read(m.composition_text)
+                m.printed_ingredients, m.printed_unknown = self.vocab.read(m.composition_text,
+                                                                           self.ingredients.get(m.stem, ()))
         return [m for i, m in matched.items() if i not in comp]

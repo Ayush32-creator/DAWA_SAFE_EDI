@@ -380,6 +380,7 @@ def _app_index():
         ("setam", "", "piracetam", ""),
         ("renerve", "", "methylcobalamin", ""), ("renerve", "plus", "methylcobalamin + vitamin b6", ""),
         ("stugeron", "", "cinnarizine", "Treatment of Motion sickness"),
+        ("stugeron", "forte", "cinnarizine", "Treatment of Motion sickness"), ("rabicip", "", "rabeprazole", ""),
         ("pan", "", "pantoprazole", ""), ("dolo", "", "paracetamol", ""),
         ("neurobion", "forte", "vitamin b1 + vitamin b12 + vitamin b6", ""),
         ("alfadol", "", "alpha lipoic acid + chromium picolinate + folic acid", "")],
@@ -462,3 +463,30 @@ def test_composition_check_notes_only_a_clear_difference():
     # a part we cannot read never causes a note by itself; a recognised extra ingredient does
     assert not differs(["methylcobalamin"], ["xqzv"], "methylcobalamin + vitamin b6")
     assert differs(["methylcobalamin", "pregabalin"], ["xqzv"], "methylcobalamin + vitamin b6")
+
+
+def test_composition_line_with_ocr_errors_matches_the_brand_above():
+    # PaddleOCR on a real printout read "CINNARIZINE (75 MG)" under Stugeron Forte as "CONNARITINE(75 MG)"
+    for misread in ["CONNARITINE(75 MG)", "CINNARlZlNE (75 MG)", "C1NNARIZINE 75 MG", "CLNNARIZINE(75MG)",
+                    "CINNARIZLNE (75 MG)"]:
+        meds = _app_check(["2) TAB. STUGERON FORTE 1-0-1", misread, "3) TAB. DOLO 650"])
+        assert [(m.medicine.stem, m.medicine.variant) for m in meds] == [("stugeron", "forte"), ("dolo", "")], misread
+        assert meds[0].medicine.printed_ingredients == ["cinnarizine"], misread
+        assert meds[0].composition_note == "", misread             # same ingredient: no "differs" note
+
+
+def test_ocr_tolerant_match_never_swallows_a_different_medicine():
+    from dawasafe.rx.printed_composition import own_match
+    assert own_match("connaritine", {"cinnarizine"}) == "cinnarizine"
+    assert own_match("rabeprazole", {"pantoprazole"}) == "" and own_match("paracetamol", {"cinnarizine"}) == ""
+    idx = _app_index()
+    m = BrandMatcher(["pan", "stugeron", "paracetamol", "rabeprazole", "connaritine"], idx.unit_suffixes(),
+                     idx.stem_ingredients())
+    # a real different medicine after a brand stays a separate medicine line
+    segs = [{"text": t} for t in ["Tab. Pan 40", "RABEPRAZOLE 20 MG", "Tab. Stugeron", "Paracetamol 650 mg"]]
+    assert m.composition_lines(segs) == {}
+    assert [x.stem for x in m.match_segments(segs, compositions=True)] == ["pan", "rabeprazole", "stugeron",
+                                                                           "paracetamol"]
+    # only against the brand matched on the line above: under an unrecognised brand nothing is attached
+    segs = [{"text": t} for t in ["Tab. Qzxwv 10mg", "CONNARITINE(75 MG)"]]
+    assert m.composition_lines(segs) == {}
