@@ -47,11 +47,13 @@ def cluster_bootstrap_ci(df: pd.DataFrame, cluster: str, stat, n: int = 2000, se
     ``stat`` is undefined (NaN, e.g. a ratio with no denominator) are left out.
     """
     rng = np.random.default_rng(seed)
-    groups = [g for _, g in df.groupby(cluster, sort=True)]
+    # row positions of each cluster (sorted by cluster); a resample is one iloc, not a concat per draw
+    groups = [np.asarray(ix) for _, ix in sorted(df.reset_index(drop=True).groupby(cluster).indices.items())]
+    flat = df.reset_index(drop=True)
     stats = []
     for _ in range(n):
         pick = rng.integers(0, len(groups), size=len(groups))
-        stats.append(stat(pd.concat([groups[i] for i in pick], ignore_index=True)))
+        stats.append(stat(flat.iloc[np.concatenate([groups[i] for i in pick])].reset_index(drop=True)))
     return float(np.nanpercentile(stats, 2.5)), float(np.nanpercentile(stats, 97.5))
 
 

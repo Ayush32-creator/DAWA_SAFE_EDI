@@ -37,7 +37,7 @@ For the paper's Limitations and Future Work sections. Every item points to the r
 22. **Packaging look-alikes excluded.** 10 published pairs are packaging-only (dissimilar names). They are outside the name model.
 23. **Strip check not implemented.** Comparing the prescription with a photo of the strip received was postponed and then moved to future work (team decision, Phase 5 review).
 24. **Deployment.** PaddleOCR (the most accurate engine, about 20 s per image on CPU) does not fit Streamlit Community Cloud's memory. The deployed app would use Tesseract, which fails on hard images (brand match 0.101). The public version leaves out the ISMP-derived known pairs (licence).
-25. **Pharmacist validation has one rater so far.** All 200 pairs were rated by one licensed pharmacist. The model comparison is against one person's judgement, not a majority vote, and agreement between pharmacists (Fleiss' kappa) cannot be computed yet. The pairs are a stratified sample, so precision and recall are not market-wide rates. The alert cutoff has not been changed on one rater's answers.
+25. **Pharmacist validation has one rater so far.** All 200 pairs were rated by one licensed pharmacist. The model comparison is against one person's judgement, not a majority vote, and agreement between pharmacists (Fleiss' kappa) cannot be computed yet. The pairs are a stratified sample, so precision and recall are not market-wide rates. The app's alert cutoff stays at 0.9 as a provisional choice (precision 0.98 against this rater). The post-hoc sensitivity analysis (only scores 4–5 counted as confusable) was decided after the ratings were seen.
 
 ## Future work
 
@@ -48,4 +48,5 @@ For the paper's Limitations and Future Work sections. Every item points to the r
 5. **Same-name registry:** a regulator-maintained list of identical brand names used for different drugs (Medzol / Medzole-type cases need complete and current product data).
 6. **Learning the alert cutoff and danger weights** from the Phase 6 pharmacist ratings and from incident reports, instead of fixed expert weights.
 7. **Fresh catalogue data** (current CDSCO/state licensing data) and repeated audits to track new brand extensions, relevant to CDSCO's 2026 consultation.
-8. **Integration** with pharmacy and hospital software (dispensing-time checks) and a lightweight OCR model that fits free hosting.
+8. **Suffix / rhyme similarity features.** In the pharmacist error analysis, 13 of 23 missed pairs rhyme but start with different letters (e.g. Anticold / Citigold). The current features weight the start of the name, so new features could score shared endings and rhyme. Not added in this study.
+9. **Integration** with pharmacy and hospital software (dispensing-time checks) and a lightweight OCR model that fits free hosting.

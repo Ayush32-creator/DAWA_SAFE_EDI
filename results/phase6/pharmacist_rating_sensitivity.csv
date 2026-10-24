@@ -1,0 +1,19 @@
+measure,value,ci_low,ci_high
+raters,1.0,,
+pairs with a reference label,200.0,,
+share rated confusable,0.355,,
+Fleiss' kappa,,,
+audit model (LightGBM): ROC-AUC,0.8739491210830875,0.8122457513802622,0.9263548561389003
+audit model (LightGBM): PR-AUC,0.8366928583836757,0.7563481562705987,0.9055850308094038
+"audit model (LightGBM): Spearman rho with the rating (No = 0, Yes = 1-5)",0.6587292458781813,,
+runner-up (FDA-style average): ROC-AUC,0.8734578010699858,0.8155694102130056,0.9218148749999999
+runner-up (FDA-style average): PR-AUC,0.8234117124178018,0.7413003649922622,0.8931615594640772
+"runner-up (FDA-style average): Spearman rho with the rating (No = 0, Yes = 1-5)",0.6887506160864192,,
+audit model at audit threshold 0.342: precision,0.4267515923566879,0.35135135135135137,0.5062519778481013
+audit model at audit threshold 0.342: recall,0.9436619718309859,0.8805970149253731,0.987012987012987
+audit model at audit threshold 0.342: F1,0.587719298245614,0.5114104060445973,0.6611603572380699
+audit model at audit threshold 0.342: pairs flagged,157.0,,
+audit model at app alert threshold 0.9: precision,0.8214285714285714,0.7118562581486311,0.9180327868852459
+audit model at app alert threshold 0.9: recall,0.647887323943662,0.5342237442922375,0.7576363636363633
+audit model at app alert threshold 0.9: F1,0.7244094488188976,0.6298875140607424,0.8050445492662474
+audit model at app alert threshold 0.9: pairs flagged,56.0,,

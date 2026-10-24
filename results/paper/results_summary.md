@@ -1,6 +1,10 @@
 # Results summary per research question (Phase 8 material)
 
-Key numbers with their sources. Agreed wording from team reviews is marked **(agreed)**. Tables and figures are in `results/paper/` (see its README). Synthetic and real results are kept separate. Phase 6 numbers are placeholders. RQ1/RQ4 and Phase 5 alert numbers include the 2026-10-23 high-alert matching fix (opioid combinations, paracetamol spelling; `methods_notes.md` section 6a, before/after table there).
+Key numbers with their sources. Agreed wording from team reviews is marked **(agreed)**. Tables and figures are in `results/paper/` (see its README). Synthetic and real results are kept separate. Phase 6 pharmacist results come from a single rater so far. RQ1/RQ4 and Phase 5 alert numbers include the 2026-10-23 high-alert matching fix (opioid combinations, paracetamol spelling; `methods_notes.md` section 6a, before/after table there).
+
+## How to frame the contributions (team decision 2026-10-24)
+
+The contributions are (1) the first market-wide audit of LASA brand names in India (RQ1), (2) a clinical danger-weighted ranking of the confusable pairs (RQ4), and (3) the open screening tool (prescription checker, regulator mode, same-name and brand-extension warnings). The learned similarity model is **not** claimed to beat the FDA-style baseline (see RQ2).
 
 ## RQ1: Scale
 
@@ -19,6 +23,10 @@ How many LASA brand pairs with *different compositions* exist in the Indian mark
 
 Does a learned multi-signal model beat single measures?
 
+- **Plain statement (team decision 2026-10-24):** the audit model ranks confusable pairs **about as well as the FDA-style baseline, not better**.
+  - On the Indian test pairs: MRR 0.283 vs 0.250, difference not conclusive (−0.011 to +0.076).
+  - Against the pharmacist (single rater): ROC-AUC 0.788 [0.725, 0.852] vs 0.818 [0.753, 0.877], overlapping intervals.
+  - Post-hoc, counting only scores 4–5 as confusable: 0.874 vs 0.873.
 - **Agreed wording:** the learned model is *competitive with the best baseline, but only when it is trained with Indian pairs*.
 - MRR on 161 Indian pairs (`tab_rq2_ranking`, `fig_rq2_mrr`):
   - Levenshtein 0.183
@@ -70,14 +78,20 @@ Which drug classes and confusion types give the highest-risk pairs?
 - **Disambiguation** (120 cases, `tab_p5_disamb`): 90.8% correct, 6.7% flagged uncertain and 2.5% wrong over both directions. Always trusting the printed name would score 50%.
 - **App alert burden** (clean pages, `tab_app_alert_burden`): pages with at least one warning are 96.7% when every brand-extension alert counts, 79.3% when extensions are "Check the suffix" notes (app), and 71.3% with no extension alerts (Phase 5 policy). Extension alerts are not part of the Phase 5 metrics.
 
-## Validation (Phase 6): placeholders
+## Validation (Phase 6)
 
 - Pharmacist ratings (200 pairs), **single rater** (one licensed pharmacist; `results/phase6/pharmacist_rating_report.md`, `tab_pharmacist`). Fleiss' kappa and a majority vote need more raters.
   - 72.5% of pairs rated confusable: 98.2% of the high-score stratum, 72.7% medium, 52.7% low, 62.9% Critical.
   - Ranking: audit model ROC-AUC 0.788 [0.725, 0.852]. The runner-up (FDA-style average) is 0.818 [0.753, 0.877]: slightly higher, with overlapping intervals.
   - At the audit threshold 0.342: precision 0.777, recall 0.841, F1 0.808 (157 of 200 flagged).
   - At the app threshold 0.9: precision 0.982, recall 0.379.
-  - At 0.342 there are 35 false positives and 23 false negatives (`pharmacist_rating_errors.csv`; reasons for the team). The false negatives share almost no first letters (mean shared prefix 0.04), e.g. rhyming names.
+  - At 0.342 there are 35 false positives and 23 false negatives (`pharmacist_rating_errors.csv`; reasons for the team).
+    - **Names that rhyme but start with different letters** make up 13 of the 23 false negatives (e.g. Anticold / Citigold, Vartil / Radtil, Flutuf / Uratuf). The model's features weight the start of the name heavily, so it scores these low. Suffix/rhyme features are future work.
+  - **Post-hoc sensitivity** (only scores 4–5 = confusable; decided after seeing the ratings, reported next to the main result):
+    - 35.5% of pairs confusable.
+    - Audit model ROC-AUC 0.874 [0.812, 0.926], FDA-style 0.873.
+    - At 0.342: precision 0.427, recall 0.944. At 0.9: precision 0.821, recall 0.648.
+  - App alert cutoff stays at 0.9 (precision 0.982 vs the pharmacist). This is provisional, on a single rater (`methods_notes.md` section 8).
   - Stratified sample, so these values are not market-wide rates.
 - Real printed prescriptions (n = 39, 207 medicine lines; `results/phase6/real_rx_metrics.md`, `tab_real_rx`). Never pooled with synthetic results. 95% CIs bootstrap over prescriptions.
   - Catalogue coverage: 72.9% of medicine lines name a brand in the about-2022 catalogue.

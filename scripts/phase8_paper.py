@@ -412,26 +412,39 @@ def data_and_placeholders(c: dict) -> None:
             "study.", "tab:pharm", "lr")
     else:
         pm = pd.read_csv(pharm).set_index("measure")
+        sf = paths.RESULTS / "phase6" / "pharmacist_rating_sensitivity.csv"
+        ps = pd.read_csv(sf).set_index("measure") if sf.exists() else None
         n_r = int(pm.loc["raters", "value"])
 
-        def pc(m):
-            v = pm.loc[m]
+        def pc(m, src=None):
+            v = (pm if src is None else src).loc[m]
             return f"{v.value:.3f} [{v.ci_low:.3f}, {v.ci_high:.3f}]" if pd.notna(v.get("ci_low")) else f"{v.value:.3f}"
         ref = "the single rater" if n_r == 1 else "the majority vote"
-        prow = [("Pairs rated / raters", f"{int(pm.loc['pairs with a reference label', 'value'])} / {n_r}"),
-                ("Share rated confusable", f"{pm.loc['share rated confusable', 'value']:.3f}"),
-                ("Fleiss' kappa", "not computable (one rater)" if n_r == 1 else f"{pm.loc[chr(70) + 'leiss' + chr(39) + ' kappa', 'value']:.3f}"),
-                ("Audit model ROC-AUC", pc("audit model (LightGBM): ROC-AUC")),
-                ("Runner-up (FDA-style) ROC-AUC", pc("runner-up (FDA-style average): ROC-AUC"))]
+        kname = "Fleiss" + chr(39) + " kappa"
+        prow = [("Pairs rated / raters", "share", "share rated confusable"),
+                (kname, "kappa", kname),
+                ("Audit model ROC-AUC", "ci", "audit model (LightGBM): ROC-AUC"),
+                ("Runner-up (FDA-style) ROC-AUC", "ci", "runner-up (FDA-style average): ROC-AUC")]
         for t, tl in (("audit threshold 0.342", "0.342"), ("app alert threshold 0.9", "0.9")):
             for m_ in ("precision", "recall", "F1"):
-                prow.append((f"Audit model at {tl}: {m_} vs {ref}", pc(f"audit model at {t}: {m_}")))
-        write_table("tab_pharmacist", pd.DataFrame(prow, columns=["Measure", "Value (95% CI)"]),
+                prow.append((f"Audit model at {tl}: {m_} vs {ref}", "ci", f"audit model at {t}: {m_}"))
+
+        def val(kind, m, src):
+            s_ = pm if src is None else src
+            if kind == "share":
+                return f"{int(s_.loc['pairs with a reference label', 'value'])} / {n_r}; {s_.loc[m, 'value']:.3f} confusable"
+            if kind == "kappa":
+                return "not computable (one rater)" if n_r == 1 else f"{s_.loc[m, 'value']:.3f}"
+            return pc(m, src)
+        cols = ["Measure", "Main: Yes = confusable"] + (["Post-hoc: only scores 4-5"] if ps is not None else [])
+        table = [[lab, val(k, m, None)] + ([val(k, m, ps)] if ps is not None else []) for lab, k, m in prow]
+        write_table("tab_pharmacist", pd.DataFrame(table, columns=cols),
                     ("Pharmacist validation, SINGLE RATER (one licensed pharmacist, 200 stratified pairs). "
                      if n_r == 1 else f"Pharmacist validation ({n_r} raters, 200 stratified pairs). ")
-                    + "Pre-set thresholds; none tuned on the ratings.", "tab:pharm", "lr",
+                    + "Pre-set thresholds; none tuned on the ratings.", "tab:pharm", "lr" + "r" * (len(cols) - 1),
                     "Pairs sampled by score stratum, not in proportion to the market: precision and recall describe "
-                    "this sample. CIs: bootstrap over pairs.")
+                    "this sample. CIs: bootstrap over pairs. Post-hoc sensitivity analysis (decided after the ratings "
+                    "were seen): only Yes answers scored 4-5 count as confusable; the main result is the Yes/No column.")
     real = paths.RESULTS / "phase6" / "real_rx_metrics.csv"
     if not real.exists():
         write_table("tab_real_rx", pd.DataFrame([

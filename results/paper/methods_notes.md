@@ -13,8 +13,8 @@ Exact counts, steps and settings for the paper's Methods section. Every number i
 | ISMP High-Alert Medications, acute care (2024) | Danger (high-alert) | 39 items: 26 classes, 13 specific drugs (acute-care list only, team decision) | same |
 | Published Indian LASA pairs (Medindia 2016, Wal 2010, Paramathma 2015, a hospital list, Lancet Regional Health Southeast Asia 2024) | Indian test set | 199 pairs, of which 161 in the name test set | same |
 | Synthetic printed prescriptions (generated, seed 42) | Prescription-pipeline test | 1000 pages, 4,499 medicines | `results/phase5_synthetic_summary.md` |
-| Real anonymised prescriptions (team) | Real-world check | **[PLACEHOLDER: n, collected in Phase 6]** | - |
-| Pharmacist ratings (team) | Validation of model scores | **[PLACEHOLDER: raters, 200 pairs]** | `results/phase6/` |
+| Real anonymised prescriptions (team) | Real-world check | 39 printed prescriptions, 207 medicine lines (section 8) | `results/phase6/real_rx_metrics.md` |
+| Pharmacist ratings (team) | Validation of model scores | 200 pairs, 1 licensed pharmacist so far (single rater) | `results/phase6/` |
 
 ISMP licence: the lists are used for internal research only and are not reproduced in the repository, results or the public app. Raw data are not redistributed.
 
@@ -175,8 +175,15 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
     - Error analysis: false positives and negatives, with name-similarity descriptors; the reasons are for the team to fill in.
     - CIs: bootstrap over pairs (2,000, seed 42). No threshold was tuned on these ratings, and `config/rx_alerts.json` is unchanged.
     - Because the pairs were sampled by score stratum, precision and recall describe the form's sample, not the market.
+    - **Post-hoc sensitivity analysis** (decided after the ratings were seen; reported next to the main Yes/No result, never instead of it): only Yes answers with a score of 4–5 count as confusable, and Yes answers with 2–3 count as not confusable (`results/phase6/pharmacist_rating_sensitivity.csv`). Same thresholds and metrics.
+      - **[PLACEHOLDER: one sentence on the rater's criterion for Yes vs a low score, if she confirms it]**
+    - Error analysis: an automatic flag marks names that rhyme but start with different letters (no shared first letter; a shared ending of 3 or more letters). No features were added for this.
+  - **App alert cutoff (provisional):** the possible-confusion cutoff stays at 0.9 (`config/rx_alerts.json`, unchanged).
+    - Reason: against the single pharmacist, scores of 0.9 or more had precision 0.982 [0.941, 1.000], so almost every alert shown was a pair she judged confusable. Recall was 0.379, so the app shows fewer alerts but rarely a false one, which keeps the alert burden low for users.
+    - This is provisional. It rests on one rater, the threshold was set before the study (not tuned on the ratings), and it should be reviewed when more raters return the form.
 - **Real prescriptions:** 20–40 anonymised printed prescriptions, labels typed by the team. Run through the same pipeline and reported separately from synthetic results, never pooled.
-  - **[PLACEHOLDER: source settings and how the team collected and anonymised the prescriptions]** n = 39 printed prescriptions; OCR engines: PaddleOCR (PP-OCRv5 mobile, CPU) and Tesseract, each evaluated separately.
+  - Forty printed prescriptions were collected from multiple hospitals in Pune with the consent of the patients or the dispensing pharmacy. Each image was cropped to the medicine section, and any remaining identifying details (names, signatures, stamps, dates, registration numbers) were blacked out manually. Image metadata was removed. One duplicate was removed, leaving 39 prescriptions with 207 medicine lines.
+  - OCR engines: PaddleOCR (PP-OCRv5 mobile, CPU) and Tesseract, each evaluated separately.
   - Preparation (`scripts/real_rx_prepare.py`, 2026-10-24): 42 images received. Metadata was stripped losslessly and stripped again after the team's manual redaction. One duplicate (an uncropped copy of another image) and one non-prescription image were deleted. One handwritten prescription was excluded from the printed set. 39 printed images remain (`rx_001`–`rx_039`).
   - Labels (`scripts/real_rx_labels_xlsx.py`): 229 lines were AI-drafted by eye from the images, without OCR, the app or the brand database.
     - The 32 low-confidence rows were verified by one team member.
