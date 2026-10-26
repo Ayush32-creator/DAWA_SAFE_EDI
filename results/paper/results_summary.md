@@ -91,6 +91,7 @@ Which drug classes and confusion types give the highest-risk pairs?
     - 35.5% of pairs confusable.
     - Audit model ROC-AUC 0.874 [0.812, 0.926], FDA-style 0.873.
     - At 0.342: precision 0.427, recall 0.944. At 0.9: precision 0.821, recall 0.648.
+    - The rater confirmed a conservative criterion: "Yes" whenever confusion was plausible, even if unlikely; scores 4–5 = likely to cause confusion in practice, 3 = sometimes, 2 = unlikely. This supports the 4–5 sensitivity analysis, which stays post hoc (`methods_notes.md` section 8).
   - App alert cutoff stays at 0.9 (precision 0.982 vs the pharmacist). Final cutoff for this project; it rests on a single rater (`methods_notes.md` section 8).
   - Stratified sample, so these values are not market-wide rates.
 - Real printed prescriptions (n = 39, 207 medicine lines; `results/phase6/real_rx_metrics.md`, `tab_real_rx`). Never pooled with synthetic results. 95% CIs bootstrap over prescriptions.
