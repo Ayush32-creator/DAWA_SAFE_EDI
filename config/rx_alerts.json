@@ -1,5 +1,5 @@
 {
-  "_doc": "Alert policy for the prescription checker (Phase 5c). Decided by the team 2026-10-18; values are NOT tuned on the synthetic test pages. The final app cutoff will be set from the Phase 6 pharmacist ratings. See src/dawasafe/rx/alerts.py.",
+  "_doc": "Alert policy for the prescription checker (Phase 5c). Decided by the team 2026-10-18; values are NOT tuned on the synthetic test pages. The 0.9 cutoff was set before the Phase 6 pharmacist study and kept after the single-rater validation (precision 0.98 at 0.9). See src/dawasafe/rx/alerts.py.",
   "index_min_score": 0.9,
   "_index_min_score": "partners kept in the precomputed index (scripts/phase5_build_alert_index.py); a lower model_alert_min needs an index rebuild",
   "model_alert_min": 0.9,
