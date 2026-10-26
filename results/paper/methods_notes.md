@@ -219,11 +219,21 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
       - more header words skipped.
     - Nothing in version 2 was written for a specific prescription. Each pattern has a unit test.
     - On the synthetic pages version 2 is no worse, except EasyOCR on hard pages: +0.03 false matches per page, 1 more in 100 pages (`results/phase5_v2/README.md`).
-    - Version 2 on the same 39 prescriptions is reported only next to version 1, labelled **"after error analysis (optimistic)"** (`results/phase6/real_rx_v2_optimistic_metrics.md`). The rules were designed on these prescriptions, so it overestimates performance on new ones. No fresh printed test set will be collected.
+    - Version 2 on the same 39 prescriptions is reported only next to version 1, labelled **"after error analysis (optimistic)"** (`results/phase6/real_rx_v2_optimistic_metrics.md`). The rules were designed on these prescriptions, so it overestimates performance on new ones. (A fresh printed test set was collected later; see "Fresh printed test set" below.)
   - **Handwritten prescriptions (planned, team decision 2026-10-24):** 10–15 handwritten prescriptions in `data/prescriptions/real/handwritten/` (numbered from `rx_040`).
     - Preparation: metadata strip, privacy check and label drafts by vision only (`type = handwritten`, every row verified by a person).
     - After verification: (a) the OCR pipeline, as an exploratory handwriting result; (b) a typed-input test using the verified labels.
     - Both are reported separately from the printed results.
+  - **Fresh printed test set (evaluation plan, written 2026-10-26 before anything was run on it).**
+    - Data: 16 printed prescriptions and pharmacy/hospital bills (`data/prescriptions/real_v2/printed/new_001`–`new_016`), cropped and anonymised by the team. None was run through the app or used for any fix.
+    - Preparation (`scripts/real_rx_prepare.py --set real_v2`): metadata stripped and checked; perceptual-hash duplicate check against each other and against all earlier images; privacy check by eye.
+    - Labels (`scripts/real_rx_labels_xlsx.py --set real_v2`, `data/prescriptions/real_v2/labels.xlsx`): drafted by eye from the images only, without OCR, the app or the brand database. Same columns, `line_category` values and rules as the 39. Every low-confidence row is verified by the team before any run. One new kind of line: medical devices and supplies on bills (syringes, needles, catheters, lancets) are `non_medicine` (excluded from brand-match accuracy, still counted for false alarms).
+    - System: the **frozen app version, commit `12b42d5`**, with the app rules on as used in the app (`BrandMatcher(app_rules=True)`, `compositions=True`) and the alert policy in `config/rx_alerts.json`. Before the run, `git diff 12b42d5 -- src/dawasafe/rx config/rx_alerts.json` must be empty; the commit hash used is written into the result file.
+    - OCR engines: **PaddleOCR (main result)** and Tesseract, each evaluated separately.
+    - Metrics: the same as the real version 1 evaluation: brand-name character accuracy; brand match (stem, and stem + variant) over medicine lines whose brand is in the about-2022 catalogue (exact lookup of the label, never corrected by the system); wrong matches per page; alerts per page and the share on wrong matches; known-pair alert recall and precision. Misses are sorted into the same three groups.
+    - Confidence intervals: 95% percentile bootstrap, 2,000 resamples, seed 42, resampling prescriptions, not lines (`cluster_bootstrap_ci`). With 16 prescriptions the intervals will be wide.
+    - **Run once.** The results are reported whatever they are. No fixes and no re-runs on this set; the output file is written once and the script refuses to overwrite it.
+    - Reporting: an **independent check of the final app**, shown next to version 1 on the 39 (brand match 0.72, the pre-declared result) and version 2 on the 39 (0.93, "after error analysis (optimistic)"). It is never pooled with the 39 or with the synthetic results.
   - Confidence intervals: 95% percentile bootstrap, 2,000 resamples, seed 42, resampling **prescriptions, not lines** (`dawasafe.models.metrics.cluster_bootstrap_ci`). Lines on one prescription are not independent.
   - Some prescriptions look like repeat visits of the same patient (similar medicine lists on different visits). Prescriptions are therefore not fully independent either. This is reported as a limitation; patient identity is not recorded, so the grouping cannot be checked.
 

@@ -30,10 +30,18 @@ are not in it yet. A dated backup is written before saving.
 data/ is git-ignored; only this script is committed. Do not run the prescription pipeline or any
 evaluation on these images until the labels are verified (team decision, 2026-10-24).
 
+Fresh test set (team, 2026-10-26): --set real_v2 reads data/prescriptions/real_v2/labels_draft.csv
+and writes data/prescriptions/real_v2/labels.xlsx with the same columns, categories and rules. The
+v2 draft adds one kind of line the 39 did not have: medical devices and supplies on bills
+(syringes, needles, catheters, lancets), drafted as non_medicine with a note starting
+"medical device" for the team to confirm.
+
 Run:  python scripts/real_rx_labels_xlsx.py
+      python scripts/real_rx_labels_xlsx.py --set real_v2
 """
 from __future__ import annotations
 
+import argparse
 import datetime
 import shutil
 
@@ -45,8 +53,8 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from dawasafe.utils import paths
 
-REAL = paths.ROOT / "data" / "prescriptions" / "real"
-OUT = REAL / "labels.xlsx"
+SETS = {"real": paths.ROOT / "data" / "prescriptions" / "real",
+        "real_v2": paths.ROOT / "data" / "prescriptions" / "real_v2"}
 COLUMNS = ["rx_id", "type", "line_no", "line_category", "brand_as_written", "strength", "form",
            "ai_draft_confidence", "verified_by", "corrected_brand", "corrected_strength", "notes"]
 CATEGORIES = ["medicine", "handwritten_line", "non_medicine", "unreadable", "struck_through"]
@@ -63,7 +71,7 @@ INSTRUCTIONS = [
     "Handwritten prescriptions (type = handwritten, images in data/prescriptions/real/handwritten/) are all highlighted: every one of their rows must be verified, whatever its draft confidence.",
     "",
     "For each prescription (rx_id):",
-    "1. Open the image data/prescriptions/real/printed/<rx_id>.jpg (or handwritten/<rx_id>.jpg) at full size.",
+    "1. Open the image data/prescriptions/{folder}/printed/<rx_id>.jpg (or .jpeg; or handwritten/<rx_id>.jpg) at full size.",
     "2. Check every row against the image: brand name, strength and form, exactly as printed (keep misspellings as printed).",
     "3. If a value is wrong, write only the correct value in corrected_brand or corrected_strength (e.g. '20 mg'; leave it empty if there is no strength). Comments go in notes. Leave them empty if the draft is right. Do not overwrite brand_as_written or strength.",
     "4. If a medicine line is missing, add a new row with the same rx_id, the next line_no, type 'printed', a line_category, and the values in the corrected_ columns; write 'added by <initials>' in notes.",
@@ -71,7 +79,7 @@ INSTRUCTIONS = [
     "6. Check line_category (dropdown) for every row:",
     "   medicine: a printed medicine line. Counts in all metrics.",
     "   handwritten_line: written by hand on a printed prescription. Excluded from the printed OCR metrics.",
-    "   non_medicine: a sweetener or nutritional product (not a medicine). Excluded from brand-match accuracy, still counted for false alarms.",
+    "   non_medicine: a sweetener or nutritional product, or a medical device/supply on a bill (syringe, needle, catheter, lancet): not a medicine. Excluded from brand-match accuracy, still counted for false alarms.",
     "   unreadable: the checkers cannot read the line with confidence. Excluded from accuracy. Use it instead of guessing.",
     "   struck_through: the whole line was crossed out by the doctor (write 'struck through' in notes). Excluded from accuracy. A line with only a few letters struck stays medicine.",
     "   Dose volumes written for syrups (e.g. '3 ML' per dose) are not product strengths: they go in notes and strength stays empty.",
@@ -91,7 +99,7 @@ def category_from_notes(notes: str) -> str:
     n = notes.lower()
     if "handwritten addition" in n:
         return "handwritten_line"
-    if n.startswith(("sweetener", "nutritional product")):
+    if n.startswith(("sweetener", "nutritional product", "medical device")):
         return "non_medicine"
     if n.startswith("struck through"):
         return "struck_through"
@@ -108,6 +116,12 @@ def _with_categories(d: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--set", choices=sorted(SETS), default="real",
+                    help="real = the 39 printed prescriptions; real_v2 = the fresh test set")
+    args = ap.parse_args()
+    REAL = SETS[args.set]
+    OUT = REAL / "labels.xlsx"
     draft = _with_categories(pd.read_csv(REAL / "labels_draft.csv", dtype=str, keep_default_na=False))
     added = 0
     if OUT.exists():           # the team's workbook is the master: keep it, append only new draft rows
@@ -151,12 +165,12 @@ def main() -> None:
 
     ins = wb.create_sheet("Instructions")
     for line in INSTRUCTIONS:
-        ins.append([line])
+        ins.append([line.replace("{folder}", args.set)])
     ins["A1"].font = Font(bold=True, size=13)
     ins.column_dimensions["A"].width = 140
     wb.save(OUT)
     counts = ", ".join(f"{k} {v}" for k, v in d.line_category.value_counts().reindex(CATEGORIES, fill_value=0).items())
-    print(f"labels.xlsx: {len(d)} rows for {d.rx_id.nunique()} prescriptions ({added} new draft rows appended); "
+    print(f"{args.set}/labels.xlsx: {len(d)} rows for {d.rx_id.nunique()} prescriptions ({added} new draft rows appended); "
           f"low confidence {int((d.ai_draft_confidence == 'low').sum())}; {counts}")
 
 

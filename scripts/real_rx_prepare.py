@@ -10,10 +10,15 @@ Steps (run in order; each prints only counts, never image content):
            comment segments are dropped without re-encoding; only APP0 JFIF, APP2 ICC colour profile
            and APP14 Adobe (needed to decode colours) are kept. Other formats are re-saved from
            pixels only. Every image is checked afterwards for remaining EXIF/XMP/IPTC/comments.
+           With --set real_v2: data/prescriptions/real_v2/printed/ instead (the fresh test set).
   hash     perceptual hashes (64-bit difference hash and average hash, Pillow + NumPy) for every
            pair of images; pairs with a small Hamming distance are written as duplicate
            *candidates* to data/prescriptions/real/duplicate_candidates.csv. Candidates must be
            checked by eye before anything is moved.
+           With --set real_v2: every fresh image (real_v2/printed/new_NNN) is compared with every
+           other fresh image and with every earlier image (real/printed/ rx_001-rx_039,
+           real/dev/, real/excluded/, real/duplicates/); pairs of two earlier images are not
+           listed. Output: data/prescriptions/real_v2/duplicate_candidates.csv.
   apply    --duplicates a.jpeg,b.jpeg  move the confirmed duplicates to
            data/prescriptions/real/duplicates/ (not deleted), then rename the remaining images in
            their current sort order to rx_001.jpg, rx_002.jpg, ... (.jpeg -> .jpg; other
@@ -35,6 +40,8 @@ Run:  python scripts/real_rx_prepare.py strip
       python scripts/real_rx_prepare.py hash
       python scripts/real_rx_prepare.py apply --duplicates rx_040.jpeg --exclude rx_041.jpeg,rx_042.jpeg
       python scripts/real_rx_prepare.py number-handwritten
+      python scripts/real_rx_prepare.py --set real_v2 strip
+      python scripts/real_rx_prepare.py --set real_v2 hash
 """
 from __future__ import annotations
 
@@ -55,6 +62,8 @@ PRINTED = REAL / "printed"
 HANDWRITTEN = REAL / "handwritten"
 DUPES = REAL / "duplicates"
 EXCLUDED = REAL / "excluded"
+DEV = REAL / "dev"                       # development example(s): never in any evaluation
+REAL_V2 = paths.ROOT / "data" / "prescriptions" / "real_v2"   # fresh test set (team, 2026-10-26)
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 KEEP_APP = {0xE0: b"JFIF\x00", 0xE2: b"ICC_PROFILE\x00", 0xEE: b"Adobe"}   # marker -> required prefix
 NEAR = 10            # Hamming distance (of 64 bits) at or below which a pair is a candidate
@@ -113,8 +122,8 @@ def has_metadata(p: Path) -> bool:
     return False
 
 
-def cmd_strip() -> None:
-    files = [p for f in (PRINTED, HANDWRITTEN, EXCLUDED) if f.is_dir() for p in images(f)]
+def cmd_strip(folders: tuple[Path, ...] = (PRINTED, HANDWRITTEN, EXCLUDED)) -> None:
+    files = [p for f in folders if f.is_dir() for p in images(f)]
     for p in files:
         im = Image.open(p)
         if im.format == "JPEG":
@@ -144,19 +153,38 @@ def _ahash(im: Image.Image) -> np.ndarray:
 def cmd_hash() -> None:
     files = images()
     h = {p.name: (_dhash(Image.open(p)), _ahash(Image.open(p))) for p in files}
+    _write_candidates(h, itertools.combinations(sorted(h), 2), REAL / "duplicate_candidates.csv")
+    print(f"{len(files)} images; see data/prescriptions/real/duplicate_candidates.csv")
+
+
+def cmd_hash_v2() -> None:
+    """Fresh images against each other and against every earlier image (printed, dev, excluded, duplicates)."""
+    def key(p: Path) -> str:
+        return p.relative_to(paths.ROOT / "data" / "prescriptions").as_posix()
+    new = images(REAL_V2 / "printed")
+    old = [p for f in (PRINTED, DEV, EXCLUDED, DUPES) if f.is_dir() for p in images(f)]
+    h = {key(p): (_dhash(Image.open(p)), _ahash(Image.open(p))) for p in new + old}
+    nk, ok = [key(p) for p in new], [key(p) for p in old]
+    pairs = list(itertools.combinations(nk, 2)) + [(a, b) for a in nk for b in ok]
+    n = _write_candidates(h, pairs, REAL_V2 / "duplicate_candidates.csv")
+    print(f"{len(new)} fresh images compared with each other and with {len(old)} earlier images "
+          f"({len(pairs)} pairs); {n} candidate pairs (distance <= {NEAR}/64): "
+          "data/prescriptions/real_v2/duplicate_candidates.csv")
+
+
+def _write_candidates(h: dict, pairs, out: Path) -> int:
     rows = []
-    for a, b in itertools.combinations(sorted(h), 2):
+    for a, b in pairs:
         d = int((h[a][0] != h[b][0]).sum())
         av = int((h[a][1] != h[b][1]).sum())
         if min(d, av) <= NEAR:
             rows.append({"image_a": a, "image_b": b, "dhash_distance": d, "ahash_distance": av})
     rows.sort(key=lambda r: (min(r["dhash_distance"], r["ahash_distance"]), r["image_a"]))
-    with open(REAL / "duplicate_candidates.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["image_a", "image_b", "dhash_distance", "ahash_distance"])
         w.writeheader()
         w.writerows(rows)
-    print(f"{len(files)} images; {len(rows)} candidate pairs (distance <= {NEAR}/64): "
-          "data/prescriptions/real/duplicate_candidates.csv")
+    return len(rows)
 
 
 def cmd_apply(duplicates: list[str], excluded: list[str] | None = None) -> None:
@@ -219,6 +247,8 @@ def cmd_number_handwritten() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--set", choices=["real", "real_v2"], default="real",
+                    help="real = the 39 (and handwritten/excluded); real_v2 = the fresh test set (strip and hash only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("strip")
     sub.add_parser("hash")
@@ -227,7 +257,14 @@ def main() -> None:
     a.add_argument("--duplicates", default="", help="comma-separated file names confirmed as duplicates")
     a.add_argument("--exclude", default="", help="comma-separated file names that are not printed prescriptions")
     args = ap.parse_args()
-    if args.cmd == "strip":
+    if args.set == "real_v2":
+        if args.cmd == "strip":
+            cmd_strip((REAL_V2 / "printed",))
+        elif args.cmd == "hash":
+            cmd_hash_v2()
+        else:
+            raise SystemExit("--set real_v2 supports only strip and hash (the fresh images are already numbered)")
+    elif args.cmd == "strip":
         cmd_strip()
     elif args.cmd == "hash":
         cmd_hash()
