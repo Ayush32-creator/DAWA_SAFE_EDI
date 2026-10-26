@@ -114,6 +114,6 @@ Which drug classes and confusion types give the highest-risk pairs?
     - By document type (PaddleOCR, stem): prescriptions 0.879 [0.786, 1.000] (33 lines), bills 0.739 [0.526, 1.000] (23 lines). Of the 10 misses, 9 are lines the line rules do not recognise, 6 of them on bills (quantity-prefixed rows such as "15xTAB …", "1x30 CA BUDAMATE 200 TRANS…").
     - Tesseract: character accuracy 0.856, brand match 0.482 (stem) and 0.411 (stem + variant).
     - Only one known-confusion pair occurred (found by PaddleOCR, missed by Tesseract), so known-pair alert recall is not informative here.
-  - Handwritten prescriptions (exploratory OCR and a typed-input test) will be reported separately: **[TBD]**.
+  - Handwritten prescriptions were not evaluated (planned set cancelled, team decision 2026-10-27); handwriting is future work.
   - **Qualitative observation (not verified; app testing, 2026-10-25).** In rx_028 the printed brand "Mex" has the printed composition gliclazide + metformin. Our 2022 data lists "Mex" as mebendazole. This may be the same brand name used for different drugs, or a product that has changed. The products were not checked against current sources. The app flags the case with its neutral "composition differs" note.
 - Alert cutoff for "possible confusion": 0.9, set before the study and kept after the single-rater check (precision 0.982).

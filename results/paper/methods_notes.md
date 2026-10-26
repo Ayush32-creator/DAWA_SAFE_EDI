@@ -220,10 +220,7 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
     - Nothing in version 2 was written for a specific prescription. Each pattern has a unit test.
     - On the synthetic pages version 2 is no worse, except EasyOCR on hard pages: +0.03 false matches per page, 1 more in 100 pages (`results/phase5_v2/README.md`).
     - Version 2 on the same 39 prescriptions is reported only next to version 1, labelled **"after error analysis (optimistic)"** (`results/phase6/real_rx_v2_optimistic_metrics.md`). The rules were designed on these prescriptions, so it overestimates performance on new ones. (A fresh printed test set was collected later; see "Fresh printed test set" below.)
-  - **Handwritten prescriptions (planned, team decision 2026-10-24):** 10–15 handwritten prescriptions in `data/prescriptions/real/handwritten/` (numbered from `rx_040`).
-    - Preparation: metadata strip, privacy check and label drafts by vision only (`type = handwritten`, every row verified by a person).
-    - After verification: (a) the OCR pipeline, as an exploratory handwriting result; (b) a typed-input test using the verified labels.
-    - Both are reported separately from the printed results.
+  - **Handwritten prescriptions: cancelled (team decision 2026-10-27).** A set of 10–15 handwritten prescriptions (exploratory OCR and a typed-input test) had been planned on 2026-10-24. It was not collected or evaluated, and handwriting is listed as future work.
   - **Fresh printed test set (evaluation plan, written 2026-10-26 before anything was run on it).**
     - Data: 16 printed prescriptions and pharmacy/hospital bills (`data/prescriptions/real_v2/printed/new_001`–`new_016`), cropped and anonymised by the team. None was run through the app or used for any fix.
     - Preparation (`scripts/real_rx_prepare.py --set real_v2`): metadata stripped and checked; perceptual-hash duplicate check against each other and against all earlier images; privacy check by eye.
