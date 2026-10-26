@@ -145,19 +145,24 @@ def partner_card(med, p, why: list[str]) -> str:
 def suffix_note(med, notes) -> str:
     """Soft notes for the brand's other units with different ingredients (informational, not warnings).
 
-    Units from the same company: one neutral "Check the suffix" box. Units with the same stem from a
-    different company: a "Similar name, different company" box (wording only; same note logic).
+    Units from the same company: one neutral "Check the suffix" line, collapsed (post-evaluation app change,
+    2026-10-26, to reduce note overload): "N related products with other suffixes", which expands to the
+    safety text and the list. Units with the same stem from a different company: a "Similar name, different
+    company" box, always open (wording only; same note logic).
     """
     same = [p for p in notes if not p.different_company]
     other = [p for p in notes if p.different_company]
     out = ""
     if same:
         items = "".join(f"<li><b>{esc(p.display)}</b>: {esc(p.composition)}</li>" for p in same)
-        out += (f'<div class="ds-partner note"><div class="phead"><span class="ds-tag neutral">Check the suffix</span></div>'
+        n = len(same)
+        out += (f'<details class="ds-partner note ds-collapsed"><summary><span class="ds-tag neutral">Check the suffix'
+                f'</span> {n} related product{"s" if n > 1 else ""} with other suffixes'
+                f'<span class="ds-show">show</span></summary>'
                 f'<div class="msg">{esc(med.display)} is also sold under the same brand name with other letters after '
                 f'the name, and these contain different medicines. Check that the name on your strip matches your '
                 f'prescription; if it does not, confirm with your doctor or pharmacist.</div>'
-                f'<ul class="why">{items}</ul></div>')
+                f'<ul class="why">{items}</ul></details>')
     if other:
         items = "".join(f"<li>{esc(p.message(med.display))}</li>" for p in other)
         out += (f'<div class="ds-partner note"><div class="phead"><span class="ds-tag neutral">Similar name, different '

@@ -175,6 +175,16 @@ a { color: var(--ds-primary-text); }
 .ds-partner.extension { border-left-color: var(--ds-tier-bar-moderate); background: var(--ds-partner-ext-bg); }
 .ds-partner.samename { border-left-color: var(--ds-tier-bar-high); background: var(--ds-partner-same-bg); }
 .ds-partner.note { border-left-color: var(--ds-partner-note-border); background: var(--ds-partner-note-bg); }  /* informational, not a tier */
+/* "Check the suffix": one collapsed line per medicine that expands to the safety text and the list */
+.ds-partner.ds-collapsed { padding: .55rem 1.1rem; }
+.ds-partner.ds-collapsed summary { cursor: pointer; list-style: none; display: flex; gap: .5rem; align-items: center;
+  flex-wrap: wrap; font-size: .92rem; color: var(--ds-text); }
+.ds-partner.ds-collapsed summary::-webkit-details-marker { display: none; }
+.ds-partner.ds-collapsed .ds-show { margin-left: auto; color: var(--ds-primary-text); font-weight: 600; font-size: .86rem; }
+.ds-partner.ds-collapsed .ds-show::after { content: " \25BE"; }
+.ds-partner.ds-collapsed[open] .ds-show { font-size: 0; }
+.ds-partner.ds-collapsed[open] .ds-show::after { content: "hide \25B4"; font-size: .86rem; }
+.ds-partner.ds-collapsed summary:focus-visible { outline: 2px solid var(--ds-primary-text); outline-offset: 2px; }
 .ds-partner .phead { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .ds-partner .pname { font-weight: 700; font-size: 1.08rem; color: var(--ds-heading); }
 .ds-partner .msg { margin: .55rem 0 .2rem; font-size: .93rem; color: var(--ds-text); }

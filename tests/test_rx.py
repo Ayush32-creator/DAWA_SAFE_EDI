@@ -575,3 +575,49 @@ def test_short_brand_names_match_only_a_line_that_is_just_that_brand():
     for t, stem in [("Tab. A 3 100 mg/500 mg", "a"), ("Tab. XL 80 4 mg/10 mg", "xl"), ("Susp. C 37 250mg/5ml", "c")]:
         assert short_brand_ok(t, stem), t
     assert not short_brand_ok("CAPSULES I FOR U10", "i")
+
+
+def test_bill_quantity_prefix_is_stripped():
+    from dawasafe.rx.match import is_quantity_cell, strip_quantity
+    for t, rest in [("15xTAB NEBICARD H", "TAB NEBICARD H"), ("10 x CAP BECOZINC", "CAP BECOZINC"),
+                    ("2 STRIP DOLO 650", "DOLO 650"), ("1X30 CA BUDAMATE 200", "BUDAMATE 200"),
+                    ("1x3O CA SALBAIR I", "SALBAIR I"), ("1SxTAB JALRA 50", "TAB JALRA 50"),   # OCR digit look-alikes
+                    ("10 NOS PAN 40", "PAN 40")]:
+        assert strip_quantity(t) == (rest, True), t
+    for t in ["15xTAB", "3OXTAB", "1.5xTAB", "1OxCAP", "2 STRIP", "10 NOS"]:
+        assert is_quantity_cell(t), t
+    assert not is_quantity_cell("15xTAB NEBICARD H")
+
+
+def test_strength_and_list_numbers_are_not_quantities():
+    from dawasafe.rx.match import strip_quantity
+    for t in ["PAN 40", "500 MG", "Tab. Pan 40", "650 Dolo", "4 MG-2 ML", "1-0-1", "10. TAB DOLO", "6 Ecosprin 75",
+              "3 XYLOCAINE", "2 Xykaa 500mg", "Dolo 650 x 10 days"]:
+        assert strip_quantity(t) == (t, False), t
+    assert strip_quantity("2 x 500 mg Augmentin") == ("500 mg Augmentin", True)   # 500 mg stays a strength
+
+
+def test_bill_rows_with_quantity_are_matched_with_app_rules_only():
+    m = BrandMatcher(["nebicard", "budamate", "jalra", "dolo", "pan", "days"], app_rules=True)
+    assert [(x.stem, x.variant, x.form) for x in m.match_segments([{"text": "15xTAB NEBICARD H"}])] == \
+        [("nebicard", "h", "tablet")]
+    assert [x.stem for x in m.match_segments([{"text": "1X30 CA BUDAMATE 200 TRANS"}])] == ["budamate"]
+    assert [x.stem for x in m.match_segments([{"text": "1 x 10 days"}])] == []          # duration, not an item
+    off = BrandMatcher(["nebicard", "budamate"])
+    assert off.match_segments([{"text": "1X30 CA BUDAMATE 200 TRANS"}]) == []         # evaluation rules unchanged
+
+
+def test_quantity_cell_is_joined_to_the_product_in_the_same_row():
+    from dawasafe.rx.match import join_quantity_cells
+    m = BrandMatcher(["nebicard", "stamlo", "remylin"], app_rules=True)
+    segs = [{"text": "15xTAB", "box": [10, 100, 60, 120]}, {"text": "NEBICARD H", "box": [80, 98, 200, 121]},
+            {"text": "TOR", "box": [300, 100, 330, 120]},
+            {"text": "3OXTAB", "box": [10, 130, 60, 150]}, {"text": "STAMLO 5 MG", "box": [80, 129, 200, 151]}]
+    assert [(x.stem, x.form) for x in m.match_segments(segs)] == [("nebicard", "tablet"), ("stamlo", "tablet")]
+    assert segs[0]["text"] == "15xTAB"                                               # input not changed
+    # typed / no boxes: the next line; a quantity cell is never joined to another quantity cell
+    assert [x.stem for x in m.match_segments([{"text": "15xTAB"}, {"text": "REMYLIN D"}])] == ["remylin"]
+    assert join_quantity_cells([{"text": "15xTAB"}, {"text": "2 STRIP"}])[0]["text"] == "15xTAB"
+    # a cell in another row is not joined
+    far = [{"text": "15xTAB", "box": [10, 100, 60, 120]}, {"text": "NEBICARD H", "box": [80, 160, 200, 181]}]
+    assert m.match_segments(far) == []

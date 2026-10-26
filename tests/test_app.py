@@ -55,6 +55,11 @@ def test_typed_names_show_all_alert_types_without_switch_wording():
     text = _all_text(at)
     assert "Known confusion" in text and "Indocid" in text
     assert "Check the suffix" in text                 # Pan D: brand-extension note (not a warning)
+    # the note is one collapsed line that expands to the safety text and the list (2026-10-26)
+    assert '<details class="ds-partner note ds-collapsed">' in text and "with other suffixes" in text
+    note = text[text.index('<details class="ds-partner note ds-collapsed">'):]
+    note = note[:note.index("</details>")]
+    assert "confirm with your doctor or pharmacist" in note and "<li>" in note
     assert "Same name, different medicines" in text
     assert "If this doesn&#x27;t match why you were prescribed it" in text or "If this doesn't match" in text
     assert "domperidone + pantoprazole" in text

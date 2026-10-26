@@ -35,6 +35,11 @@ ingredients of the medicine above ("ALPHA LIPOIC ACID 200 MG + CHROMIUM ...", "C
 possibly wrapped over several lines) are attached to that medicine instead of being matched as brands;
 see ``BrandMatcher.composition_lines`` and dawasafe.rx.printed_composition.
 
+Bill quantities (app rule, post-evaluation 2026-10-26, after the frozen fresh-set evaluation; on only with
+``app_rules=True``): a leading bill quantity ("15xTAB", "10 x CAP", "1x30 CA", "2 STRIP", also with OCR digit
+look-alikes "1OxCAP", "1.5xTAB") is removed, and a row that starts with one is an item line; a quantity read
+as its own cell is joined to the product cell in the same row (``strip_quantity``, ``join_quantity_cells``).
+
 Returns one MatchedMedicine per accepted line. Matching only identifies what is
 printed; LASA alerts are added in dawasafe.rx.alerts.
 """
@@ -68,6 +73,15 @@ _STRENGTH = re.compile(r"\d+(\.\d+)?\s*(mg|mcg|g|ml|iu|%|units?)\b", re.I)
 _LIST_MARKER = re.compile(r"^\s*[(\[]?(?:(?:[ivx]{1,4}|[a-h])\s*[)\]]|[ivx]{1,4}\.(?=\s|[A-Za-z]{2}))\s*", re.I)
 _LIST_START = re.compile(r"^\s*[(\[]?\d{1,2}\s*[.)\]]|" + _LIST_MARKER.pattern[1:], re.I)
 SHORT_STEM = 2             # brand names of at most 2 letters match only when the line is just that brand
+# bill quantity at the start of a row (app rules, post-evaluation 2026-10-26): "15xTAB", "10 x CAP", "1x30 CA",
+# "2 STRIP", "10 NOS"; digits as OCR misreads them ("1OxCAP", "1.5xTAB", "1SxTAB"); the count must start
+# with a real digit. A number after the "x" is a pack size, unless a unit follows ("2 x 500 mg" keeps 500 mg).
+_QNUM = r"\d(?:[.,]?[0-9OoIlS]){0,2}"
+_PACK = r"(?:strips?|stp|nos|pcs?|box(?:es)?|btls?|bottles?|pkts?|packs?|vials?|amps?|ampoules?|tubes?|ca)"
+_QFORM = r"(?:tabs?|tablets?|caps?|capsules?|syp|inj|susp|oint|drops?|cream|gel|lotion|soln|sachet)"
+# the "x" must be followed by a space, a digit, the end, or a pack/form word: "3 XYLOCAINE" is a list number
+_QTY = re.compile(rf"^\s*(?:{_QNUM}\s*[x×*](?=\s|\d|$|(?:{_PACK}|{_QFORM})\b)\s*(?:\d(?:[.,]?[0-9OoIlS]){{0,3}}\b(?!\s*(?:mg|mcg|ml|gm?|iu|%))\s*)?"
+                  rf"(?:{_PACK}\b\.?\s*)?|{_QNUM}\s+{_PACK}\b\.?\s*)", re.I)
 COMPOSITION_GAP = 2        # a composition line may follow its medicine line after at most 2 other segments
 COMPOSITION_REACH = 4      # with OCR boxes: at most 4 line heights below its medicine line
 _LEAD_WORD = re.compile(r"^\W*([A-Za-z]{6,})")
@@ -138,10 +152,51 @@ def strip_list_marker(text: str) -> str:
     return _LIST_MARKER.sub("", text, count=1)
 
 
+def strip_quantity(text: str) -> tuple[str, bool]:
+    """('TAB NEBICARD H', True) for '15xTAB NEBICARD H'; also '1X30 CA BUDAMATE 200', '2 STRIP DOLO 650'.
+    The text unchanged and False when it does not start with a bill quantity ('PAN 40', '500 MG', '1-0-1')."""
+    m = _QTY.match(text)
+    if not m or not m.group().strip():
+        return text, False
+    return text[m.end():], True
+
+
+def is_quantity_cell(text: str) -> bool:
+    """A bill cell holding only a quantity, with or without a pack or form word: '15xTAB', '3OXTAB', '2 STRIP'."""
+    rest, q = strip_quantity(text)
+    return q and re.sub(r"[^a-z]", "", rest.lower()) in {"", *FORM_WORDS}
+
+
+def join_quantity_cells(segments: list[dict]) -> list[dict]:
+    """Bills put the quantity in its own column, and OCR often reads it as its own segment: '15xTAB' then
+    'NEBICARD H'. Each quantity-only cell is joined to the product cell in the same row: with OCR boxes, the
+    nearest segment to its right whose vertical centre lies within the cell's height; without boxes (typed
+    text), the next segment. The quantity cell becomes empty (its box is kept). Returns new dicts; the input
+    is not changed."""
+    out = [dict(s) for s in segments]
+    boxes = [s.get("box") for s in segments]
+    geo = bool(segments) and all(isinstance(b, (list, tuple)) and len(b) == 4 for b in boxes)
+    for i, seg in enumerate(segments):
+        if not is_quantity_cell(str(seg.get("text", ""))):
+            continue
+        if geo:
+            x1, y1, x2, y2 = boxes[i]
+            right = [j for j, b in enumerate(boxes) if j != i and b[0] >= x2 - 2 and y1 <= (b[1] + b[3]) / 2 <= y2
+                     and str(segments[j].get("text", "")).strip() and not is_quantity_cell(str(segments[j]["text"]))]
+            j = min(right, key=lambda k: boxes[k][0]) if right else None
+        else:
+            j = next((k for k in range(i + 1, len(segments)) if str(segments[k].get("text", "")).strip()), None)
+            j = None if j is None or is_quantity_cell(str(segments[j]["text"])) else j
+        if j is not None and out[i]["text"]:
+            out[j]["text"] = f"{str(seg['text']).strip()} {out[j]['text']}"
+            out[i]["text"] = ""
+    return out
+
+
 def printed_name(text: str) -> str:
-    """The brand as printed, without list number, form words, strength or dosing:
-    'TAB. SPETAM PLUS 1-0-1' -> 'Spetam PLUS'; 'Tolagen 4mg' -> 'Tolagen'."""
-    toks = _LEAD_NUM.sub("", clean_line(strip_list_marker(text))).split()
+    """The brand as printed, without list number, bill quantity, form words, strength or dosing:
+    'TAB. SPETAM PLUS 1-0-1' -> 'Spetam PLUS'; 'Tolagen 4mg' -> 'Tolagen'; '15xTAB NEBICARD H' -> 'Nebicard H'."""
+    toks = _LEAD_NUM.sub("", clean_line(strip_quantity(strip_list_marker(text))[0])).split()
     if len(toks) > 1 and (_form_word(toks[0]) or re.sub(r"[^a-z]", "", toks[0].lower()) in SHORT_FORMS):
         toks = toks[1:]
     s = re.sub(r"\s*\(.*$", "", name_part(" ".join(toks)))
@@ -201,7 +256,8 @@ class BrandMatcher:
         ``app_rules=True`` (the app; off in the Phase 5/6 evaluation scripts so their reported rules are
         unchanged): list markers such as "i)", "(ii)", "iv.", "a)" are removed before matching, and a brand
         name of at most ``SHORT_STEM`` letters matches only when the line is just that brand
-        (``short_brand_ok``)."""
+        (``short_brand_ok``); bill quantities are removed and quantity cells joined to their product
+        (``strip_quantity``, ``join_quantity_cells``; 2026-10-26)."""
         self.app_rules = app_rules
         self.stems = list(map(str, stems))
         self.unit_variants = unit_variants or {}
@@ -212,8 +268,9 @@ class BrandMatcher:
 
     def candidate(self, text: str) -> tuple[str, str] | None:
         """(remaining name text, form) if the segment looks like a medicine line, else None."""
+        qty = False
         if self.app_rules:
-            text = strip_list_marker(text)
+            text, qty = strip_quantity(strip_list_marker(text))
         s = _LEAD_NUM.sub("", clean_line(text))
         toks = s.split()
         if not toks or re.sub(r"[^a-z]", "", toks[0].lower()) in SKIP:
@@ -232,6 +289,8 @@ class BrandMatcher:
         if later:                                     # form word after the name: "KETOHALTS DS TAB"
             return s, later[0]
         if _BARE_NUMBER_END.fullmatch(name_part(s)):  # bare number or ratio: "PANTOCID 40"
+            return s, ""
+        if qty and re.match(r"[A-Za-z]{3,}", s):       # bill row: the quantity marks an item ("1X30 CA BUDAMATE 200")
             return s, ""
         return None
 
@@ -256,7 +315,7 @@ class BrandMatcher:
 
     def _starts_medicine(self, text: str) -> bool:
         """A list number or a dosage-form word at the start: a medicine line, never a composition line."""
-        if _LIST_START.match(text):
+        if _LIST_START.match(text) or (self.app_rules and strip_quantity(text)[1]):
             return True
         toks = clean_line(text).split()
         if not toks:
@@ -398,7 +457,11 @@ class BrandMatcher:
         ``compositions=True`` (the app): composition lines are not matched as brands; their text is
         attached to the medicine line above (``composition_text``, ``printed_ingredients``). Off by
         default, so the Phase 5/6 evaluation scripts run the rules they report.
+        With ``app_rules``, a bill cell holding only a quantity ("15xTAB") is joined to the product cell in the
+        same row (``join_quantity_cells``).
         """
+        if self.app_rules:
+            segments = join_quantity_cells(segments)
         matched = {i: m for i, m in enumerate(map(self._match_one, segments)) if m is not None}
         if not compositions:
             return list(matched.values())
