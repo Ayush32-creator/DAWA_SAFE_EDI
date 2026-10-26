@@ -11,7 +11,7 @@ Run:  .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py [--limit N]
       .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py --image IN.jpg --out OUT.json
       single-image mode, used by the Streamlit app (dawasafe.rx.ocr.PaddleSubprocessEngine).
       .venv-paddle/Scripts/python scripts/phase5_ocr_paddle.py --dir IN_DIR --outdir OUT_DIR [--limit N]
-      folder mode (real prescriptions, scripts/real_rx_eval.py): every *.jpg in IN_DIR -> OUT_DIR/<name>.json.
+      folder mode (real prescriptions, scripts/real_rx_eval.py): every *.jpg / *.jpeg in IN_DIR -> OUT_DIR/<name>.json.
 """
 import gc
 import json
@@ -52,7 +52,10 @@ def main(limit: int | None = None, src: Path = SYN, out: Path = OCR_DIR / "paddl
     out.mkdir(parents=True, exist_ok=True)
     todo = [rid for rid in ids if not (out / f"{rid}.json").exists()]
     for k, rid in enumerate(todo[:limit] if limit else todo, start=1):
-        res = read_image(ocr, src / f"{rid}.jpg")
+        img = src / f"{rid}.jpg"
+        if not img.exists():                      # the fresh real set (real_v2) is saved as .jpeg
+            img = img.with_suffix(".jpeg")
+        res = read_image(ocr, img)
         (out / f"{rid}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
         del res
         gc.collect()
@@ -67,6 +70,6 @@ if __name__ == "__main__":
         lim = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
         if "--dir" in sys.argv:
             src = Path(sys.argv[sys.argv.index("--dir") + 1])
-            main(lim, src, Path(sys.argv[sys.argv.index("--outdir") + 1]), sorted(p.stem for p in src.glob("*.jpg")))
+            main(lim, src, Path(sys.argv[sys.argv.index("--outdir") + 1]), sorted(p.stem for p in src.iterdir() if p.suffix.lower() in (".jpg", ".jpeg")))
         else:
             main(lim)
