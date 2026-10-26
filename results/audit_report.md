@@ -229,4 +229,4 @@ Illustrative examples (10 highest risk):
 |      9 | stayhappi gliclazide+metformin     | gliclazide + metformin    | stayhappi glimepiride+metformin  | glimepiride + metformin | Critical |           0.992 |
 |     10 | genericart glibenclamide+metformin | glibenclamide + metformin | genericart glimepiride+metformin | glimepiride + metformin | Critical |           0.992 |
 
-Runtime: 243 s.
+Runtime: 238 s.

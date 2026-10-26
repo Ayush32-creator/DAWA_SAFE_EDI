@@ -21,7 +21,7 @@ against existing ones.
 | 5. Prescription pipeline (synthetic) | done (no strip check) | `phase-5` | `results/phase5_summary.md` |
 | 6. Validation | done: single-rater pharmacist study; real printed prescriptions (39, plus a fresh set of 16) | – | `results/phase6/` |
 | 7. Streamlit app | done, revised | `phase-7`, `phase-7.1` | `results/phase7_summary.md`, `results/app_revision_summary.md` |
-| 8. Paper material | in progress (Phase 6 results added; handwritten set TBD) | – | `results/paper/README.md` |
+| 8. Paper material | done (final reproducibility run 2026-10-27; handwritten prescriptions cancelled, future work) | `phase-8` | `results/paper/README.md` |
 
 ## Quick start: run the app locally
 
