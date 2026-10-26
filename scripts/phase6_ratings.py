@@ -215,8 +215,8 @@ def report(d: pd.DataFrame, res: pd.DataFrame, sens: pd.DataFrame, n_raters: int
     if single:
         lines += ["**Single-rater analysis.** One licensed pharmacist rated all 200 pairs. The reference label is this "
                   "one person's Yes/No, not a majority vote, and inter-rater agreement (Fleiss' kappa) cannot be "
-                  "computed. The script recomputes everything, including kappa and the majority vote, when more rater "
-                  "files are added.", ""]
+                  "computed. No second rater (team decision 2026-10-26); the multi-rater code (kappa, majority vote) "
+                  "is kept but unused.", ""]
     lines += [f"- Reference label: {label_kind}.",
               "- The rater answered Yes or No for every pair (no Unsure); a 1-5 score was given only for Yes.",
               "- Sample: 200 pairs stratified by model score (55 high >= 0.9, 55 medium 0.5-0.9, 55 low < 0.5, "

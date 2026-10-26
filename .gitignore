@@ -24,3 +24,6 @@ venv/
 
 # App data (exported by scripts/phase7_export_app_data.py)
 app/artifacts/
+
+# Local design reference images (not part of the app)
+app/design_refs/

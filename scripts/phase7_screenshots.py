@@ -25,7 +25,7 @@ TYPED = "Olvance 20mg\nTab. Pan D\nTelma H\nMedzol\nAbolin\nDolo 650\nDollo 650"
 
 def settle(page, ms: int = 2500) -> None:
     page.wait_for_load_state("networkidle")
-    page.wait_for_selector("text=Data credits", timeout=300_000)      # footer: the page has finished
+    page.wait_for_selector("text=Student research project, not a medical device", timeout=300_000)   # footer: the page has finished
     page.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')"
                            " || document.querySelector('[data-testid=\"stStatusWidget\"]').innerText === ''",
                            timeout=180_000)

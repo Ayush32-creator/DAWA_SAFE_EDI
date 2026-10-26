@@ -19,9 +19,9 @@ against existing ones.
 | 3. Similarity features | done | `phase-3`, `phase-3-review` | `results/phase3_features_summary.md` |
 | 4. Model, danger scoring, market audit | done (model frozen) | `phase-4` | `results/rq2_revision_report.md`, `results/audit_report.md` |
 | 5. Prescription pipeline (synthetic) | done (no strip check) | `phase-5` | `results/phase5_summary.md` |
-| 6. Validation | form ready; **ratings and real prescriptions pending (team)** | – | `results/phase6/` |
+| 6. Validation | done: single-rater pharmacist study; real printed prescriptions (39, plus a fresh set of 16) | – | `results/phase6/` |
 | 7. Streamlit app | done, revised | `phase-7`, `phase-7.1` | `results/phase7_summary.md`, `results/app_revision_summary.md` |
-| 8. Paper material | in progress (Phase 6 placeholders) | – | `results/paper/README.md` |
+| 8. Paper material | in progress (Phase 6 results added; handwritten set TBD) | – | `results/paper/README.md` |
 
 ## Quick start: run the app locally
 
@@ -209,8 +209,8 @@ directly in `results/app_screenshots/` are the earlier light-only set (app revis
 
 `python scripts/phase8_paper.py` writes grey-scale figures (PDF + PNG) and booktabs LaTeX tables to
 `results/paper/`. Text material for the team: `results/paper/methods_notes.md`,
-`results/paper/results_summary.md`, `results/paper/limitations_future_work.md`. The pharmacist-validation and
-real-prescription tables are placeholders (TBD) until the Phase 6 study is done.
+`results/paper/results_summary.md`, `results/paper/limitations_future_work.md`. The pharmacist-validation
+(single rater) and real-prescription tables are filled from `results/phase6/`.
 
 ## Repository layout
 

@@ -17,7 +17,6 @@ sys.path.insert(0, str(ROOT / "src"))     # src layout without installing (e.g. 
 
 import streamlit as st  # noqa: E402
 
-import loaders  # noqa: E402
 import theme  # noqa: E402
 import ui  # noqa: E402
 
@@ -35,4 +34,4 @@ ui.load_css()
 theme.apply()           # light/dark: session choice > ?theme= in the URL > system setting > light
 ui.header()
 page.run()
-ui.footer(loaders.manifest()["mode"])
+ui.footer()

@@ -80,7 +80,7 @@ Which drug classes and confusion types give the highest-risk pairs?
 
 ## Validation (Phase 6)
 
-- Pharmacist ratings (200 pairs), **single rater** (one licensed pharmacist; `results/phase6/pharmacist_rating_report.md`, `tab_pharmacist`). Fleiss' kappa and a majority vote need more raters.
+- Pharmacist ratings (200 pairs), **single rater** (one licensed pharmacist; `results/phase6/pharmacist_rating_report.md`, `tab_pharmacist`). Final: no second rater (team decision 2026-10-26), so there is no inter-rater agreement (Fleiss' kappa) or majority vote.
   - 72.5% of pairs rated confusable: 98.2% of the high-score stratum, 72.7% medium, 52.7% low, 62.9% Critical.
   - Ranking: audit model ROC-AUC 0.788 [0.725, 0.852]. The runner-up (FDA-style average) is 0.818 [0.753, 0.877]: slightly higher, with overlapping intervals.
   - At the audit threshold 0.342: precision 0.777, recall 0.841, F1 0.808 (157 of 200 flagged).
@@ -91,7 +91,7 @@ Which drug classes and confusion types give the highest-risk pairs?
     - 35.5% of pairs confusable.
     - Audit model ROC-AUC 0.874 [0.812, 0.926], FDA-style 0.873.
     - At 0.342: precision 0.427, recall 0.944. At 0.9: precision 0.821, recall 0.648.
-  - App alert cutoff stays at 0.9 (precision 0.982 vs the pharmacist). This is provisional, on a single rater (`methods_notes.md` section 8).
+  - App alert cutoff stays at 0.9 (precision 0.982 vs the pharmacist). Final cutoff for this project; it rests on a single rater (`methods_notes.md` section 8).
   - Stratified sample, so these values are not market-wide rates.
 - Real printed prescriptions (n = 39, 207 medicine lines; `results/phase6/real_rx_metrics.md`, `tab_real_rx`). Never pooled with synthetic results. 95% CIs bootstrap over prescriptions.
   - Catalogue coverage: 72.9% of medicine lines name a brand in the about-2022 catalogue.
@@ -115,4 +115,4 @@ Which drug classes and confusion types give the highest-risk pairs?
     - Only one known-confusion pair occurred (found by PaddleOCR, missed by Tesseract), so known-pair alert recall is not informative here.
   - Handwritten prescriptions (exploratory OCR and a typed-input test) will be reported separately: **[TBD]**.
   - **Qualitative observation (not verified; app testing, 2026-10-25).** In rx_028 the printed brand "Mex" has the printed composition gliclazide + metformin. Our 2022 data lists "Mex" as mebendazole. This may be the same brand name used for different drugs, or a product that has changed. The products were not checked against current sources. The app flags the case with its neutral "composition differs" note.
-- The final alert cutoff for "possible confusion" will be set from the pharmacist ratings.
+- Alert cutoff for "possible confusion": 0.9, set before the study and kept after the single-rater check (precision 0.982).

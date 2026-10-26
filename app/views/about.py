@@ -65,8 +65,27 @@ d.markdown(card("sparkle", "Future work", """<ul>
 <li>Packaging look-alike detection from images.</li>
 <li>Regional-language pronunciation rules and Devanagari transliteration.</li>
 <li>Integration with pharmacy and hospital software.</li>
-<li>Setting the alert cut-off from the pharmacist rating study.</li>
+<li>A larger pharmacist rating study with several raters (agreement between pharmacists).</li>
 </ul>"""), unsafe_allow_html=True)
+
+st.write("")
+# Team and data credits (moved here from the footer, post-freeze UI change 2026-10-26)
+e, f = st.columns(2, gap="small")
+e.markdown(card("users", "Team", """
+<p>Ayush Agnihotri, Varad Bachal, Pankaj Bagul, Sampada Bhange</p>
+<p>Guide: Dr. Trupti Ghongade</p>
+<p>Vishwakarma Institute of Technology, Pune</p>
+<p>Engineering Design and Innovation project, CSE (AI &amp; ML).</p>"""), unsafe_allow_html=True)
+credit_ismp = ("The ISMP List of Confused Drug Names is used only in the local research version (licence); this "
+               "public version uses the published Indian pairs." if mode == "deploy" else
+               "ISMP List of Confused Drug Names and ISMP High-Alert Medications (Institute for Safe Medication "
+               "Practices): internal research use only; the lists are not shown or distributed.")
+f.markdown(card("doc", "Data credits", f"""
+<p><b>Kaggle datasets:</b> A-Z Medicine Dataset of India and 250k Medicines: Usage, Side Effects and Substitutes
+(Shudhanshu Singh); Indian Medicine Data (mohneesh7). Catalogue as of about 2022.</p>
+<p><b>Published Indian look-alike pairs:</b> Medindia (2016); Wal (2010); Paramathma (2015); a hospital
+look-alike/sound-alike list; Neelakantan, Sharma and Kulkarni, Lancet Regional Health – Southeast Asia (2024).</p>
+<p><b>ISMP:</b> {credit_ismp}</p>"""), unsafe_allow_html=True)
 
 st.write("")
 html_block(f'<div class="ds-card"><span class="ds-icon soft">{icon("shield")}</span><h3>Disclaimer</h3>'

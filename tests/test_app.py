@@ -233,3 +233,15 @@ def test_composition_lines_on_real_ocr_layouts():
     stu, dolo = check_prescription(segs, m, idx, extensions=True, compositions=True).medicines
     assert (stu.medicine.stem, stu.medicine.variant) == ("stugeron", "forte")
     assert stu.medicine.printed_ingredients == ["cinnarizine"] and dolo.medicine.stem == "dolo"
+
+
+def test_footer_has_only_the_disclaimer_and_about_has_team_and_credits():
+    home = _all_text(_app())
+    footer = home[home.index('<div class="ds-footer">'):]
+    assert "Student research project, not a medical device" in footer
+    assert "Data credits" not in footer and "Ayush Agnihotri" not in footer and "Shudhanshu Singh" not in footer
+    about = _all_text(_app("about"))
+    for t in ("Team", "Ayush Agnihotri, Varad Bachal, Pankaj Bagul, Sampada Bhange", "Dr. Trupti Ghongade",
+              "Vishwakarma Institute of Technology, Pune", "Data credits", "Shudhanshu Singh", "mohneesh7",
+              "Medindia (2016)", "Wal (2010)", "Paramathma (2015)", "Neelakantan, Sharma and Kulkarni", "ISMP"):
+        assert t in about, t

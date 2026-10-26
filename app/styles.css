@@ -200,12 +200,10 @@ a { color: var(--ds-primary-text); }
 /* ---- footer ---- */
 .ds-footer { margin-top: 4rem; background: var(--ds-footer-bg); color: var(--ds-footer-text); border-radius: 24px 24px 0 0;
   padding: 2rem 2rem 1.4rem; font-size: .88rem; border: 1px solid var(--ds-footer-line); border-bottom: 0; }
-.ds-footer .grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.5rem; }
 .ds-footer h5 { color: var(--ds-footer-head); font-size: .95rem; margin: 0 0 .5rem; padding: 0; font-weight: 600; }
 .ds-footer p { margin: 0 0 .35rem; color: var(--ds-footer-text); line-height: 1.5; }
 .ds-footer .disc { color: var(--ds-footer-disc); }
 .ds-footer .bottom { border-top: 1px solid var(--ds-footer-line); margin-top: 1.2rem; padding-top: .9rem; color: var(--ds-footer-bottom); font-size: .8rem; }
-@media (max-width: 760px) { .ds-footer .grid { grid-template-columns: 1fr; } }
 
 /* ---- Streamlit widgets: follow the chosen mode even when Streamlit's native theme is the other one ---- */
 .stButton button, .stDownloadButton button, [data-testid="stFormSubmitButton"] button { font-weight: 600; padding: .5rem 1.2rem; }

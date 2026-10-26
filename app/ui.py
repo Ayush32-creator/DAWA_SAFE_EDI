@@ -98,27 +98,15 @@ def header() -> None:
     html_block(f'<div class="ds-disclaimer">{esc(DISCLAIMER)}</div>')
 
 
-def footer(mode: str = "local") -> None:
-    ismp = ("The ISMP List of Confused Drug Names is used only in the local research version (licence); this "
-            "public version uses the published Indian pairs." if mode == "deploy" else
-            "ISMP List of Confused Drug Names and ISMP High-Alert Medications (internal research use only; "
-            "lists are not shown or distributed).")
+def footer() -> None:
+    """Footer on every page: the disclaimer block and the bottom line only. Team details and data credits
+    are on the About & method page (post-freeze UI change, 2026-10-26)."""
     html_block(f"""
-<div class="ds-footer"><div class="grid">
+<div class="ds-footer">
   <div><h5>DawaSafe</h5>
     <p class="disc">{esc(DISCLAIMER)}</p>
     <p>Student research project, not a medical device.</p></div>
-  <div><h5>Team</h5>
-    <p>Ayush Agnihotri, Varad Bachal, Pankaj Bagul, Sampada Bhange</p>
-    <p>Guide: Dr. Trupti Ghongade</p>
-    <p>Vishwakarma Institute of Technology, Pune</p></div>
-  <div><h5>Data credits</h5>
-    <p>A-Z Medicine Dataset of India and 250k Medicines (Kaggle, Shudhanshu Singh); Indian Medicine Data
-       (Kaggle, mohneesh7). Catalogue as of about 2022.</p>
-    <p>Published Indian look-alike pairs: Medindia 2016, Wal 2010, Paramathma 2015, a hospital list, Lancet
-       Regional Health Southeast Asia 2024.</p>
-    <p>{esc(ismp)}</p></div>
-</div><div class="bottom">Engineering Design and Innovation project, CSE (AI &amp; ML). Results are research
+<div class="bottom">Engineering Design and Innovation project, CSE (AI &amp; ML). Results are research
 estimates; always confirm with your doctor or pharmacist.</div></div>""")
 
 

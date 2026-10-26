@@ -9,8 +9,8 @@ Figures (PDF for LaTeX + PNG 300 dpi): one style, grey-scale with hatching so th
 readable in black and white, Okabe-Ito-free (no colour is needed to read them).
 Tables: booktabs LaTeX (``\\usepackage{booktabs}``), one file per table.
 
-Phase 6 tables are read from results/phase6/ when the files exist (pharmacist ratings, single-rater while one
-rater has returned the form; real prescriptions v1 and v2), else written as placeholders marked TBD.
+Phase 6 tables are read from results/phase6/ when the files exist (pharmacist ratings, single rater:
+no second rater; real prescriptions v1 and v2), else written as placeholders marked TBD.
 
 Output: results/paper/figures/*.pdf|png, results/paper/tables/*.tex, results/paper/README.md
 Run:    python scripts/phase8_paper.py
@@ -527,7 +527,7 @@ def readme() -> None:
             "with hatching (readable in black and white), PDF for LaTeX and PNG at 300 dpi. Tables are booktabs "
             "LaTeX (`\\usepackage{booktabs}`); include them with `\\input{tables/<name>.tex}`.", "",
             "Phase 6 tables are filled from `results/phase6/` when the files exist (`tab_pharmacist.tex`: "
-            "`pharmacist_rating_metrics.csv`, single-rater while only one rater has returned the form; "
+            "`pharmacist_rating_metrics.csv`, single rater (no second rater); "
             "`tab_real_rx.tex`: `real_rx_metrics.csv` (v1, main) and `real_rx_v2_optimistic_metrics.csv`).",
             "", "Text material: `methods_notes.md`, `results_summary.md`, `limitations_future_work.md`.", "",
             "## Figures", ""] + [f"- `figures/{f}.pdf`" for f in figs] + ["", "## Tables", ""] + \
