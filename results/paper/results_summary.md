@@ -106,6 +106,13 @@ Which drug classes and confusion types give the highest-risk pairs?
     - Wrong matches also rise, from 1.18 to 1.36 per page.
     - Tesseract brand match 0.497.
     - Version 1 stays the main result.
+  - **Fresh printed test set: a small independent check of the final app** (n = 16: 11 prescriptions, 5 pharmacy/hospital bills; 83 label lines, 69 medicine; `results/phase6/real_rx_fresh_metrics.md`, `tab_real_rx`, `tab_real_rx_fresh`). Collected after the app was frozen (commit 12b42d5), plan written before the run, run once, nothing fixed. 95% CIs over 13 clusters (two same-patient groups resampled together).
+    - Catalogue coverage 81.2% (56 of 69 medicine lines).
+    - PaddleOCR (main): character accuracy 0.992; brand match 0.821 [0.709, 1.000] (stem) and 0.786 [0.667, 0.966] (stem + variant). This lies between v1 (0.722, main) and v2 (0.934, optimistic) on the 39, so the v2 rules carry over partly to unseen pages, and the v2 number on the 39 is indeed optimistic. The intervals overlap both.
+    - PaddleOCR wrong matches 0.56 per page (v1 on the 39: 1.18). Alerts 0.50 per page, none on a wrong match (8 alerts). With the brand-extension "Check the suffix" notes the app shows, 4.6 items per page.
+    - By document type (PaddleOCR, stem): prescriptions 0.879 [0.786, 1.000] (33 lines), bills 0.739 [0.526, 1.000] (23 lines). Of the 10 misses, 9 are lines the line rules do not recognise, 6 of them on bills (quantity-prefixed rows such as "15xTAB …", "1x30 CA BUDAMATE 200 TRANS…").
+    - Tesseract: character accuracy 0.856, brand match 0.482 (stem) and 0.411 (stem + variant).
+    - Only one known-confusion pair occurred (found by PaddleOCR, missed by Tesseract), so known-pair alert recall is not informative here.
   - Handwritten prescriptions (exploratory OCR and a typed-input test) will be reported separately: **[TBD]**.
   - **Qualitative observation (not verified; app testing, 2026-10-25).** In rx_028 the printed brand "Mex" has the printed composition gliclazide + metformin. Our 2022 data lists "Mex" as mebendazole. This may be the same brand name used for different drugs, or a product that has changed. The products were not checked against current sources. The app flags the case with its neutral "composition differs" note.
 - The final alert cutoff for "possible confusion" will be set from the pharmacist ratings.

@@ -459,6 +459,11 @@ def data_and_placeholders(c: dict) -> None:
     v2f = paths.RESULTS / "phase6" / "real_rx_v2_optimistic_metrics.csv"
     r2 = pd.read_csv(v2f).set_index(["engine", "metric"]) if v2f.exists() else None
     syn = pd.read_csv(paths.RESULTS / "phase5_ocr_comparison.csv").set_index(["engine", "difficulty"])
+    frf = paths.RESULTS / "phase6" / "real_rx_fresh_metrics.csv"
+    fr_all = fr = None
+    if frf.exists():
+        fr = pd.read_csv(frf)
+        fr_all = fr[fr.subset == "all"].set_index(["engine", "metric"])
 
     def cell(eng, metric, src=r):
         v = src.loc[(eng, metric)]
@@ -472,16 +477,46 @@ def data_and_placeholders(c: dict) -> None:
             row = {"Measure": f"{name}: {label}", "Real, v1 main (95% CI)": cell(eng, metric)}
             if r2 is not None:
                 row["Real, v2 after error analysis (optimistic)"] = cell(eng, metric, r2)
+            if fr_all is not None:
+                row["Fresh 16, frozen app"] = cell(eng, metric, fr_all)
             row["Synthetic"] = f"{syn.loc[(eng, 'all'), scol]:.3f}"
             rows.append(row)
     write_table("tab_real_rx", pd.DataFrame(rows),
                 "Real printed prescriptions (n = 39, Phase 6) vs. the synthetic OCR benchmark (n = 100). Reported "
                 "separately; never pooled. v1 (pre-declared medicine-line rules) is the main result; v2 rules were "
-                "written after the error analysis of the same 39 prescriptions, so v2 is optimistic.", "tab:realrx",
-                "lrrr" if r2 is not None else "lrr",
-                "Real: 95% bootstrap CIs over prescriptions; brand match over medicine lines whose brand is in the "
+                "written after the error analysis of the same 39 prescriptions, so v2 is optimistic."
+                + (" Fresh 16: new printed prescriptions and bills collected after the app was frozen (commit "
+                   "12b42d5), run once as a small independent check." if fr_all is not None else ""), "tab:realrx",
+                "l" + "r" * (len(rows[0]) - 1),
+                "Real: 95% bootstrap CIs over prescriptions (fresh set: 13 clusters, same-patient pages resampled "
+                "together); brand match over medicine lines whose brand is in the "
                 "catalogue. Character accuracy: real on brand names, synthetic on whole medicine lines. Labels "
-                "AI-drafted; low-confidence rows verified by one team member; 30-row random spot-check 30/30 correct.")
+                "AI-drafted; low-confidence rows verified by one team member; 30-row random spot-check 30/30 correct"
+                + (" (the 39); all 83 fresh-set rows verified by one team member." if fr_all is not None else "."))
+    if fr is None:
+        return
+    fs = fr.set_index(["engine", "subset", "metric"])
+
+    def fcell(eng, sub, metric):
+        v = fs.loc[(eng, sub, metric)]
+        if pd.isna(v.value):
+            return "-"
+        return f"{v.value:.3f} [{v.ci_low:.3f}, {v.ci_high:.3f}]" if pd.notna(v.ci_low) else f"{v.value:.3f}"
+    frows = []
+    for eng, name in (("paddleocr", "PaddleOCR"), ("tesseract", "Tesseract")):
+        for metric, label in (("brand match, stem", "brand match (stem)"),
+                              ("brand match, stem + variant", "brand match (stem + variant)"),
+                              ("false matches per page", "false matches per page"),
+                              ("alerts per page", "alerts per page")):
+            frows.append({"Measure": f"{name}: {label}",
+                          **{h: fcell(eng, s, metric) for s, h in (("all", "All (16)"), ("prescription", "Prescriptions (11)"),
+                                                                   ("bill", "Bills (5)"))}})
+    write_table("tab_real_rx_fresh", pd.DataFrame(frows),
+                "Fresh printed test set (n = 16: 11 prescriptions, 5 pharmacy/hospital bills), frozen app version, "
+                "run once: a small independent check, by document type.", "tab:realrxfresh", "lrrr",
+                "95% bootstrap CIs over 13 clusters (same-patient pages resampled together); wide because the set is "
+                "small. Brand match over medicine lines whose brand is in the catalogue (56 lines: 33 on "
+                "prescriptions, 23 on bills). Alerts counted as in the v1 evaluation (no brand-extension notes).")
 
 
 def readme() -> None:

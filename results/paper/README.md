@@ -26,6 +26,7 @@ Text material: `methods_notes.md`, `results_summary.md`, `limitations_future_wor
 - `tables/tab_p5_ocr.tex`
 - `tables/tab_pharmacist.tex`
 - `tables/tab_real_rx.tex`
+- `tables/tab_real_rx_fresh.tex`
 - `tables/tab_rq1_tiers.tex`
 - `tables/tab_rq2_paired.tex`
 - `tables/tab_rq2_ranking.tex`

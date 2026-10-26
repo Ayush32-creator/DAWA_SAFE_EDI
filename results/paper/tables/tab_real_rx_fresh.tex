@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Fresh printed test set (n = 16: 11 prescriptions, 5 pharmacy/hospital bills), frozen app version, run once: a small independent check, by document type.}
+\label{tab:realrxfresh}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Measure & All (16) & Prescriptions (11) & Bills (5) \\
+\midrule
+PaddleOCR: brand match (stem) & 0.821 [0.709, 1.000] & 0.879 [0.786, 1.000] & 0.739 [0.526, 1.000] \\
+PaddleOCR: brand match (stem + variant) & 0.786 [0.667, 0.966] & 0.879 [0.786, 1.000] & 0.652 [0.421, 1.000] \\
+PaddleOCR: false matches per page & 0.562 [0.231, 1.000] & 0.545 [0.182, 0.909] & 0.600 [0.000, 2.250] \\
+PaddleOCR: alerts per page & 0.500 [0.117, 0.882] & 0.545 [0.000, 1.200] & 0.400 [0.000, 0.750] \\
+Tesseract: brand match (stem) & 0.482 [0.347, 0.750] & 0.545 [0.354, 0.808] & 0.391 [0.079, 0.857] \\
+Tesseract: brand match (stem + variant) & 0.411 [0.278, 0.659] & 0.455 [0.229, 0.741] & 0.348 [0.079, 0.818] \\
+Tesseract: false matches per page & 0.688 [0.286, 1.111] & 0.727 [0.271, 1.273] & 0.600 [0.000, 2.250] \\
+Tesseract: alerts per page & 0.312 [0.062, 0.625] & 0.364 [0.000, 0.800] & 0.200 [0.000, 0.750] \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize 95\% bootstrap CIs over 13 clusters (same-patient pages resampled together); wide because the set is small. Brand match over medicine lines whose brand is in the catalogue (56 lines: 33 on prescriptions, 23 on bills). Alerts counted as in the v1 evaluation (no brand-extension notes).
+\end{table}
