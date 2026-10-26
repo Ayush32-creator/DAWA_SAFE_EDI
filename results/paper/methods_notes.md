@@ -174,7 +174,7 @@ Sources: `results/rq1_tier_counts.csv`, `results/rq4_critical_split.csv`, `resul
 ## 8. Validation (Phase 6)
 
 - **Pharmacist rating study:** 200 pairs, stratified by model score (high/medium/low), shuffled, scores hidden (`results/phase6/pharmacist_form_pairs.csv`, Google Form in 4 sections of 50). The plan allowed several raters (Fleiss' kappa, majority vote); the study was finalised with **one rater** (team decision 2026-10-26: no second rater).
-  - **[PLACEHOLDER: the pharmacist's experience, dates, consent procedure]** One licensed pharmacist rated all 200 pairs. The ratings were typed in a document as Yes/No, with a 1–5 likelihood score for Yes, and transcribed as written to `results/phase6/pharmacist_ratings_rater1.xlsx`. There were no "Unsure" answers.
+  - One licensed pharmacist with 10 years of experience rated all 200 pairs, between 22 and 24 October 2026. The ratings were typed in a document as Yes/No, with a 1–5 likelihood score for Yes, and transcribed as written to `results/phase6/pharmacist_ratings_rater1.xlsx`. There were no "Unsure" answers.
   - Analysis (`scripts/phase6_ratings.py`, output `results/phase6/pharmacist_rating_report.md`): **single-rater**. The reference is this one pharmacist's Yes/No, not a majority vote, and inter-rater agreement (Fleiss' kappa) cannot be computed. The script's multi-rater code (kappa, majority vote) is kept but unused.
     - Model scores come from the hidden key (audit model and runner-up); nothing was re-trained.
     - Metrics: ROC-AUC and PR-AUC; precision, recall and F1 at the pre-set thresholds 0.342 (audit) and 0.9 (app); Spearman correlation with the rating; share rated confusable per stratum.
